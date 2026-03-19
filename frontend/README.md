@@ -16,8 +16,15 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
+   Or
+
+   ```bash
+   npx expo start -tunnel
+
+
    This project defaults to Expo tunnel mode when you run `npm start`, which is more reliable on physical devices and remote/dev-container setups.
    If you specifically want local network mode, run `npm run start:lan`.
+   ```
 
 In the output, you'll find options to open the app in a
 

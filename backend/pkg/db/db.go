@@ -4,14 +4,17 @@ import (
 	"TrainIQ/pkg/global"
 	"database/sql"
 	_ "embed"
+	"fmt"
 	"log"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	_ "github.com/lib/pq"
 )
 
+//go:embed sql/init.sql
 var initSQL string
 
 func InitDb() {
@@ -23,7 +26,7 @@ func InitDb() {
 	}
 
 	if err = global.DB.Ping(); err != nil {
-		log.Fatal("Failed to connect to PostgreSQL:", err)
+		log.Fatal(buildConnectionError(err))
 	}
 
 	global.DB.SetMaxOpenConns(getEnvAsInt("DB_MAX_OPEN_CONNS", 25))
@@ -37,6 +40,21 @@ func InitDb() {
 	}
 
 	log.Println("Database initialized successfully")
+}
+
+func buildConnectionError(err error) error {
+	base := fmt.Sprintf("Failed to connect to PostgreSQL: %v", err)
+
+	if strings.Contains(err.Error(), "connect: connection refused") {
+		return fmt.Errorf(
+			"%s\nStart PostgreSQL on %s:%s or set DATABASE_URL / DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME before running the server.\nIf you use Docker, you can now run: docker compose up -d postgres",
+			base,
+			getEnv("DB_HOST", "localhost"),
+			getEnv("DB_PORT", "5432"),
+		)
+	}
+
+	return fmt.Errorf("%s\nCheck DATABASE_URL or the DB_* environment variables and try again.", base)
 }
 
 func postgresDSN() string {

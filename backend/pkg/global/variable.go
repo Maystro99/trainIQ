@@ -40,8 +40,8 @@ const (
 )
 
 const (
-	OwnerRole = "owner"
-	AdminRole = "admin"
+	OwnerRole     = "owner"
+	AdminRole     = "admin"
 	ModeratorRole = "moderator"
-	UserRole  = "user"
+	UserRole      = "user"
 )

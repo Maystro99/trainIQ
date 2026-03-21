@@ -3,6 +3,7 @@ package main
 import (
 	"TrainIQ/pkg/db"
 	"TrainIQ/pkg/global"
+	"TrainIQ/pkg/httpx"
 	"log"
 	"net/http"
 	"os"
@@ -17,7 +18,7 @@ func main() {
 	if dbPort == "" {
 		dbPort = "5432"
 	}
-
+	httpx.Routes()
 	log.Println("Server running on http://localhost" + serverPort)
 	log.Println("Database connected on port:", dbPort)
 

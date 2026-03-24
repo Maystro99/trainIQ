@@ -1,7 +1,7 @@
 package middleware
 
 import (
-	"TrainIQ/pkg/db/queries"
+	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
 	"errors"
 	"log"

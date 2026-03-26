@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import Register from "./pkg/auth/register";
 import Login from "./pkg/auth/login";
 import Profile from "./pkg/user/profile";
+import { styles } from "./pkg/styles/auth";
 
 export default function App() {
   const [screen, setScreen] = useState<
@@ -24,7 +25,7 @@ export default function App() {
 
   if (screen === "home") {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <View style={styles.container}>
         <Text>Home</Text>
       </View>
     );

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   TextInput,
@@ -19,6 +19,8 @@ const Register = ({ onSwitch, onSuccess }: RegisterProps) => {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const usernameRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
 
   const sendData = async () => {
     if (!email || !username || !password) {
@@ -40,29 +42,34 @@ const Register = ({ onSwitch, onSuccess }: RegisterProps) => {
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
-          returnKeyType="done"
-          blurOnSubmit
-          onSubmitEditing={Keyboard.dismiss}
+          returnKeyType="next"
+          blurOnSubmit={false}
+          onSubmitEditing={() => usernameRef.current?.focus()}
           style={styles.textInput}
         ></TextInput>
         <TextInput
+          ref={usernameRef}
           placeholder="username"
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
-          returnKeyType="done"
-          blurOnSubmit
-          onSubmitEditing={Keyboard.dismiss}
+          returnKeyType="next"
+          blurOnSubmit={false}
+          onSubmitEditing={() => passwordRef.current?.focus()}
           style={styles.textInput}
         ></TextInput>
         <TextInput
+          ref={passwordRef}
           placeholder="password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry={true}
-          returnKeyType="done"
+          returnKeyType="send"
           blurOnSubmit
-          onSubmitEditing={Keyboard.dismiss}
+          onSubmitEditing={() => {
+            Keyboard.dismiss();
+            sendData();
+          }}
           style={styles.textInput}
         ></TextInput>
         <View style={styles.buttonContainer}>

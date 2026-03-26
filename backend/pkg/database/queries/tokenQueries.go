@@ -1,18 +1,49 @@
 package queries
 
 import (
+	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/global"
 	"log"
 )
+
+func SetSession(userID int, token, browser string) error {
+	var exist int
+	query := `
+		SELECT id
+		FROM sessions
+		WHERE user_id = ?
+	`
+	err := database.MySQL.QueryRow(query, userID).Scan(&exist)
+	if exist != 0 {
+		query = `
+			UPDATE sessions
+			SET token = ? , browser = ?
+			WHERE id = ?
+		`
+		if _, err = database.MySQL.Exec(query, token, browser, exist); err != nil {
+			return err
+		}
+		return nil
+	}
+	query = `
+		INSERT INTO sessions (user_id, token, browser)
+		VALUES(?, ?, ?)
+	`
+	_, err = database.MySQL.Exec(query, userID, token, browser)
+	if err != nil {
+		return err
+	}
+	return nil
+}
 
 func GetSessionByToken(token string) (global.SessionToken, error) {
 	var session global.SessionToken
 	query :=
 		`
-	SELECT user_id, token, browser, created_at FROM tokens WHERE token = ?
+	SELECT user_id, token, browser, created_at FROM sessions WHERE token = ?
 	`
 
-	err := global.DB.QueryRow(query, token).Scan(
+	err := database.MySQL.QueryRow(query, token).Scan(
 		&session.UserID,
 		&session.Token,
 		&session.Browser,
@@ -38,9 +69,9 @@ func GetSessionByToken(token string) (global.SessionToken, error) {
 }
 
 func DeleteSessionByToken(token string) error {
-	query := "DELETE FROM tokens WHERE token = ?"
+	query := "DELETE FROM sessions WHERE token = ?"
 
-	_, err := global.DB.Exec(query, token)
+	_, err := database.MySQL.Exec(query, token)
 
 	if err != nil {
 		log.Println("DeleteSessionByToken()", "- token:", token, "- ERROR:", err)

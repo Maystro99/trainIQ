@@ -6,7 +6,6 @@ import (
 
 func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Logger(r)
 		w = HeadersMW(w, r)
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
@@ -29,7 +28,6 @@ func Apply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.Res
 
 func PublicApply(handler func(w http.ResponseWriter, r *http.Request)) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Logger(r)
 		w = HeadersMW(w, r)
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)

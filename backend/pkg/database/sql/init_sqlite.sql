@@ -161,6 +161,19 @@ CREATE TABLE
         is_deleted INTEGER DEFAULT 0
     );
 
+-- SESSION
+CREATE TABLE
+    IF NOT EXISTS sessions (
+        id INTEGER PRIMARY KEY,
+        user_id INTEGER,
+        token TEXT,
+        browser TEXT,
+        created_at DATETIME,
+        updated_at DATETIME,
+        sync_status INTEGER DEFAULT 1,
+        is_deleted INTEGER DEFAULT 0
+    );
+
 -- SYNC QUEUE
 CREATE TABLE
     IF NOT EXISTS sync_queue (

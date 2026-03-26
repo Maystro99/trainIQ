@@ -1,1 +1,1 @@
-export const API = "http://localhost:9090/api";
+export const API = "http://192.168.100.146:9090/api";

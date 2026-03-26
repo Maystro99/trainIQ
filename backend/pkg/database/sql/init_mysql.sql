@@ -184,6 +184,21 @@ CREATE TABLE
         FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
+-- SESSION
+CREATE TABLE
+    IF NOT EXISTS fitness_app.sessions (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT NOT NULL,
+        token TEXT NOT NULL,
+        browser TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        sync_version BIGINT DEFAULT 1,
+        is_deleted TINYINT DEFAULT 0,
+        INDEX idx_session_user (user_id),
+        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+    ) ENGINE = InnoDB;
+
 -- VERY IMPORTANT: SYNC QUEUE
 CREATE TABLE
     IF NOT EXISTS fitness_app.sync_queue (

@@ -18,6 +18,7 @@ var tables = map[string][]string{
 	"workout_logs":          {"id", "user_id", "workout_day_id", "completed_date", "duration_minutes", "note", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"exercise_logs":         {"id", "workout_log_id", "exercise_id", "set_number", "reps", "weight_kg", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"chat_messages":         {"id", "user_id", "sender", "message", "created_at", "sync_version", "is_deleted"},
+	"sessions":               {"id", "user_id", "token", "browser", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"sync_queue":            {"id", "table_name", "record_id", "operation", "created_at", "processed"},
 }
 

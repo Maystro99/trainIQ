@@ -3,8 +3,11 @@ import { View, TextInput, Button, Alert } from "react-native";
 import { API } from "../global/variables";
 import { post } from "../request/requests";
 import { styles } from "../styles/auth";
-
-const Register = () => {
+import { IsValidAuth } from "../validators/auth";
+type RegisterProps = {
+  onSwitch: () => void;
+};
+const Register = ({ onSwitch }: RegisterProps) => {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -14,32 +17,9 @@ const Register = () => {
       Alert.alert("Missing fields", "Please fill in all fields.");
       return;
     }
-
+    if (!IsValidAuth(username, email, password)) return;
     const body = { email, username, password };
-
-    try {
-      const response = await post(API + "/register", body);
-      const raw = await response.text();
-
-      console.log("API:", API);
-      console.log("register raw response:", raw);
-
-      if (!response.ok) {
-        Alert.alert(
-          "Request failed",
-          raw || `Server returned status ${response.status}.`,
-        );
-        return;
-      }
-
-      Alert.alert("Connected", raw || "Backend responded successfully.");
-    } catch (error) {
-      console.log("register error:", error);
-      Alert.alert(
-        "Connection error",
-        `Could not reach backend at ${API}. Make sure your phone and backend are on the same network.`,
-      );
-    }
+    await post(API + "/register", body);
   };
 
   return (
@@ -68,6 +48,7 @@ const Register = () => {
       ></TextInput>
       <View style={styles.buttonContainer}>
         <Button title="Register" onPress={sendData} />
+        <Button title="Login" onPress={onSwitch} />
       </View>
     </View>
   );

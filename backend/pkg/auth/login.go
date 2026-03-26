@@ -1,9 +1,12 @@
 package auth
 
 import (
+	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/sessions"
+	"log"
 	"net/http"
 )
 
@@ -24,27 +27,27 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req global.LoginRequest
-	if err := responses.JsonRequest(w, r, global.Login, &req); err != nil {
+	var request struct {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	if err := responses.JsonRequest(w, r, global.Login, &request); err != nil {
 		return
 	}
-	// userId, err := queries.CheckCredential(req.Username, req.Password)
-	// if err != nil {
-	// 	responses.InvalidRequest(w, global.Login)
-	// 	return
-	// }
-	// token := sessions.GenerateToken(32)
-	// expiry := time.Now().Add(14 * 24 * time.Hour) // ! should be no expire session (remove it after logout only)
+	userId, err := queries.CheckCredential(request.Username, request.Password)
+	if err != nil {
+		responses.InvalidRequest(w, global.Login)
+		return
+	}
+	token := sessions.GenerateToken(32)
 
-	// sessions.SetCookie(w, token, expiry)
+	err = queries.SetSession(userId, token, r.UserAgent())
+	if err != nil {
+		responses.DBError(w, err, global.Login)
+		return
+	}
 
-	// err = queries.SetSession(userId, token, r.UserAgent())
-	// if err != nil {
-	// 	responses.DBError(w, err, global.Login)
-	// 	return
-	// }
-
-	// log.Println("userId:", userId)
+	log.Println("userId:", userId)
 
 	responses.SuccussOK(w, global.Login)
 

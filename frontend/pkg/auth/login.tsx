@@ -5,9 +5,10 @@ import { post } from "../request/requests";
 import { API } from "../global/variables";
 type LoginProps = {
   onSwitch: () => void;
+  onSuccess: () => void;
 };
 
-const Login = ({ onSwitch }: LoginProps) => {
+const Login = ({ onSwitch, onSuccess }: LoginProps) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -17,7 +18,8 @@ const Login = ({ onSwitch }: LoginProps) => {
       return;
     }
     const body = { username, password };
-    await post(API + "/login", body);
+    const response = await post(API + "/login", body);
+    if (response.ok && response.status === 200) onSuccess();
   };
 
   return (

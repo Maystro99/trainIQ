@@ -6,8 +6,9 @@ import { styles } from "../styles/auth";
 import { IsValidAuth } from "../validators/auth";
 type RegisterProps = {
   onSwitch: () => void;
+  onSuccess: () => void;
 };
-const Register = ({ onSwitch }: RegisterProps) => {
+const Register = ({ onSwitch, onSuccess }: RegisterProps) => {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +20,8 @@ const Register = ({ onSwitch }: RegisterProps) => {
     }
     if (!IsValidAuth(username, email, password)) return;
     const body = { email, username, password };
-    await post(API + "/register", body);
+    const response = await post(API + "/register", body);
+    if (response.ok && response.status === 200) onSuccess();
   };
 
   return (

@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, TextInput, Button, Alert } from "react-native";
+import {
+  View,
+  TextInput,
+  Button,
+  Alert,
+  Keyboard,
+  TouchableWithoutFeedback,
+} from "react-native";
 import { API } from "../global/variables";
 import { post } from "../request/requests";
 import { styles } from "../styles/auth";
@@ -25,34 +32,45 @@ const Register = ({ onSwitch, onSuccess }: RegisterProps) => {
   };
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        placeholder="email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        style={styles.textInput}
-      ></TextInput>
-      <TextInput
-        placeholder="username"
-        value={username}
-        onChangeText={setUsername}
-        autoCapitalize="none"
-        style={styles.textInput}
-      ></TextInput>
-      <TextInput
-        placeholder="password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={true}
-        style={styles.textInput}
-      ></TextInput>
-      <View style={styles.buttonContainer}>
-        <Button title="Register" onPress={sendData} />
-        <Button title="Login" onPress={onSwitch} />
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.container}>
+        <TextInput
+          placeholder="email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          returnKeyType="done"
+          blurOnSubmit
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.textInput}
+        ></TextInput>
+        <TextInput
+          placeholder="username"
+          value={username}
+          onChangeText={setUsername}
+          autoCapitalize="none"
+          returnKeyType="done"
+          blurOnSubmit
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.textInput}
+        ></TextInput>
+        <TextInput
+          placeholder="password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={true}
+          returnKeyType="done"
+          blurOnSubmit
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.textInput}
+        ></TextInput>
+        <View style={styles.buttonContainer}>
+          <Button title="Register" onPress={sendData} />
+          <Button title="Login" onPress={onSwitch} />
+        </View>
       </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 

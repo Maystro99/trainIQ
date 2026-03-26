@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { View, TextInput, Button, Alert } from "react-native";
+import {
+  View,
+  TextInput,
+  Button,
+  Alert,
+  Keyboard,
+  TouchableWithoutFeedback,
+} from "react-native";
 import { styles } from "../styles/auth";
 import { post } from "../request/requests";
 import { API } from "../global/variables";
@@ -23,26 +30,34 @@ const Login = ({ onSwitch, onSuccess }: LoginProps) => {
   };
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        placeholder="username"
-        value={username}
-        onChangeText={setUsername}
-        autoCapitalize="none"
-        style={styles.textInput}
-      ></TextInput>
-      <TextInput
-        placeholder="password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={true}
-        style={styles.textInput}
-      ></TextInput>
-      <View style={styles.buttonContainer}>
-        <Button title="Login" onPress={sendData} />
-        <Button title="Register" onPress={onSwitch} />
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.container}>
+        <TextInput
+          placeholder="username"
+          value={username}
+          onChangeText={setUsername}
+          autoCapitalize="none"
+          returnKeyType="done"
+          blurOnSubmit
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.textInput}
+        ></TextInput>
+        <TextInput
+          placeholder="password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={true}
+          returnKeyType="done"
+          blurOnSubmit
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.textInput}
+        ></TextInput>
+        <View style={styles.buttonContainer}>
+          <Button title="Login" onPress={sendData} />
+          <Button title="Register" onPress={onSwitch} />
+        </View>
       </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 

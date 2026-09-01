@@ -13,6 +13,6 @@ func main() {
 	database.SyncAll()
 	httpx.Routes()
 	serverPort := ":9090"
-	log.Println("Server running on http://localhost:9090")
+	log.Println("Server running on http://localhost:" + serverPort)
 	log.Fatal(http.ListenAndServe(serverPort, nil))
 }

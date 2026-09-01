@@ -9,8 +9,8 @@
     "web": "expo start --web"
   },
   "dependencies": {
-    "@react-native-picker/picker": "^2.11.4",
-    "expo": "~54.0.33",
+    "@react-native-picker/picker": "2.11.1",
+    "expo": "~54.0.37",
     "expo-status-bar": "~3.0.9",
     "react": "19.1.0",
     "react-dom": "19.1.0",

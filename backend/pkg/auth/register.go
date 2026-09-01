@@ -5,10 +5,20 @@ import (
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"fmt"
+	"math/rand"
 	"net/http"
 	"strings"
+	"time"
 )
 
+/*
+	{
+		"email":"",
+		"useranme":"",
+		"password":""
+	}
+*/
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
@@ -26,8 +36,33 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if err := responses.JsonRequest(w, r, global.Register, &request); err != nil {
 		return
 	}
-	if err := queries.AddUser(strings.ToLower(request.Username), request.Email, request.Password); err != nil {
+
+	exists, _, err := queries.CheckUserExists(request.Username, request.Email)
+	if err != nil {
 		responses.DBError(w, err, global.Register)
+		return
+	}
+	if exists {
+		responses.InvalidRequest(w, global.Register)
+		return
+	}
+
+	rand.New(rand.NewSource(time.Now().UnixNano()))
+	token := fmt.Sprintf("%04d", rand.Intn(10000))
+	expiry := time.Now().Add(90 * time.Second)
+	modifyUsername := strings.ToLower(request.Username)
+	modifyEmail := strings.ToLower(request.Email)
+
+	global.Mu.Lock()
+	global.PendingUsers[modifyEmail] = global.PendingUser{
+		Username: modifyUsername,
+		Email:    modifyEmail,
+		Password: request.Password,
+		Token:    token,
+		Expires:  expiry,
+	}
+	global.Mu.Unlock()
+	if err := SendVerificationEmail(request.Email, token); err != nil {
 		return
 	}
 	responses.SuccussOK(w, global.Register)

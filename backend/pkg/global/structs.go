@@ -35,16 +35,8 @@ type ResendCodeRequest struct {
 
 type PendingUser struct {
 	Username    string
-	FirstName   string
-	LastName    string
-	DateOfBirth string
-	Gender      string
 	Email       string
 	Password    string
-	Nickname    string
-	Avatar      Image
-	Bio         string
-	Privacy     string
 	Token       string
 	Expires     time.Time
 }

@@ -7,15 +7,31 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
-	_ "github.com/go-sql-driver/mysql"
+	mysqlDriver "github.com/go-sql-driver/mysql"
 )
 
 var MySQL *sql.DB
 
 func InitMySQL() {
-
-	dsn := "appuser:apppassword@tcp(127.0.0.1:3306)/fitness_app?charset=utf8mb4&parseTime=True&loc=Local"
+	required := []string{"MYSQL_HOST", "MYSQL_PORT", "MYSQL_DATABASE", "MYSQL_USER", "MYSQL_PASSWORD"}
+	for _, key := range required {
+		if os.Getenv(key) == "" {
+			log.Fatalf("%s must be configured", key)
+		}
+	}
+	config := mysqlDriver.Config{
+		User:      os.Getenv("MYSQL_USER"),
+		Passwd:    os.Getenv("MYSQL_PASSWORD"),
+		Net:       "tcp",
+		Addr:      os.Getenv("MYSQL_HOST") + ":" + os.Getenv("MYSQL_PORT"),
+		DBName:    os.Getenv("MYSQL_DATABASE"),
+		Collation: "utf8mb4_unicode_ci",
+		ParseTime: true,
+		Loc:       time.Local,
+	}
+	dsn := config.FormatDSN()
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
 		log.Fatal(err)

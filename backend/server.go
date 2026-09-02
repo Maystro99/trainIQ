@@ -5,14 +5,24 @@ import (
 	"TrainIQ/pkg/httpx"
 	"log"
 	"net/http"
+	"os"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
+		log.Fatal("Failed to load .env:", err)
+	}
 	database.InitMySQL()
 	database.InitSQLite()
 	database.SyncAll()
 	httpx.Routes()
-	serverPort := ":9090"
-	log.Println("Server running on http://localhost:" + serverPort)
+	serverPort := os.Getenv("SERVER_PORT")
+	if serverPort == "" {
+		serverPort = "9090"
+	}
+	serverPort = ":" + serverPort
+	log.Println("Server running on http://localhost" + serverPort)
 	log.Fatal(http.ListenAndServe(serverPort, nil))
 }

@@ -2,6 +2,7 @@ package queries
 
 import (
 	"TrainIQ/pkg/database"
+	"errors"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
@@ -33,7 +34,7 @@ func CheckCredential(username, password string) (int, error) {
 		return 0, err
 	}
 	if bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password)) != nil {
-		return 0, err
+		return 0, errors.New("invalid credentials")
 	}
 	return userId, nil
 }

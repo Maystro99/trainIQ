@@ -23,6 +23,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
+		return
 	}
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, global.Register)
@@ -47,8 +48,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rand.New(rand.NewSource(time.Now().UnixNano()))
-	token := fmt.Sprintf("%04d", rand.Intn(10000))
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+	token := fmt.Sprintf("%04d", rng.Intn(10000))
 	expiry := time.Now().Add(90 * time.Second)
 	modifyUsername := strings.ToLower(request.Username)
 	modifyEmail := strings.ToLower(request.Email)
@@ -62,7 +63,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Expires:  expiry,
 	}
 	global.Mu.Unlock()
-	if err := SendVerificationEmail(request.Email, token); err != nil {
+	if err := verificationEmailSender(request.Email, token); err != nil {
+		global.Mu.Lock()
+		delete(global.PendingUsers, modifyEmail)
+		global.Mu.Unlock()
+		responses.InternalError(w, err, global.Register)
 		return
 	}
 	responses.SuccussOK(w, global.Register)

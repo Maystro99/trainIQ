@@ -21,6 +21,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
+		return
 	}
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, global.Login)
@@ -46,6 +47,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, global.Login)
 		return
 	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
 
 	log.Println("userId:", userId)
 

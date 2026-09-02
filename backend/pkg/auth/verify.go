@@ -24,6 +24,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
+		return
 	}
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, global.Verify)
@@ -59,7 +60,7 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	global.Mu.Lock()
-	delete(global.PendingUsers, req.Email)
+	delete(global.PendingUsers, strings.ToLower(req.Email))
 	global.Mu.Unlock()
 
 	responses.SuccussCreated(w, global.Verify)
@@ -74,6 +75,7 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTooManyRequests)
+		return
 	}
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, global.Resend)
@@ -86,7 +88,8 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	global.Mu.Lock()
-	pending, exists := global.PendingUsers[req.Email]
+	email := strings.ToLower(req.Email)
+	pending, exists := global.PendingUsers[email]
 	global.Mu.Unlock()
 
 	if !exists {
@@ -109,10 +112,10 @@ func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	pending.Expires = expiry
 
 	global.Mu.Lock()
-	global.PendingUsers[req.Email] = pending
+	global.PendingUsers[email] = pending
 	global.Mu.Unlock()
 
-	if err := SendVerificationEmail(req.Email, token); err != nil {
+	if err := verificationEmailSender(email, token); err != nil {
 		responses.InternalError(w, err, global.Resend)
 		return
 	}

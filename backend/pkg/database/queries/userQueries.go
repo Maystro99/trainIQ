@@ -2,6 +2,7 @@ package queries
 
 import (
 	"TrainIQ/pkg/database"
+	"TrainIQ/pkg/global"
 	"errors"
 	"strings"
 
@@ -59,4 +60,13 @@ func CheckUserExists(username, email string) (bool, string, error) {
 	}
 
 	return false, "", nil
+}
+
+func AddProfile(profile global.Profile) error {
+	query := `
+		INSERT INTO fitness_app.user_profiles (user_id, age, gender, height_cm, weight_kg, body_fat, target_weight_kg, goal, activity_level, training_days_per_week, experience_level)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`
+	_, err := database.MySQL.Exec(query, profile.UserID, profile.Age, profile.Gender, profile.Height, profile.Weight, profile.BodyFat, profile.TargetWeight, profile.Goal, profile.ActivityLevel, profile.TrainingDays, profile.ExperienceLevel)
+	return err
 }

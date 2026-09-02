@@ -20,6 +20,7 @@ CREATE TABLE
         gender TEXT,
         height_cm REAL,
         weight_kg REAL,
+        body_fat TEXT,
         target_weight_kg REAL,
         goal TEXT,
         activity_level TEXT,

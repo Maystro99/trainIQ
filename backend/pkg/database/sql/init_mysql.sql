@@ -24,6 +24,7 @@ CREATE TABLE
         gender VARCHAR(20),
         height_cm DECIMAL(5, 2),
         weight_kg DECIMAL(5, 2),
+        body_fat VARCHAR(30),
         target_weight_kg DECIMAL(5, 2),
         goal VARCHAR(30) NOT NULL,
         activity_level VARCHAR(30),

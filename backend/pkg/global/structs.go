@@ -49,3 +49,9 @@ type User struct {
 	ID       int    `json:"userId"`
 	Username string `json:"username"`
 }
+
+type Macros struct {
+	Protien int
+	Carb    int
+	Fat     int
+}

@@ -28,3 +28,7 @@ func TDEE(bmr float64, activityLevel string) float64 {
 	}
 	return bmr * activityMultiplier
 }
+
+func CleanWeight(weightKg, bodyfat int) int {
+	return weightKg - bodyfat
+}

@@ -4,6 +4,7 @@ import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
+	"TrainIQ/pkg/plans"
 	"TrainIQ/pkg/responses"
 	"net/http"
 	"strings"
@@ -21,7 +22,8 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		request.Weight <= 0 ||
 		strings.TrimSpace(request.BodyFat) == "" ||
 		request.TargetWeight <= 0 ||
-		strings.TrimSpace(request.Goal) == "" ||
+		request.BodyFat == "" ||
+		(strings.TrimSpace(request.Goal) != "lose weight" && strings.TrimSpace(request.Goal) != "more weight") ||
 		strings.TrimSpace(request.ActivityLevel) == "" ||
 		request.TrainingDays <= 0 ||
 		strings.TrimSpace(request.ExperienceLevel) == "" {
@@ -31,6 +33,10 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	request.UserID = session.UserID
 	if err := queries.AddProfile(request); err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	if err := plans.CreatePlan(request); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}

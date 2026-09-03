@@ -84,6 +84,7 @@ CREATE TABLE
         muscle_group TEXT,
         equipment TEXT,
         difficulty TEXT,
+        exercise_type TEXT NOT NULL DEFAULT 'gym',
         instructions TEXT,
         video_url TEXT,
         created_at DATETIME,

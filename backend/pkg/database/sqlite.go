@@ -23,4 +23,31 @@ func InitSQLite() {
 	}
 
 	runSQLFile(SQLite, schemaPath("sql/init_sqlite.sql"))
+	ensureSQLiteExerciseTypeColumn()
+}
+
+func ensureSQLiteExerciseTypeColumn() {
+	rows, err := SQLite.Query("PRAGMA table_info(exercises)")
+	if err != nil {
+		log.Fatal("Failed to inspect SQLite exercises table:", err)
+	}
+	defer rows.Close()
+
+	found := false
+	for rows.Next() {
+		var cid, notNull, primaryKey int
+		var name, columnType string
+		var defaultValue any
+		if err := rows.Scan(&cid, &name, &columnType, &notNull, &defaultValue, &primaryKey); err != nil {
+			log.Fatal("Failed to read SQLite exercises schema:", err)
+		}
+		if name == "exercise_type" {
+			found = true
+		}
+	}
+	if !found {
+		if _, err := SQLite.Exec("ALTER TABLE exercises ADD COLUMN exercise_type TEXT NOT NULL DEFAULT 'gym'"); err != nil {
+			log.Fatal("Failed to add exercise_type to SQLite:", err)
+		}
+	}
 }

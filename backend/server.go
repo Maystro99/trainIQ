@@ -18,6 +18,11 @@ func main() {
 		log.Fatal("Failed to load .env:", err)
 	}
 	database.InitMySQL()
+	added, repaired, err := database.EnsureExercises()
+	if err != nil {
+		log.Fatal("Failed to seed exercises: ", err)
+	}
+	log.Printf("Exercise catalog ready (%d added, %d repaired)", added, repaired)
 	database.InitSQLite()
 	database.SyncAll()
 	httpx.Routes()

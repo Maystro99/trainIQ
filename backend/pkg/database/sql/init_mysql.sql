@@ -96,6 +96,7 @@ CREATE TABLE
         muscle_group VARCHAR(50) NOT NULL,
         equipment VARCHAR(50),
         difficulty VARCHAR(30),
+        exercise_type VARCHAR(20) NOT NULL DEFAULT 'gym',
         instructions TEXT,
         video_url TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

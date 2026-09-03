@@ -10,8 +10,8 @@ import (
 	"github.com/joho/godotenv"
 )
 
-//! calculate (calories, protein, carb, fat)
-//! create the plan
+//* calculate (calories, protein, carb, fat)
+//* create the plan
 
 func main() {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {

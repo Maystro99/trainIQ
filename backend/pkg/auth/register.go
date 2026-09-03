@@ -5,6 +5,7 @@ import (
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/validators"
 	"fmt"
 	"math/rand"
 	"net/http"
@@ -35,6 +36,10 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if err := responses.JsonRequest(w, r, global.Register, &request); err != nil {
+		return
+	}
+	if _, valid := validators.IsValidRegister(request.Username, request.Email, request.Password); !valid {
+		responses.InvalidRequest(w, global.Register)
 		return
 	}
 

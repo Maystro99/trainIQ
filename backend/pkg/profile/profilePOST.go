@@ -7,6 +7,7 @@ import (
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/plans"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/validators"
 	"net/http"
 	"strings"
 )
@@ -17,13 +18,13 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-	if request.Age <= 0 ||
+	if !validators.IsValidAge(request.Age) ||
 		(strings.ToLower(strings.TrimSpace(request.Gender)) != "male" && strings.ToLower(strings.TrimSpace(request.Gender)) != "female") ||
 		request.Height <= 0 ||
 		request.Weight <= 0 ||
 		request.TargetWeight <= 0 ||
 		(strings.ToLower(strings.TrimSpace(request.Goal)) != "lose weight" && strings.ToLower(strings.TrimSpace(request.Goal)) != "more weight") ||
-		!validActivityLevel(request.ActivityLevel) ||
+		!validators.ValidActivityLevel(request.ActivityLevel) ||
 		request.TrainingDays <= 0 ||
 		strings.TrimSpace(request.ExperienceLevel) == "" {
 		responses.InvalidRequest(w, path)
@@ -48,13 +49,4 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	responses.SuccussCreated(w, path)
 
-}
-
-func validActivityLevel(value string) bool {
-	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "sedentary", "light", "moderate", "heavy", "athlete":
-		return true
-	default:
-		return false
-	}
 }

@@ -2,17 +2,32 @@ package database
 
 import (
 	"database/sql"
+	_ "embed"
 	"fmt"
 	"strings"
 )
 
 type Exercise struct {
-	Name, MuscleGroup, Equipment, Difficulty, ExerciseType, Instructions string
+	Name, MuscleGroup, Equipment, Difficulty, ExerciseType, Instructions, VideoURL string
 }
 
 type exerciseGroup struct {
 	muscle, equipment, difficulty, names string
 }
+
+//go:embed exercise_videos.tsv
+var exerciseVideoData string
+
+var exerciseVideoIDs = func() map[string]string {
+	ids := make(map[string]string, 200)
+	for _, row := range strings.Split(strings.TrimSpace(exerciseVideoData), "\n") {
+		parts := strings.SplitN(row, "\t", 2)
+		if len(parts) == 2 {
+			ids[parts[0]] = parts[1]
+		}
+	}
+	return ids
+}()
 
 func makeExercises(kind string, groups []exerciseGroup) []Exercise {
 	var result []Exercise
@@ -23,10 +38,17 @@ func makeExercises(kind string, groups []exerciseGroup) []Exercise {
 				Name: name, MuscleGroup: group.muscle, Equipment: group.equipment,
 				Difficulty: group.difficulty, ExerciseType: kind,
 				Instructions: "Perform the " + name + " with a controlled range of motion. Keep your core braced, avoid momentum, and stop if you feel joint pain.",
+				VideoURL:     exerciseVideoURL(name),
 			})
 		}
 	}
 	return result
+}
+
+// A normal watch URL works when opened directly. YouTube embed URLs require an
+// enclosing page that supplies a Referer and show error 153 in the address bar.
+func exerciseVideoURL(name string) string {
+	return "https://www.youtube.com/watch?v=" + exerciseVideoIDs[name]
 }
 
 var gymExercises = makeExercises("gym", []exerciseGroup{
@@ -93,8 +115,9 @@ func EnsureExercises() (added, repaired int, err error) {
 				muscle_group=COALESCE(NULLIF(TRIM(muscle_group),''),?),
 				equipment=COALESCE(NULLIF(TRIM(equipment),''),?),
 				difficulty=COALESCE(NULLIF(TRIM(difficulty),''),?), exercise_type=?,
-				instructions=COALESCE(NULLIF(TRIM(instructions),''),?), is_deleted=0 WHERE id=?`,
-				exercise.MuscleGroup, exercise.Equipment, exercise.Difficulty, exercise.ExerciseType, exercise.Instructions, id)
+				instructions=COALESCE(NULLIF(TRIM(instructions),''),?), video_url=?, is_deleted=0 WHERE id=?`,
+				exercise.MuscleGroup, exercise.Equipment, exercise.Difficulty, exercise.ExerciseType,
+				exercise.Instructions, exercise.VideoURL, id)
 			if updateErr != nil {
 				err = fmt.Errorf("repair exercise %q: %w", exercise.Name, updateErr)
 				return 0, 0, err
@@ -105,8 +128,8 @@ func EnsureExercises() (added, repaired int, err error) {
 		case sql.ErrNoRows:
 			_, insertErr := tx.Exec(`INSERT INTO fitness_app.exercises
 				(name,muscle_group,equipment,difficulty,exercise_type,instructions,video_url,sync_version,is_deleted)
-				VALUES (?,?,?,?,?,?,NULL,1,0)`, exercise.Name, exercise.MuscleGroup, exercise.Equipment,
-				exercise.Difficulty, exercise.ExerciseType, exercise.Instructions)
+				VALUES (?,?,?,?,?,?,?,1,0)`, exercise.Name, exercise.MuscleGroup, exercise.Equipment,
+				exercise.Difficulty, exercise.ExerciseType, exercise.Instructions, exercise.VideoURL)
 			if insertErr != nil {
 				err = fmt.Errorf("insert exercise %q: %w", exercise.Name, insertErr)
 				return 0, 0, err

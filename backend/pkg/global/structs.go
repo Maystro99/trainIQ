@@ -24,16 +24,16 @@ type PendingUser struct {
 type Profile struct {
 	ID              int
 	UserID          int
-	Age             int    `json:"age"`
-	Gender          string `json:"gender"`
-	Height          int    `json:"height"`
-	Weight          int    `json:"weight"`
-	BodyFat         string `json:"body_fat"`
-	TargetWeight    int    `json:"target_weight"`
-	Goal            string `json:"goal"`
-	ActivityLevel   string `json:"activity_level"`
-	TrainingDays    int    `json:"training_days"`
-	ExperienceLevel string `json:"experience_level"`
+	Age             int     `json:"age"`
+	Gender          string  `json:"gender"`
+	Height          float64 `json:"height"`
+	Weight          float64 `json:"weight"`
+	BodyFat         string  `json:"body_fat"`
+	TargetWeight    float64 `json:"target_weight"`
+	Goal            string  `json:"goal"`
+	ActivityLevel   string  `json:"activity_level"`
+	TrainingDays    int     `json:"training_days"`
+	ExperienceLevel string  `json:"experience_level"`
 	TimeStamp       string
 	Updated         string
 }

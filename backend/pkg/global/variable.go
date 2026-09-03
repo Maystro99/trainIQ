@@ -19,3 +19,4 @@ const (
 	Verify   = "Verify"
 	Resend   = "Resend"
 )
+const MethodQuery = "QUERY"

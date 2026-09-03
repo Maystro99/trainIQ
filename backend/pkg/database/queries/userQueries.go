@@ -70,3 +70,48 @@ func AddProfile(profile global.Profile) error {
 	_, err := database.MySQL.Exec(query, profile.UserID, profile.Age, profile.Gender, profile.Height, profile.Weight, profile.BodyFat, profile.TargetWeight, profile.Goal, profile.ActivityLevel, profile.TrainingDays, profile.ExperienceLevel)
 	return err
 }
+
+func GetProfile(userID int) (global.Profile, error) {
+	query := `
+		SELECT
+			id,
+			user_id,
+			age,
+			gender,
+			height_cm,
+			weight_kg,
+			body_fat,
+			target_weight_kg,
+			goal,
+			activity_level,
+			training_days_per_week,
+			experience_level,
+			created_at,
+			updated_at
+		FROM fitness_app.user_profiles
+		WHERE user_id = ? AND is_deleted = 0
+	`
+
+	var profile global.Profile
+	err := database.MySQL.QueryRow(query, userID).Scan(
+		&profile.ID,
+		&profile.UserID,
+		&profile.Age,
+		&profile.Gender,
+		&profile.Height,
+		&profile.Weight,
+		&profile.BodyFat,
+		&profile.TargetWeight,
+		&profile.Goal,
+		&profile.ActivityLevel,
+		&profile.TrainingDays,
+		&profile.ExperienceLevel,
+		&profile.TimeStamp,
+		&profile.Updated,
+	)
+	if err != nil {
+		return global.Profile{}, err
+	}
+
+	return profile, nil
+}

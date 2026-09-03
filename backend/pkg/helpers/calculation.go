@@ -5,12 +5,12 @@ import (
 	"strings"
 )
 
-func BMR(weightKg, heightCm int, bodyFat float64, age int, gender string) float64 {
+func BMR(weightKg, heightCm, bodyFat float64, age int, gender string) float64 {
 	if bodyFat == 0 {
 		if strings.EqualFold(strings.TrimSpace(gender), "female") {
-			return (10 * float64(weightKg)) + (6.25 * float64(heightCm)) - (5 * float64(age)) - 161
+			return (10 * weightKg) + (6.25 * heightCm) - (5 * float64(age)) - 161
 		}
-		return (10 * float64(weightKg)) + (6.25 * float64(heightCm)) - (5 * float64(age)) + 5
+		return (10 * weightKg) + (6.25 * heightCm) - (5 * float64(age)) + 5
 	}
 	lbm := CleanWeight(weightKg, bodyFat)
 	return 370 + (21.6 * lbm)
@@ -36,6 +36,6 @@ func TDEE(bmr float64, activityLevel string) (float64, error) {
 	return bmr * activityMultiplier, nil
 }
 
-func CleanWeight(weightKg int, bodyFat float64) float64 {
-	return float64(weightKg) * (1 - bodyFat/100)
+func CleanWeight(weightKg, bodyFat float64) float64 {
+	return weightKg * (1 - bodyFat/100)
 }

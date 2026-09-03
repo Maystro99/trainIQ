@@ -20,15 +20,15 @@ func BMR(weightKg, heightCm int, bodyFat float64, age int, gender string) float6
 func TDEE(bmr float64, activityLevel string) (float64, error) {
 	var activityMultiplier float64
 	switch strings.ToLower(strings.TrimSpace(activityLevel)) {
-	case "sedentary":
+	case "sedentary": //no days
 		activityMultiplier = 1.2
-	case "light":
+	case "light": // 1 - 2 days
 		activityMultiplier = 1.375
-	case "moderate":
+	case "moderate": // 3 - 5 days
 		activityMultiplier = 1.55
-	case "heavy":
+	case "heavy": // 6 -7 dyas
 		activityMultiplier = 1.725
-	case "athlete":
+	case "athlete": // 2x per days
 		activityMultiplier = 1.9
 	default:
 		return 0, fmt.Errorf("invalid activity level %q", activityLevel)

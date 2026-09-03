@@ -4,7 +4,7 @@ import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/helpers"
-	"strconv"
+	"fmt"
 	"strings"
 )
 
@@ -13,12 +13,18 @@ func CreatePlan(profile global.Profile) error {
 	if err != nil {
 		return err
 	}
-	if profile.Goal == "lose weight" {
+	switch strings.ToLower(strings.TrimSpace(profile.Goal)) {
+	case "lose weight":
 		totalCalories -= 400
-	} else {
+	case "more weight":
 		totalCalories += 400
+	default:
+		return fmt.Errorf("invalid goal %q", profile.Goal)
 	}
-	bodyFat, err := strconv.Atoi(strings.Trim(profile.BodyFat, "%"))
+	if totalCalories <= 0 {
+		return fmt.Errorf("calculated calorie target must be positive")
+	}
+	bodyFat, err := helpers.ParseBodyFat(profile.BodyFat)
 	if err != nil {
 		return err
 	}

@@ -1,21 +1,24 @@
 package helpers
 
-import "TrainIQ/pkg/global"
+import (
+	"TrainIQ/pkg/global"
+	"math"
+)
 
-func CalculateMacros(cleanWeight, totalCalories int) global.Macros {
+func CalculateMacros(cleanWeight float64, totalCalories int) global.Macros {
 	protien := CalculateProtein(cleanWeight)
 	fat := CalculateFat(cleanWeight)
 	protienCalories := protien * 4
 	fatCalories := fat * 9
 	FatAndProtien := protienCalories + fatCalories
-	reminderCalories := totalCalories - FatAndProtien
+	reminderCalories := max(totalCalories-FatAndProtien, 0)
 	carb := CalculateCarb(reminderCalories)
 	return global.Macros{Protien: protien, Fat: fat, Carb: carb}
 }
 
 // 1g = 4calories
-func CalculateProtein(cleanWeight int) int {
-	return 2 * cleanWeight
+func CalculateProtein(cleanWeight float64) int {
+	return int(math.Round(2 * cleanWeight))
 }
 
 // 1g = 4calories
@@ -24,6 +27,6 @@ func CalculateCarb(calories int) int {
 }
 
 // 1g = 9calories
-func CalculateFat(cleanWeight int) int {
-	return int(0.88 * float64(cleanWeight))
+func CalculateFat(cleanWeight float64) int {
+	return int(math.Round(0.88 * cleanWeight))
 }

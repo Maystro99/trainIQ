@@ -3,6 +3,7 @@ package profile
 import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
+	"TrainIQ/pkg/helpers"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/plans"
 	"TrainIQ/pkg/responses"
@@ -17,19 +18,24 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if request.Age <= 0 ||
-		strings.TrimSpace(request.Gender) == "" ||
+		(strings.ToLower(strings.TrimSpace(request.Gender)) != "male" && strings.ToLower(strings.TrimSpace(request.Gender)) != "female") ||
 		request.Height <= 0 ||
 		request.Weight <= 0 ||
-		strings.TrimSpace(request.BodyFat) == "" ||
 		request.TargetWeight <= 0 ||
-		request.BodyFat == "" ||
-		(strings.TrimSpace(request.Goal) != "lose weight" && strings.TrimSpace(request.Goal) != "more weight") ||
-		strings.TrimSpace(request.ActivityLevel) == "" ||
+		(strings.ToLower(strings.TrimSpace(request.Goal)) != "lose weight" && strings.ToLower(strings.TrimSpace(request.Goal)) != "more weight") ||
+		!validActivityLevel(request.ActivityLevel) ||
 		request.TrainingDays <= 0 ||
 		strings.TrimSpace(request.ExperienceLevel) == "" {
 		responses.InvalidRequest(w, path)
 		return
 	}
+	if _, err := helpers.ParseBodyFat(request.BodyFat); err != nil {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	request.Gender = strings.ToLower(strings.TrimSpace(request.Gender))
+	request.Goal = strings.ToLower(strings.TrimSpace(request.Goal))
+	request.ActivityLevel = strings.ToLower(strings.TrimSpace(request.ActivityLevel))
 	session, _ := middleware.AuthMW(r)
 	request.UserID = session.UserID
 	if err := queries.AddProfile(request); err != nil {
@@ -42,4 +48,13 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 	responses.SuccussCreated(w, path)
 
+}
+
+func validActivityLevel(value string) bool {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "sedentary", "light", "moderate", "heavy", "athlete":
+		return true
+	default:
+		return false
+	}
 }

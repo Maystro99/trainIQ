@@ -55,3 +55,15 @@ type Macros struct {
 	Carb    int
 	Fat     int
 }
+
+type Plan struct {
+	ID            int
+	UserID        int
+	DailyCalories int
+	Protien       float64
+	Carb          float64
+	Fat           float64
+	Status        string
+	TimeStamp     string
+	Updated       string
+}

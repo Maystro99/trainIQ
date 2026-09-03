@@ -15,8 +15,6 @@ func ValidActivityLevel(value string) bool {
 	}
 }
 
-// IsValidTrainingDays checks that the weekly training-day count matches the
-// selected activity level.
 func IsValidTrainingDays(activityLevel string, trainingDays int) bool {
 	switch strings.ToLower(strings.TrimSpace(activityLevel)) {
 	case "sedentary":

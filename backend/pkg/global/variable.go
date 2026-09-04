@@ -27,11 +27,12 @@ const (
 )
 
 const (
+	Cardio            = "cardio"
 	SplitFullBody     = "full_body"
 	SplitUpperLower   = "upper_lower"
 	SplitPushPullLegs = "push_pull_legs"
 	SplitPullPushLegs = "pull_push_legs"
 	SplitBro          = "bro_split"
-	SplitPushPull     = "push_pull"
+	SplitUpperPPL     = "upper_lower_ppl"
 	SplitCustom       = "custom"
 )

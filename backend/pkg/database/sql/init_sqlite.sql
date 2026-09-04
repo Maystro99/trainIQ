@@ -53,7 +53,7 @@ CREATE TABLE
     IF NOT EXISTS workout_plans (
         id INTEGER PRIMARY KEY,
         user_id INTEGER,
-        title TEXT,
+        type TEXT,
         goal TEXT,
         days_per_week INTEGER,
         level TEXT,

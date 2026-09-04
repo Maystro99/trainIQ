@@ -20,3 +20,18 @@ const (
 	Resend   = "Resend"
 )
 const MethodQuery = "QUERY"
+
+const (
+	GoalWeightLoss = "weight_loss"
+	GoalWeightGain = "weight_gain"
+)
+
+const (
+	SplitFullBody     = "full_body"
+	SplitUpperLower   = "upper_lower"
+	SplitPushPullLegs = "push_pull_legs"
+	SplitPullPushLegs = "pull_push_legs"
+	SplitBro          = "bro_split"
+	SplitPushPull     = "push_pull"
+	SplitCustom       = "custom"
+)

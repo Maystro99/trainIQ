@@ -23,7 +23,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		request.Height <= 0 ||
 		request.Weight <= 0 ||
 		request.TargetWeight <= 0 ||
-		(strings.ToLower(strings.TrimSpace(request.Goal)) != "lose weight" && strings.ToLower(strings.TrimSpace(request.Goal)) != "more weight") ||
+		(strings.ToLower(strings.TrimSpace(request.Goal)) != global.GoalWeightLoss && strings.ToLower(strings.TrimSpace(request.Goal)) != global.GoalWeightGain) ||
 		!validators.IsValidTrainingDays(request.ActivityLevel, request.TrainingDays) ||
 		strings.TrimSpace(request.ExperienceLevel) == "" {
 		responses.InvalidRequest(w, path)

@@ -14,9 +14,9 @@ func CreatePlan(profile global.Profile) error {
 		return err
 	}
 	switch strings.ToLower(strings.TrimSpace(profile.Goal)) {
-	case "lose weight":
+	case global.GoalWeightLoss:
 		totalCalories -= 400
-	case "more weight":
+	case global.GoalWeightGain:
 		totalCalories += 400
 	default:
 		return fmt.Errorf("invalid goal %q", profile.Goal)

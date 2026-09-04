@@ -12,5 +12,5 @@ func CreateWorkoutPlan(profile global.Profile) error {
 	if workoutType == "" {
 		return errors.New("Invalid Training Days")
 	}
-	return queries.AddWorkoutPlans(profile.UserID, profile.TrainingDays, workoutType, profile.Goal, profile.ExperienceLevel)
+	return queries.AddWorkoutPlan(profile.UserID, profile.TrainingDays, workoutType, profile.Goal, profile.ExperienceLevel)
 }

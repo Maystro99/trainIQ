@@ -67,3 +67,14 @@ type Plan struct {
 	TimeStamp     string
 	Updated       string
 }
+
+type WorkouPlan struct {
+	ID        int
+	UserID    int
+	Type      string
+	Goal      string
+	Days      int
+	Level     string
+	TimeStamp string
+	Updated   string
+}

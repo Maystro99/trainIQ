@@ -1,0 +1,19 @@
+package workoutPlans
+
+import (
+	"TrainIQ/pkg/database/queries"
+	"TrainIQ/pkg/middleware"
+	"TrainIQ/pkg/responses"
+	"net/http"
+)
+
+func handleQuery(w http.ResponseWriter, r *http.Request) {
+	session, _ := middleware.AuthMW(r)
+	userId := session.UserID
+	workoutPlan, err := queries.GetWorkoutPlan(userId)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	responses.SuccussFetch(w, workoutPlan, path)
+}

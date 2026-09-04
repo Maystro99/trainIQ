@@ -5,6 +5,7 @@ import (
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/plans"
 	"TrainIQ/pkg/profile"
+	"TrainIQ/pkg/workoutPlans"
 	"net/http"
 )
 
@@ -17,5 +18,5 @@ func Routes() {
 
 	http.HandleFunc("/api/profile", middleware.Apply(profile.ProfileHandler))
 	http.HandleFunc("/api/plan", middleware.Apply(plans.PlanHandler))
-
+	http.HandleFunc("/api/workout/plan", middleware.Apply(workoutPlans.WorkoutHandler))
 }

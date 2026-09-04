@@ -36,3 +36,21 @@ const (
 	SplitUpperPPL     = "upper_lower_ppl"
 	SplitCustom       = "custom"
 )
+
+const (
+	MuscleGroupQuadriceps   = "Quadriceps"
+	MuscleGroupHamstrings   = "Hamstrings"
+	MuscleGroupGlutes       = "Glutes"
+	MuscleGroupHipAbductors = "Hip Abductors"
+	MuscleGroupHipAdductors = "Hip Adductors"
+	MuscleGroupCalves       = "Calves"
+	MuscleGroupLowerBack    = "Lower Back"
+	MuscleGroupChest        = "Chest"
+	MuscleGroupBackAndLats  = "Back and Lats"
+	MuscleGroupShoulders    = "Shoulders"
+	MuscleGroupBiceps       = "Biceps"
+	MuscleGroupTriceps      = "Triceps"
+	MuscleGroupForearms     = "Forearms"
+	MuscleGroupCore         = "Core"
+	MuscleGroupFullBody     = "Full Body"
+)

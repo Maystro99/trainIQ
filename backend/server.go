@@ -13,13 +13,13 @@ import (
 // * calculate (calories, protein, carb, fat)
 // * plan
 // * workout plan
+// * exercises
 // ! workout days exercises
 // ! weight logs
 // ! workout logs
 // ! workout days
 // ! exercise logs
 // ! chat messages
-// ? exercises
 func main() {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
 		log.Fatal("Failed to load .env:", err)

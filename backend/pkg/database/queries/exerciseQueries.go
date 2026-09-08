@@ -1,0 +1,56 @@
+package queries
+
+import (
+	"TrainIQ/pkg/database"
+	"TrainIQ/pkg/global"
+)
+
+const exerciseColumns = `id, name, muscle_group, COALESCE(equipment, ''),
+	COALESCE(difficulty, ''), exercise_type, COALESCE(instructions, ''),
+	COALESCE(video_url, ''), COALESCE(created_at, ''), COALESCE(updated_at, '')`
+
+func GetExercise(id int) (global.Exercise, error) {
+	query := `SELECT ` + exerciseColumns + `
+		FROM fitness_app.exercises
+		WHERE id = ? AND is_deleted = 0`
+	var exercise global.Exercise
+	err := database.MySQL.QueryRow(query, id).Scan(
+		&exercise.ID, &exercise.Name, &exercise.MuscleGroup, &exercise.Equipment,
+		&exercise.Difficulty, &exercise.ExerciseType, &exercise.Instructions,
+		&exercise.VideoURL, &exercise.TimeStamp, &exercise.Updated,
+	)
+	if err != nil {
+		return global.Exercise{}, err
+	}
+	return exercise, nil
+}
+
+func GetExercises(muscleGroup string, lastId, steps int) ([]global.Exercise, error) {
+	query := `SELECT ` + exerciseColumns + `
+		FROM fitness_app.exercises
+		WHERE muscle_group = ? AND id >= ? AND is_deleted = 0
+		ORDER BY id ASC
+		LIMIT ?`
+	rows, err := database.MySQL.Query(query, muscleGroup, lastId, steps)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	exercises := []global.Exercise{}
+	for rows.Next() {
+		var exercise global.Exercise
+		if err := rows.Scan(
+			&exercise.ID, &exercise.Name, &exercise.MuscleGroup, &exercise.Equipment,
+			&exercise.Difficulty, &exercise.ExerciseType, &exercise.Instructions,
+			&exercise.VideoURL, &exercise.TimeStamp, &exercise.Updated,
+		); err != nil {
+			return nil, err
+		}
+		exercises = append(exercises, exercise)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return exercises, nil
+}

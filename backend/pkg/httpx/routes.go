@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"TrainIQ/pkg/auth"
+	"TrainIQ/pkg/exercises"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/plans"
 	"TrainIQ/pkg/profile"
@@ -19,4 +20,5 @@ func Routes() {
 	http.HandleFunc("/api/profile", middleware.Apply(profile.ProfileHandler))
 	http.HandleFunc("/api/plan", middleware.Apply(plans.PlanHandler))
 	http.HandleFunc("/api/workout/plan", middleware.Apply(workoutPlans.WorkoutHandler))
+	http.HandleFunc("/api/exercise", middleware.Apply(exercises.ExercisesHandler))
 }

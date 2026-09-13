@@ -14,10 +14,10 @@ import (
 // * plan
 // * workout plan
 // * exercises
+// ? workout days
 // ! workout days exercises
 // ! weight logs
 // ! workout logs
-// ! workout days
 // ! exercise logs
 // ! chat messages
 func main() {

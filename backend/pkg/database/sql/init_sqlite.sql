@@ -25,7 +25,7 @@ CREATE TABLE
         goal TEXT,
         activity_level TEXT,
         training_days_per_week INTEGER,
-        experience_level TEXT,
+        place TEXT,
         created_at DATETIME,
         updated_at DATETIME,
         sync_status INTEGER DEFAULT 1,

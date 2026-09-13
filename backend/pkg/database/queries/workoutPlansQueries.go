@@ -35,3 +35,17 @@ func GetWorkoutPlan(userId int) (global.WorkouPlan, error) {
 	}
 	return workoutPlan, nil
 }
+
+func GetWorkoutPlanID(userId int) (int, error) {
+	query := `
+		SELECT id
+		FROM fitness_app.workout_plans
+		WHERE user_id = ? AND is_deleted = 0
+	`
+	var id int
+	err := database.MySQL.QueryRow(query, userId).Scan(&id)
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
+}

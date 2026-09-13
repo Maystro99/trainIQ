@@ -8,7 +8,7 @@ import (
 
 var tables = map[string][]string{
 	"users":                 {"id", "username", "email", "password_hash", "created_at", "updated_at", "sync_version", "is_deleted"},
-	"user_profiles":         {"id", "user_id", "age", "gender", "height_cm", "weight_kg", "body_fat", "target_weight_kg", "goal", "activity_level", "training_days_per_week", "experience_level", "created_at", "updated_at", "sync_version", "is_deleted"},
+	"user_profiles":         {"id", "user_id", "age", "gender", "height_cm", "weight_kg", "body_fat", "target_weight_kg", "goal", "activity_level", "training_days_per_week", "place", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"plans":                 {"id", "user_id", "daily_calories", "protein_g", "carbs_g", "fats_g", "plan_status", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_plans":         {"id", "user_id", "type", "goal", "days_per_week", "level", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_days":          {"id", "workout_plan_id", "day_name", "focus_area", "created_at", "updated_at", "sync_version", "is_deleted"},

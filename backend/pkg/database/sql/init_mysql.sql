@@ -29,7 +29,7 @@ CREATE TABLE
         goal VARCHAR(30) NOT NULL,
         activity_level VARCHAR(30),
         training_days_per_week INT,
-        experience_level VARCHAR(30),
+        place VARCHAR(30),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         sync_version BIGINT DEFAULT 1,

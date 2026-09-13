@@ -8,7 +8,7 @@ import (
 
 const path = "WorkoutPlans"
 
-func WorkoutHandler(w http.ResponseWriter, r *http.Request) {
+func WorkoutPlansHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case global.MethodQuery:
 		handleQuery(w, r)

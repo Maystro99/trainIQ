@@ -67,6 +67,7 @@ CREATE TABLE
 CREATE TABLE
     IF NOT EXISTS workout_days (
         id INTEGER PRIMARY KEY,
+        user_id INTEGER,
         workout_plan_id INTEGER,
         day_name TEXT,
         focus_area TEXT,

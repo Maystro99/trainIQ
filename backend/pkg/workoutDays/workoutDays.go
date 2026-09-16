@@ -11,7 +11,7 @@ const path = "WorkoutDays"
 func WorkoutDaysHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case global.MethodQuery:
-		// handleQuery(w, r)
+		handleQuery(w, r)
 	default:
 		responses.InvalidMethod(w, path)
 	}

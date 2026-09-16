@@ -11,7 +11,7 @@ var tables = map[string][]string{
 	"user_profiles":         {"id", "user_id", "age", "gender", "height_cm", "weight_kg", "body_fat", "target_weight_kg", "goal", "activity_level", "training_days_per_week", "place", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"plans":                 {"id", "user_id", "daily_calories", "protein_g", "carbs_g", "fats_g", "plan_status", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_plans":         {"id", "user_id", "type", "goal", "days_per_week", "level", "created_at", "updated_at", "sync_version", "is_deleted"},
-	"workout_days":          {"id", "workout_plan_id", "day_name", "focus_area", "created_at", "updated_at", "sync_version", "is_deleted"},
+	"workout_days":          {"id", "user_id", "workout_plan_id", "day_name", "focus_area", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"exercises":             {"id", "name", "muscle_group", "equipment", "difficulty", "exercise_type", "instructions", "video_url", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_day_exercises": {"id", "workout_day_id", "exercise_id", "sets_count", "reps_text", "rest_seconds", "exercise_order", "sync_version", "is_deleted"},
 	"weight_logs":           {"id", "user_id", "weight_kg", "log_date", "note", "created_at", "updated_at", "sync_version", "is_deleted"},

@@ -78,6 +78,16 @@ type WorkouPlan struct {
 	TimeStamp string
 	Updated   string
 }
+type WorkoutDay struct {
+	ID            int
+	UserID        int
+	WorkoutPlanID int
+	DayName       string
+	FocusArea     string
+	TimeStamp     string
+	Updated       string
+}
+
 
 type Exercise struct {
 	ID           int

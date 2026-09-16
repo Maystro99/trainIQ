@@ -1,6 +1,10 @@
 package queries
 
-import "database/sql"
+import (
+	"TrainIQ/pkg/database"
+	"TrainIQ/pkg/global"
+	"database/sql"
+)
 
 // GetWorkoutDaySettings locks the plan until the schedule transaction completes.
 func GetWorkoutDaySettings(tx *sql.Tx, workoutPlanID int) (string, int, error) {
@@ -29,10 +33,10 @@ func SaveWorkoutDay(tx *sql.Tx, workoutPlanID int, dayName, focus string, update
 	switch {
 	case err == sql.ErrNoRows:
 		query = `
-			INSERT INTO fitness_app.workout_days (workout_plan_id, day_name, focus_area)
-			VALUES (?, ?, ?)
+			INSERT INTO fitness_app.workout_days (user_id, workout_plan_id, day_name, focus_area)
+			SELECT user_id, id, ?, ? FROM fitness_app.workout_plans WHERE id = ?
 		`
-		_, err = tx.Exec(query, workoutPlanID, dayName, focus)
+		_, err = tx.Exec(query, dayName, focus, workoutPlanID)
 	case err != nil:
 		return err
 	case update:
@@ -44,4 +48,26 @@ func SaveWorkoutDay(tx *sql.Tx, workoutPlanID int, dayName, focus string, update
 		_, err = tx.Exec(query, focus, dayID)
 	}
 	return err
+}
+
+func GetWorkoutDays(userId int) ([]global.WorkoutDay, error) {
+	rows, err := database.MySQL.Query(`
+ SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
+ FROM fitness_app.workout_days
+ WHERE user_id = ? AND is_deleted = 0
+ ORDER BY workout_plan_id, FIELD(day_name, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), id
+ `, userId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	days := make([]global.WorkoutDay, 0)
+	for rows.Next() {
+		var day global.WorkoutDay
+		if err := rows.Scan(&day.ID, &day.UserID, &day.WorkoutPlanID, &day.DayName, &day.FocusArea, &day.TimeStamp, &day.Updated); err != nil {
+			return nil, err
+		}
+		days = append(days, day)
+	}
+	return days, rows.Err()
 }

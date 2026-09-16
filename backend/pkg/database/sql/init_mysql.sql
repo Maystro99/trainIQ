@@ -77,6 +77,7 @@ CREATE TABLE
 CREATE TABLE
     IF NOT EXISTS fitness_app.workout_days (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT NOT NULL,
         workout_plan_id BIGINT NOT NULL,
         day_name VARCHAR(50) NOT NULL,
         focus_area VARCHAR(50),

@@ -41,4 +41,3 @@ func main() {
 	log.Println("Server running on http://localhost" + serverPort)
 	log.Fatal(http.ListenAndServe(serverPort, nil))
 }
-

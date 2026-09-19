@@ -86,7 +86,12 @@ var homeExercises = makeExercises("home", []exerciseGroup{
 	{"Full Body", "Bodyweight", "Intermediate", "Mountain Climber,Burpee,Bear Crawl,Crab Walk,Jumping Jack"},
 })
 
-var exerciseCatalog = append(append([]Exercise{}, gymExercises...), homeExercises...)
+var cardioExercises = []Exercise{
+	{Name: "Treadmill Walking", MuscleGroup: "Cardio", Equipment: "Treadmill", Difficulty: "Beginner", ExerciseType: "gym", Instructions: "Walk on the treadmill for the prescribed minutes."},
+	{Name: "Walking in Place", MuscleGroup: "Cardio", Equipment: "None", Difficulty: "Beginner", ExerciseType: "home", Instructions: "Walk in place for the prescribed minutes."},
+}
+
+var exerciseCatalog = append(append(append([]Exercise{}, gymExercises...), homeExercises...), cardioExercises...)
 
 // EnsureExercises inserts missing catalog rows and repairs blank or soft-deleted
 // rows. Existing non-empty user-maintained details are preserved.

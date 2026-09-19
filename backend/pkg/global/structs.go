@@ -95,6 +95,7 @@ type WorkoutDayExercise struct {
 	RepsText      string
 	RestSeconds   int
 	ExerciseOrder int
+	Minutes       string
 }
 
 type Exercise struct {

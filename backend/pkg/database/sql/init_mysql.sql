@@ -115,6 +115,7 @@ CREATE TABLE
         reps_text VARCHAR(20),
         rest_seconds INT,
         exercise_order INT,
+        minutes VARCHAR(20),
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_wde_day (workout_day_id),

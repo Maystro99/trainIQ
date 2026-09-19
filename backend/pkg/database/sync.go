@@ -13,7 +13,7 @@ var tables = map[string][]string{
 	"workout_plans":         {"id", "user_id", "type", "goal", "days_per_week", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_days":          {"id", "user_id", "workout_plan_id", "day_name", "focus_area", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"exercises":             {"id", "name", "muscle_group", "equipment", "difficulty", "exercise_type", "instructions", "video_url", "created_at", "updated_at", "sync_version", "is_deleted"},
-	"workout_day_exercises": {"id", "workout_day_id", "exercise_id", "sets_count", "reps_text", "rest_seconds", "exercise_order", "sync_version", "is_deleted"},
+	"workout_day_exercises": {"id", "workout_day_id", "exercise_id", "sets_count", "reps_text", "rest_seconds", "exercise_order", "minutes", "sync_version", "is_deleted"},
 	"weight_logs":           {"id", "user_id", "weight_kg", "log_date", "note", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_logs":          {"id", "user_id", "workout_day_id", "completed_date", "duration_minutes", "note", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"exercise_logs":         {"id", "workout_log_id", "exercise_id", "set_number", "reps", "weight_kg", "created_at", "updated_at", "sync_version", "is_deleted"},

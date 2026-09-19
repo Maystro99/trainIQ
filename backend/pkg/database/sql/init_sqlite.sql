@@ -103,6 +103,7 @@ CREATE TABLE
         reps_text TEXT,
         rest_seconds INTEGER,
         exercise_order INTEGER,
+        minutes TEXT,
         sync_status INTEGER DEFAULT 1,
         is_deleted INTEGER DEFAULT 0
     );

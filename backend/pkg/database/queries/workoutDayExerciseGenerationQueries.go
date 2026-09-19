@@ -44,3 +44,28 @@ func AddGeneratedWorkoutDayExercise(tx *sql.Tx, dayID, exerciseID, order int) er
   VALUES (?, ?, 3, '8-12', 90, ?)`, dayID, exerciseID, order)
 	return err
 }
+
+// The caller holds the plan lock, so repeated generation cannot duplicate cardio.
+func EnsureWorkoutDayCardio(tx *sql.Tx, dayID int, place, minutes string) error {
+	var exists bool
+	if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM fitness_app.workout_day_exercises wde
+  JOIN fitness_app.exercises e ON e.id = wde.exercise_id
+  WHERE wde.workout_day_id = ? AND wde.is_deleted = 0 AND e.muscle_group = 'Cardio')`, dayID).Scan(&exists); err != nil {
+		return err
+	}
+	if exists {
+		return nil
+	}
+	exerciseID, err := GetGenerationExerciseID(tx, "Cardio", place, 0)
+	if err != nil {
+		return err
+	}
+	var order int
+	if err := tx.QueryRow(`SELECT COALESCE(MAX(exercise_order), 0) + 1
+  FROM fitness_app.workout_day_exercises WHERE workout_day_id = ? AND is_deleted = 0`, dayID).Scan(&order); err != nil {
+		return err
+	}
+	_, err = tx.Exec(`INSERT INTO fitness_app.workout_day_exercises
+  (workout_day_id, exercise_id, minutes, exercise_order) VALUES (?, ?, ?, ?)`, dayID, exerciseID, minutes, order)
+	return err
+}

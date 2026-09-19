@@ -56,7 +56,6 @@ CREATE TABLE
         type TEXT,
         goal TEXT,
         days_per_week INTEGER,
-        level TEXT,
         created_at DATETIME,
         updated_at DATETIME,
         sync_status INTEGER DEFAULT 1,

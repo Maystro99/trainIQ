@@ -90,11 +90,9 @@ const Profile = ({ onSuccess }: ProfileProps) => {
   const [goal, setGoal] = useState("");
   //   const [activityLevel, setActivityLevel] = useState("");
   const [trainingDays, setTraining_days] = useState("");
-  const [experienceLevel, setExperienceLevel] = useState("");
   const [showGenderPicker, setShowGenderPicker] = useState(false);
   const [showGoalPicker, setShowGoalPicker] = useState(false);
   const [showTrainingDays, setShowTrainingDays] = useState(false);
-  const [showExperienceLevel, setShowExperienceLevel] = useState(false);
 
   const sendData = async () => {
     if (
@@ -104,8 +102,7 @@ const Profile = ({ onSuccess }: ProfileProps) => {
       !weight ||
       !targetWeight ||
       !goal ||
-      !trainingDays ||
-      !experienceLevel
+      !trainingDays
     ) {
       Alert.alert("Missing fields", "Please fill in all fields.");
       return;
@@ -118,7 +115,6 @@ const Profile = ({ onSuccess }: ProfileProps) => {
       targetWeight,
       goal,
       trainingDays,
-      experienceLevel,
     };
     const response = await post(API + "/profile", body);
     if (response.ok && response.status === 200) onSuccess();
@@ -203,17 +199,6 @@ const Profile = ({ onSuccess }: ProfileProps) => {
             { label: "5", value: "5" },
             { label: "6", value: "6" },
             { label: "7", value: "7" },
-          ]}
-        />
-        <PickerField
-          label="experience level"
-          value={experienceLevel}
-          onChange={setExperienceLevel}
-          visible={showExperienceLevel}
-          setVisible={setShowExperienceLevel}
-          options={[
-            { label: "beginner", value: "beginner" },
-            { label: "advanced", value: "advanced" },
           ]}
         />
         <View style={styles.buttonContainer}>

@@ -64,7 +64,6 @@ CREATE TABLE
         type VARCHAR(30) NOT NULL,
         goal VARCHAR(30),
         days_per_week INT,
-        level VARCHAR(30),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         sync_version BIGINT DEFAULT 1,

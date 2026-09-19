@@ -22,21 +22,20 @@ type PendingUser struct {
 }
 
 type Profile struct {
-	ID              int
-	UserID          int
-	Age             int     `json:"age"`
-	Gender          string  `json:"gender"`
-	Height          float64 `json:"height"`
-	Weight          float64 `json:"weight"`
-	BodyFat         string  `json:"body_fat"`
-	TargetWeight    float64 `json:"target_weight"`
-	Goal            string  `json:"goal"`
-	ActivityLevel   string  `json:"activity_level"`
-	TrainingDays    int     `json:"training_days"`
-	ExperienceLevel string  `json:"experience_level"`
-	Place           string  `json:"place"`
-	TimeStamp       string
-	Updated         string
+	ID            int
+	UserID        int
+	Age           int     `json:"age"`
+	Gender        string  `json:"gender"`
+	Height        float64 `json:"height"`
+	Weight        float64 `json:"weight"`
+	BodyFat       string  `json:"body_fat"`
+	TargetWeight  float64 `json:"target_weight"`
+	Goal          string  `json:"goal"`
+	ActivityLevel string  `json:"activity_level"`
+	TrainingDays  int     `json:"training_days"`
+	Place         string  `json:"place"`
+	TimeStamp     string
+	Updated       string
 }
 
 type SessionToken struct {
@@ -75,7 +74,6 @@ type WorkouPlan struct {
 	Type      string
 	Goal      string
 	Days      int
-	Level     string
 	TimeStamp string
 	Updated   string
 }

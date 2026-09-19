@@ -19,7 +19,7 @@ import (
 // * weight logs
 // * workout logs
 // * exercise logs
-// ! chat messages
+// ! chatbot messages
 func main() {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
 		log.Fatal("Failed to load .env:", err)

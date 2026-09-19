@@ -88,6 +88,15 @@ type WorkoutDay struct {
 	Updated       string
 }
 
+type WorkoutDayExercise struct {
+	ID            int
+	WorkoutDayID  int
+	ExerciseID    int
+	SetsCount     int
+	RepsText      string
+	RestSeconds   int
+	ExerciseOrder int
+}
 
 type Exercise struct {
 	ID           int

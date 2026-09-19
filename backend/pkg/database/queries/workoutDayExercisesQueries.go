@@ -1,0 +1,53 @@
+package queries
+
+import (
+	"TrainIQ/pkg/database"
+	"TrainIQ/pkg/global"
+)
+
+func GetWorkoutDayExercise(id int) (global.WorkoutDayExercise, error) {
+	query := `
+		SELECT id, workout_day_id, exercise_id, COALESCE(sets_count, 0),
+		       COALESCE(reps_text, ''), COALESCE(rest_seconds, 0), COALESCE(exercise_order, 0)
+		FROM fitness_app.workout_day_exercises
+		WHERE id = ? AND is_deleted = 0
+	`
+	var exercise global.WorkoutDayExercise
+	err := database.MySQL.QueryRow(query, id).Scan(
+		&exercise.ID, &exercise.WorkoutDayID, &exercise.ExerciseID,
+		&exercise.SetsCount, &exercise.RepsText, &exercise.RestSeconds, &exercise.ExerciseOrder,
+	)
+	return exercise, err
+}
+
+// A zero workoutDayID returns entries from all of the user's active days.
+func GetWorkoutDayExercises(userID, workoutDayID int) ([]global.WorkoutDayExercise, error) {
+	query := `
+		SELECT wde.id, wde.workout_day_id, wde.exercise_id, COALESCE(wde.sets_count, 0),
+		       COALESCE(wde.reps_text, ''), COALESCE(wde.rest_seconds, 0), COALESCE(wde.exercise_order, 0)
+		FROM fitness_app.workout_day_exercises wde
+		JOIN fitness_app.workout_days wd ON wd.id = wde.workout_day_id
+		WHERE wd.user_id = ? AND wd.is_deleted = 0 AND wde.is_deleted = 0
+	`
+	args := []any{userID}
+	if workoutDayID != 0 {
+		query += " AND wde.workout_day_id = ?"
+		args = append(args, workoutDayID)
+	}
+	query += " ORDER BY wde.workout_day_id, wde.exercise_order, wde.id"
+	rows, err := database.MySQL.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	exercises := make([]global.WorkoutDayExercise, 0)
+	for rows.Next() {
+		var exercise global.WorkoutDayExercise
+		if err := rows.Scan(&exercise.ID, &exercise.WorkoutDayID, &exercise.ExerciseID,
+			&exercise.SetsCount, &exercise.RepsText, &exercise.RestSeconds, &exercise.ExerciseOrder); err != nil {
+			return nil, err
+		}
+		exercises = append(exercises, exercise)
+	}
+	return exercises, rows.Err()
+}

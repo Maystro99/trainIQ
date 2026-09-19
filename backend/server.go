@@ -15,7 +15,7 @@ import (
 // * workout plan
 // * exercises
 // * workout days
-// ! workout days exercises
+// ? workout days exercises
 // ! weight logs
 // ! workout logs
 // ! exercise logs

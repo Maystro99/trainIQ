@@ -8,6 +8,7 @@ import (
 	"TrainIQ/pkg/plans"
 	"TrainIQ/pkg/responses"
 	"TrainIQ/pkg/validators"
+	"TrainIQ/pkg/workoutDayExercises"
 	"TrainIQ/pkg/workoutDays"
 	"TrainIQ/pkg/workoutPlans"
 	"net/http"
@@ -61,6 +62,9 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
+	if err := workoutDayExercises.CreateWorkoutDayExercises(workoutPlanID); err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
 	responses.SuccussCreated(w, path)
-
 }

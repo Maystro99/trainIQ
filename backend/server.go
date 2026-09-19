@@ -16,7 +16,7 @@ import (
 // * exercises
 // * workout days
 // * workout days exercises
-// ! weight logs
+// ? weight logs
 // ! workout logs
 // ! exercise logs
 // ! chat messages

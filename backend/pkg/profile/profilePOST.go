@@ -18,7 +18,6 @@ import (
 func handlePost(w http.ResponseWriter, r *http.Request) {
 	var request global.Profile
 	if err := responses.JsonRequest(w, r, path, &request); err != nil {
-		responses.InvalidRequest(w, path)
 		return
 	}
 	request.Place = strings.ToLower(strings.TrimSpace(request.Place))

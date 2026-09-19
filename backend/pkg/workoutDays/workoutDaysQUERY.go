@@ -23,7 +23,6 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		ID int `json:"id"`
 	}
 	if err := responses.JsonRequest(w, r, path, &request); err != nil {
-		responses.InvalidRequest(w, path)
 		return
 	}
 	session, _ := middleware.AuthMW(r)

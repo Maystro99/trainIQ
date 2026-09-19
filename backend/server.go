@@ -17,8 +17,8 @@ import (
 // * workout days
 // * workout days exercises
 // * weight logs
-// ! workout logs
-// ! exercise logs
+// * workout logs
+// * exercise logs
 // ! chat messages
 func main() {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {

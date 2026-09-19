@@ -10,15 +10,15 @@ import (
 for specific exercise
 
 	{
-		id:1
+		"id":1
 	}
 
 for muscle group exercises
 
 	{
-		muscle_group:""
-		lastId:10
-		steps:2
+		"muscle_group":""
+		"lastId":10
+		"steps":2
 	}
 */
 func handleQuery(w http.ResponseWriter, r *http.Request) {

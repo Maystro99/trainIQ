@@ -7,6 +7,12 @@ import (
 	"net/http"
 )
 
+/*
+to get my workout plan
+{
+
+}
+*/
 func handleQuery(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	userId := session.UserID

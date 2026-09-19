@@ -51,12 +51,13 @@ func SaveWorkoutDay(tx *sql.Tx, workoutPlanID int, dayName, focus string, update
 }
 
 func GetWorkoutDays(userId int) ([]global.WorkoutDay, error) {
-	rows, err := database.MySQL.Query(`
- SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
- FROM fitness_app.workout_days
- WHERE user_id = ? AND is_deleted = 0
- ORDER BY workout_plan_id, FIELD(day_name, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), id
- `, userId)
+	query := `
+		SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
+		FROM fitness_app.workout_days
+		WHERE user_id = ? AND is_deleted = 0
+		ORDER BY workout_plan_id, FIELD(day_name, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), id
+	`
+	rows, err := database.MySQL.Query(query, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -70,4 +71,18 @@ func GetWorkoutDays(userId int) ([]global.WorkoutDay, error) {
 		days = append(days, day)
 	}
 	return days, rows.Err()
+}
+
+func GetWorkoutDay(id int) (global.WorkoutDay, error) {
+	query := `
+		SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
+		FROM fitness_app.workout_days
+		WHERE id = ? AND is_deleted = 0
+	`
+	var workoutDay global.WorkoutDay
+	err := database.MySQL.QueryRow(query, id).Scan(&workoutDay.ID, &workoutDay.UserID, &workoutDay.WorkoutPlanID, &workoutDay.DayName, &workoutDay.FocusArea, &workoutDay.TimeStamp, &workoutDay.Updated)
+	if err != nil {
+		return global.WorkoutDay{}, err
+	}
+	return workoutDay, nil
 }

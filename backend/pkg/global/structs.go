@@ -34,6 +34,7 @@ type Profile struct {
 	ActivityLevel   string  `json:"activity_level"`
 	TrainingDays    int     `json:"training_days"`
 	ExperienceLevel string  `json:"experience_level"`
+	Place           string  `json:"place"`
 	TimeStamp       string
 	Updated         string
 }

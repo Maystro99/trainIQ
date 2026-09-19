@@ -21,6 +21,11 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
+	request.Place = strings.ToLower(strings.TrimSpace(request.Place))
+	if request.Place != "gym" && request.Place != "home" {
+		responses.InvalidRequest(w, path)
+		return
+	}
 	if !validators.IsValidAge(request.Age) ||
 		(strings.ToLower(strings.TrimSpace(request.Gender)) != "male" && strings.ToLower(strings.TrimSpace(request.Gender)) != "female") ||
 		request.Height <= 0 ||
@@ -62,7 +67,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	if err := workoutDayExercises.CreateWorkoutDayExercises(workoutPlanID); err != nil {
+	if err := workoutDayExercises.CreateWorkoutDayExercises(workoutPlanID, request.Place); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}

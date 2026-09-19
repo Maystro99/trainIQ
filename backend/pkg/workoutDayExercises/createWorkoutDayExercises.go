@@ -5,9 +5,14 @@ import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/helpers"
 	"fmt"
+	"strings"
 )
 
-func CreateWorkoutDayExercises(workoutPlanID int) error {
+func CreateWorkoutDayExercises(workoutPlanID int, place string) error {
+	place = strings.ToLower(strings.TrimSpace(place))
+	if place != "gym" && place != "home" {
+		return fmt.Errorf("training place must be gym or home")
+	}
 	if workoutPlanID <= 0 {
 		return fmt.Errorf("workout plan ID must be positive")
 	}
@@ -47,7 +52,7 @@ func CreateWorkoutDayExercises(workoutPlanID int) error {
 		}
 		offsets := make(map[string]int)
 		for order, group := range groups {
-			exerciseID, err := queries.GetGenerationExerciseID(tx, group, offsets[group])
+			exerciseID, err := queries.GetGenerationExerciseID(tx, group, place, offsets[group])
 			if err != nil {
 				return fmt.Errorf("select exercise for day %d, group %s: %w", day.ID, group, err)
 			}

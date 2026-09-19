@@ -30,11 +30,11 @@ func HasWorkoutDayExercises(tx *sql.Tx, dayID int) (bool, error) {
 	return exists, err
 }
 
-func GetGenerationExerciseID(tx *sql.Tx, muscleGroup string, offset int) (int, error) {
+func GetGenerationExerciseID(tx *sql.Tx, muscleGroup, place string, offset int) (int, error) {
 	var id int
 	err := tx.QueryRow(`SELECT id FROM fitness_app.exercises
-  WHERE muscle_group = ? AND exercise_type = 'gym' AND is_deleted = 0
-  ORDER BY id LIMIT 1 OFFSET ?`, muscleGroup, offset).Scan(&id)
+  WHERE muscle_group = ? AND exercise_type = ? AND is_deleted = 0
+  ORDER BY id LIMIT 1 OFFSET ?`, muscleGroup, place, offset).Scan(&id)
 	return id, err
 }
 

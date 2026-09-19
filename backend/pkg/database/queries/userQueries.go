@@ -67,7 +67,7 @@ func AddProfile(profile global.Profile) error {
 		INSERT INTO fitness_app.user_profiles (user_id, age, gender, height_cm, weight_kg, body_fat, target_weight_kg, goal, activity_level, training_days_per_week, place)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
-	_, err := database.MySQL.Exec(query, profile.UserID, profile.Age, profile.Gender, profile.Height, profile.Weight, profile.BodyFat, profile.TargetWeight, profile.Goal, profile.ActivityLevel, profile.TrainingDays, profile.ExperienceLevel)
+	_, err := database.MySQL.Exec(query, profile.UserID, profile.Age, profile.Gender, profile.Height, profile.Weight, profile.BodyFat, profile.TargetWeight, profile.Goal, profile.ActivityLevel, profile.TrainingDays, profile.Place)
 	return err
 }
 
@@ -105,7 +105,7 @@ func GetProfile(userID int) (global.Profile, error) {
 		&profile.Goal,
 		&profile.ActivityLevel,
 		&profile.TrainingDays,
-		&profile.ExperienceLevel,
+		&profile.Place,
 		&profile.TimeStamp,
 		&profile.Updated,
 	)

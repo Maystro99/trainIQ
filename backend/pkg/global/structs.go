@@ -110,3 +110,13 @@ type Exercise struct {
 	TimeStamp    string
 	Updated      string
 }
+
+type WeightLog struct {
+	ID        int
+	UserID    int
+	Weight    float64
+	LogDate   string
+	Note      string
+	TimeStamp string
+	Updated   string
+}

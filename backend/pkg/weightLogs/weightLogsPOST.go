@@ -11,7 +11,7 @@ import (
 /*
 	{
 		"weight":110
-		"note":""
+		"note":"anything"
 	}
 */
 func handlePost(w http.ResponseWriter, r *http.Request) {

@@ -54,3 +54,9 @@ const (
 	MuscleGroupCore         = "Core"
 	MuscleGroupFullBody     = "Full Body"
 )
+
+const (
+	ChatMessageLimit = 2000
+	ChatHourlyLimit  = 30
+	ChatRequestLimit = 32 * 1024
+)

@@ -142,3 +142,10 @@ type ExerciseLog struct {
 	TimeStamp    string
 	Updated      string
 }
+
+type ChatMessage struct {
+	ID        int64     `json:"id"`
+	Sender    string    `json:"sender"`
+	Message   string    `json:"message"`
+	CreatedAt time.Time `json:"created_at"`
+}

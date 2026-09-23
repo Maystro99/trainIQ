@@ -2,6 +2,7 @@ package chatBot
 
 import (
 	"TrainIQ/pkg/global"
+	"TrainIQ/pkg/responses"
 	"net/http"
 )
 
@@ -13,5 +14,7 @@ func ChatBotHandler(w http.ResponseWriter, r *http.Request) {
 		handleQuery(w, r)
 	case http.MethodPost:
 		handlePost(w, r)
+	default:
+		responses.InvalidMethod(w, path)
 	}
 }

@@ -1,70 +1,94 @@
 package chatBot
 
 import (
+	"TrainIQ/pkg/database/queries"
+	"TrainIQ/pkg/global"
+	"TrainIQ/pkg/helpers"
+	"TrainIQ/pkg/middleware"
+	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/validators"
 	"context"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
+	"strings"
 	"time"
-
-	"TrainIQ/pkg/responses"
-
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	openaiResponses "github.com/openai/openai-go/v3/responses"
 )
 
-func handlePost(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Message string `json:"message"`
+/*
+	{
+	 "message": "How should I train today?"
 	}
-	if err := responses.JsonRequest(w, r, path, &req); err != nil {
+*/
+func handlePost(w http.ResponseWriter, r *http.Request) {
+	session, err := middleware.AuthMW(r)
+	if err != nil {
+		responses.JsonResponse(w, path, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
-	var client = openai.NewClient(
-		option.WithAPIKey(os.Getenv("OPENAI_API")),
-	)
-
-	if req.Message == "" {
+	var request struct {
+		Message string `json:"message"`
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, global.ChatRequestLimit)
+	if err := responses.StrictJsonRequest(w, r, path, &request); err != nil {
+		return
+	}
+	request.Message = strings.TrimSpace(request.Message)
+	if !validators.IsValidChatMessage(request.Message) {
 		responses.InvalidRequest(w, path)
 		return
 	}
-
-	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	key := strings.TrimSpace(os.Getenv("OPENAI_API"))
+	if key == "" {
+		key = strings.TrimSpace(os.Getenv("OPENAI_API_KEY"))
+	}
+	if key == "" {
+		responses.JsonResponse(w, path, "Chat service is not configured", http.StatusServiceUnavailable)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
-	const systemPrompt = `
-	You are TrainIQ, an AI fitness assistant.
-
-	You help users with:
-	- workout programming
-	- exercise selection
-	- exercise technique
-	- fitness goals
-	- recovery
-	- general fitness nutrition
-
-	Keep answers clear, practical, and concise.
-
-	When recommending exercises, include sets and reps when appropriate.
-
-	Do not diagnose medical conditions.
-	If a question involves a potentially serious injury or medical condition,
-	recommend consulting an appropriate healthcare professional.
-	`
-
-	resp, err := client.Responses.New(
-		ctx,
-		openaiResponses.ResponseNewParams{
-			Model:        "gpt-5.4-mini",
-			Instructions: openai.String(systemPrompt),
-			Input: openaiResponses.ResponseNewParamsInputUnion{
-				OfString: openai.String(req.Message),
-			},
-		},
-	)
+	fitness, err := queries.GetChatFitnessContext(ctx, session.UserID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
-
-	responses.SuccussFetch(w, resp.OutputText(), path)
+	snapshot, err := json.Marshal(fitness)
+	if err != nil {
+		responses.InternalError(w, err, path)
+		return
+	}
+	messageID, err := queries.AddChatMessage(ctx, session.UserID, request.Message)
+	if errors.Is(err, queries.ErrChatLimit) {
+		w.Header().Set("Retry-After", "3600")
+		responses.JsonResponse(w, path, "Limit reached: 30 messages per hour. Please try again later.", http.StatusTooManyRequests)
+		return
+	}
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	history, err := queries.GetChatMessages(ctx, session.UserID, messageID, 20)
+	if err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	reply, err := helpers.CreateChatReply(ctx, key, snapshot, history, request.Message)
+	if err != nil {
+		status := http.StatusBadGateway
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			status = http.StatusGatewayTimeout
+		}
+		responses.JsonResponse(w, path, "Your message was saved, but the AI could not reply. Please try again later.", status)
+		return
+	}
+	// Persist a completed answer even if the client disconnects at the end of generation.
+	saveCtx, saveCancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
+	defer saveCancel()
+	if err := queries.AddChatReply(saveCtx, session.UserID, reply); err != nil {
+		responses.DBError(w, err, path)
+		return
+	}
+	responses.SuccussFetch(w, reply, path)
 }

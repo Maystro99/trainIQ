@@ -5,6 +5,8 @@ import (
 	"net/http"
 )
 
+const path = "Chatbot"
+
 func ChatBotHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case global.MethodQuery:

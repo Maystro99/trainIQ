@@ -29,7 +29,9 @@ func InitMySQL() {
 		DBName:    os.Getenv("MYSQL_DATABASE"),
 		Collation: "utf8mb4_unicode_ci",
 		ParseTime: true,
-		Loc:       time.Local,
+		Loc:       time.UTC,
+		Params:    map[string]string{"time_zone": "'+00:00'"},
+		Timeout:   5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second,
 	}
 	dsn := config.FormatDSN()
 	db, err := sql.Open("mysql", dsn)
@@ -39,12 +41,20 @@ func InitMySQL() {
 
 	runSQLFile(db, schemaPath("sql/init_mysql.sql"))
 
+	if err := migrate(db); err != nil {
+		log.Fatal("Database migration failed: ", err)
+	}
 	db.Close()
 
 	MySQL, err = sql.Open("mysql", dsn)
 	if err != nil {
 		log.Fatal(err)
 	}
+	MySQL.SetMaxOpenConns(25)
+	MySQL.SetMaxIdleConns(10)
+	MySQL.SetConnMaxLifetime(5 * time.Minute)
+	MySQL.SetConnMaxIdleTime(time.Minute)
+
 }
 
 func schemaPath(name string) string {

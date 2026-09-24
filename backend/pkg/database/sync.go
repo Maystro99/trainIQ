@@ -49,7 +49,11 @@ func SyncTable(table string, columns []string) {
 		return
 	}
 
-	_, _ = tx.Exec(fmt.Sprintf("DELETE FROM %s", table))
+	defer tx.Rollback()
+	if _, err := tx.Exec(fmt.Sprintf("DELETE FROM %s", table)); err != nil {
+		log.Printf("SQLite delete error for %s: %v", table, err)
+		return
+	}
 
 	placeholders := strings.Repeat("?,", len(cols))
 	placeholders = placeholders[:len(placeholders)-1]
@@ -72,7 +76,7 @@ func SyncTable(table string, columns []string) {
 		// scan MySQL row
 		if err := rows.Scan(vals...); err != nil {
 			log.Printf("MySQL scan error for table %s: %v", table, err)
-			continue
+			return
 		}
 
 		// convert []byte -> string for SQLite (all text columns)
@@ -86,9 +90,14 @@ func SyncTable(table string, columns []string) {
 		// insert into SQLite
 		if _, err := stmt.Exec(vals...); err != nil {
 			log.Printf("SQLite insert error for table %s: %v", table, err)
+			return
 		}
 	}
 
+	if err := rows.Err(); err != nil {
+		log.Printf("MySQL rows error for %s: %v", table, err)
+		return
+	}
 	if err := tx.Commit(); err != nil {
 		log.Printf("SQLite commit error for table %s: %v", table, err)
 		return

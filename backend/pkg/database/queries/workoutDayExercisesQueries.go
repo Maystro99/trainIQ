@@ -3,9 +3,10 @@ package queries
 import (
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/global"
+	"context"
 )
 
-func GetWorkoutDayExercise(id int) (global.WorkoutDayExercise, error) {
+func GetWorkoutDayExercise(ctx context.Context, id int) (global.WorkoutDayExercise, error) {
 	query := `
 		SELECT id, workout_day_id, exercise_id, COALESCE(sets_count, 0),
 		       COALESCE(reps_text, ''), COALESCE(rest_seconds, 0), COALESCE(exercise_order, 0), COALESCE(minutes, '')
@@ -13,7 +14,7 @@ func GetWorkoutDayExercise(id int) (global.WorkoutDayExercise, error) {
 		WHERE id = ? AND is_deleted = 0
 	`
 	var exercise global.WorkoutDayExercise
-	err := database.MySQL.QueryRow(query, id).Scan(
+	err := database.MySQL.QueryRowContext(ctx, query, id).Scan(
 		&exercise.ID, &exercise.WorkoutDayID, &exercise.ExerciseID,
 		&exercise.SetsCount, &exercise.RepsText, &exercise.RestSeconds, &exercise.ExerciseOrder, &exercise.Minutes,
 	)
@@ -21,7 +22,7 @@ func GetWorkoutDayExercise(id int) (global.WorkoutDayExercise, error) {
 }
 
 // A zero workoutDayID returns entries from all of the user's active days.
-func GetWorkoutDayExercises(userID, workoutDayID int) ([]global.WorkoutDayExercise, error) {
+func GetWorkoutDayExercises(ctx context.Context, userID, workoutDayID int) ([]global.WorkoutDayExercise, error) {
 	query := `
 		SELECT wde.id, wde.workout_day_id, wde.exercise_id, COALESCE(wde.sets_count, 0),
 		       COALESCE(wde.reps_text, ''), COALESCE(wde.rest_seconds, 0), COALESCE(wde.exercise_order, 0), COALESCE(wde.minutes, '')
@@ -35,7 +36,7 @@ func GetWorkoutDayExercises(userID, workoutDayID int) ([]global.WorkoutDayExerci
 		args = append(args, workoutDayID)
 	}
 	query += " ORDER BY wde.workout_day_id, wde.exercise_order, wde.id"
-	rows, err := database.MySQL.Query(query, args...)
+	rows, err := database.MySQL.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}

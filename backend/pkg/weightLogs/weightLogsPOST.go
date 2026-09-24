@@ -4,7 +4,9 @@ import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/validators"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -22,14 +24,15 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if err := responses.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	if request.Weight <= 0 || request.Note == "" {
+	request.Note = strings.TrimSpace(request.Note)
+	if !validators.Decimal(request.Weight, 0.01, 999.99) || request.Note == "" || len(request.Note) > 4000 {
 		responses.InvalidRequest(w, path)
 		return
 	}
 	session, _ := middleware.AuthMW(r)
 	userId := session.UserID
-	date := time.Now().Format("2006-01-02")
-	if err := queries.AddWeightLog(userId, request.Weight, date, request.Note); err != nil {
+	date := time.Now().UTC().Format("2006-01-02")
+	if err := queries.AddWeightLog(r.Context(), userId, request.Weight, date, request.Note); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}

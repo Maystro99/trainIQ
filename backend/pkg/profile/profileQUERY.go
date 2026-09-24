@@ -16,7 +16,7 @@ to get my profile information
 func handleQuery(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	userId := session.UserID
-	profile, err := queries.GetProfile(userId)
+	profile, err := queries.GetProfile(r.Context(), userId)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

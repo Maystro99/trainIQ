@@ -4,6 +4,8 @@ import (
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/helpers"
+	"context"
+	"database/sql"
 	"fmt"
 	"time"
 )
@@ -34,8 +36,15 @@ func saveWorkoutDays(workoutPlanID int, update bool) error {
 	}
 	defer tx.Rollback()
 
+	if err := SaveWorkoutDaysTx(context.Background(), tx, workoutPlanID, update); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func SaveWorkoutDaysTx(ctx context.Context, tx *sql.Tx, workoutPlanID int, update bool) error {
 	// Serialize initialization and updates for the same plan.
-	split, trainingDays, err := queries.GetWorkoutDaySettings(tx, workoutPlanID)
+	split, trainingDays, err := queries.GetWorkoutDaySettings(ctx, tx, workoutPlanID)
 	if err != nil {
 		return fmt.Errorf("get workout plan: %w", err)
 	}
@@ -45,9 +54,9 @@ func saveWorkoutDays(workoutPlanID int, update bool) error {
 	}
 	for i, focus := range focuses {
 		dayName := time.Weekday((i + 1) % 7).String()
-		if err := queries.SaveWorkoutDay(tx, workoutPlanID, dayName, focus, update); err != nil {
+		if err := queries.SaveWorkoutDay(ctx, tx, workoutPlanID, dayName, focus, update); err != nil {
 			return fmt.Errorf("save %s: %w", dayName, err)
 		}
 	}
-	return tx.Commit()
+	return nil
 }

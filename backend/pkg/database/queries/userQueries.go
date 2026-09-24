@@ -3,47 +3,46 @@ package queries
 import (
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/global"
+	"context"
+	"database/sql"
 	"errors"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
-func AddUser(username, email, password string) error {
-	query := `
-		INSERT INTO fitness_app.users (username, email, password_hash)
-		VALUES (?, ?, ?);
-	`
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-	if err != nil {
-		return err
-	}
-	_, err = database.MySQL.Exec(query, username, email, hashedPassword)
+var ErrCredentials = errors.New("invalid credentials")
+
+func AddVerifiedUser(ctx context.Context, username, email string, hash []byte) error {
+	_, err := database.MySQL.ExecContext(ctx, "INSERT INTO fitness_app.users (username, email, password_hash) VALUES (?, ?, ?)", username, email, hash)
 	return err
 }
 
-func CheckCredential(username, password string) (int, error) {
+func CheckCredential(ctx context.Context, username, password string) (int, error) {
 	var userId int
 	var hashedPassword string
 	query := `
 		SELECT id, password_hash 
 		FROM fitness_app.users 
-		WHERE username = ?
+		WHERE username = ? AND is_deleted = 0
 	`
-	err := database.MySQL.QueryRow(query, strings.ToLower(username)).Scan(&userId, &hashedPassword)
+	err := database.MySQL.QueryRowContext(ctx, query, strings.ToLower(username)).Scan(&userId, &hashedPassword)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrCredentials
+	}
 	if err != nil {
 		return 0, err
 	}
 	if bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password)) != nil {
-		return 0, errors.New("invalid credentials")
+		return 0, ErrCredentials
 	}
 	return userId, nil
 }
 
-func CheckUserExists(username, email string) (bool, string, error) {
+func CheckUserExists(ctx context.Context, username, email string) (bool, string, error) {
 	var exists int
 
-	err := database.MySQL.QueryRow("SELECT COUNT(*) FROM users WHERE username = ?", username).Scan(&exists)
+	err := database.MySQL.QueryRowContext(ctx, "SELECT COUNT(*) FROM users WHERE username = ?", username).Scan(&exists)
 	if err != nil {
 		return false, "", err
 	}
@@ -51,7 +50,7 @@ func CheckUserExists(username, email string) (bool, string, error) {
 		return true, "Username already taken", nil
 	}
 
-	err = database.MySQL.QueryRow("SELECT COUNT(*) FROM users WHERE email = ?", email).Scan(&exists)
+	err = database.MySQL.QueryRowContext(ctx, "SELECT COUNT(*) FROM users WHERE email = ?", email).Scan(&exists)
 	if err != nil {
 		return false, "", err
 	}
@@ -62,16 +61,16 @@ func CheckUserExists(username, email string) (bool, string, error) {
 	return false, "", nil
 }
 
-func AddProfile(profile global.Profile) error {
+func AddProfile(ctx context.Context, profile global.Profile) error {
 	query := `
 		INSERT INTO fitness_app.user_profiles (user_id, age, gender, height_cm, weight_kg, body_fat, target_weight_kg, goal, activity_level, training_days_per_week, place)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
-	_, err := database.MySQL.Exec(query, profile.UserID, profile.Age, profile.Gender, profile.Height, profile.Weight, profile.BodyFat, profile.TargetWeight, profile.Goal, profile.ActivityLevel, profile.TrainingDays, profile.Place)
+	_, err := database.MySQL.ExecContext(ctx, query, profile.UserID, profile.Age, profile.Gender, profile.Height, profile.Weight, profile.BodyFat, profile.TargetWeight, profile.Goal, profile.ActivityLevel, profile.TrainingDays, profile.Place)
 	return err
 }
 
-func GetProfile(userID int) (global.Profile, error) {
+func GetProfile(ctx context.Context, userID int) (global.Profile, error) {
 	query := `
 		SELECT
 			id,
@@ -93,7 +92,7 @@ func GetProfile(userID int) (global.Profile, error) {
 	`
 
 	var profile global.Profile
-	err := database.MySQL.QueryRow(query, userID).Scan(
+	err := database.MySQL.QueryRowContext(ctx, query, userID).Scan(
 		&profile.ID,
 		&profile.UserID,
 		&profile.Age,

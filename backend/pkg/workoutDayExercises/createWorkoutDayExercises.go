@@ -5,6 +5,8 @@ import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/helpers"
+	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 )
@@ -26,11 +28,18 @@ func CreateWorkoutDayExercises(workoutPlanID int, place string) error {
 	}
 	defer tx.Rollback()
 
-	if _, _, err := queries.GetWorkoutDaySettings(tx, workoutPlanID); err != nil {
+	if err := CreateWorkoutDayExercisesTx(context.Background(), tx, workoutPlanID, place); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func CreateWorkoutDayExercisesTx(ctx context.Context, tx *sql.Tx, workoutPlanID int, place string) error {
+	if _, _, err := queries.GetWorkoutDaySettings(ctx, tx, workoutPlanID); err != nil {
 		return err
 	}
 	var goal string
-	if err := tx.QueryRow("SELECT goal FROM fitness_app.workout_plans WHERE id = ?", workoutPlanID).Scan(&goal); err != nil {
+	if err := tx.QueryRowContext(ctx, "SELECT goal FROM fitness_app.workout_plans WHERE id = ?", workoutPlanID).Scan(&goal); err != nil {
 		return err
 	}
 	minutes := ""
@@ -42,7 +51,7 @@ func CreateWorkoutDayExercises(workoutPlanID int, place string) error {
 	default:
 		return fmt.Errorf("unsupported cardio goal %q", goal)
 	}
-	days, err := queries.GetExerciseGenerationDays(tx, workoutPlanID)
+	days, err := queries.GetExerciseGenerationDays(ctx, tx, workoutPlanID)
 	if err != nil {
 		return err
 	}
@@ -57,26 +66,26 @@ func CreateWorkoutDayExercises(workoutPlanID int, place string) error {
 		if len(groups) == 0 {
 			continue
 		}
-		exists, err := queries.HasWorkoutDayExercises(tx, day.ID)
+		exists, err := queries.HasWorkoutDayExercises(ctx, tx, day.ID)
 		if err != nil {
 			return err
 		}
 		if !exists {
 			offsets := make(map[string]int)
 			for order, group := range groups {
-				exerciseID, err := queries.GetGenerationExerciseID(tx, group, place, offsets[group])
+				exerciseID, err := queries.GetGenerationExerciseID(ctx, tx, group, place, offsets[group])
 				if err != nil {
 					return fmt.Errorf("select exercise for day %d, group %s: %w", day.ID, group, err)
 				}
 				offsets[group]++
-				if err := queries.AddGeneratedWorkoutDayExercise(tx, day.ID, exerciseID, order+1); err != nil {
+				if err := queries.AddGeneratedWorkoutDayExercise(ctx, tx, day.ID, exerciseID, order+1); err != nil {
 					return err
 				}
 			}
 		}
-		if err := queries.EnsureWorkoutDayCardio(tx, day.ID, place, minutes); err != nil {
+		if err := queries.EnsureWorkoutDayCardio(ctx, tx, day.ID, place, minutes); err != nil {
 			return fmt.Errorf("add cardio for day %d: %w", day.ID, err)
 		}
 	}
-	return tx.Commit()
+	return nil
 }

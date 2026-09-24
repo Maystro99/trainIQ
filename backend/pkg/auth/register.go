@@ -6,24 +6,16 @@ import (
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
 	"TrainIQ/pkg/validators"
-	"fmt"
-	"math/rand"
+	"golang.org/x/crypto/bcrypt"
 	"net/http"
 	"strings"
 	"time"
 )
 
-/*
-	{
-		"email":"",
-		"useranme":"",
-		"password":""
-	}
-*/
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	err := middleware.IPThrottleMW(r)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusTooManyRequests)
+	if err := middleware.IPThrottleMW(r); err != nil {
+		w.Header().Set("Retry-After", "1")
+		http.Error(w, err.Error(), 429)
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -35,43 +27,60 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Username string `json:"username"`
 		Password string `json:"password"`
 	}
-	if err := responses.JsonRequest(w, r, global.Register, &request); err != nil {
+	if responses.JsonRequest(w, r, global.Register, &request) != nil {
 		return
 	}
+	request.Email = strings.ToLower(strings.TrimSpace(request.Email))
+	request.Username = strings.ToLower(strings.TrimSpace(request.Username))
 	if _, valid := validators.IsValidRegister(request.Username, request.Email, request.Password); !valid {
 		responses.InvalidRequest(w, global.Register)
 		return
 	}
-
-	exists, _, err := queries.CheckUserExists(request.Username, request.Email)
+	exists, _, err := queries.CheckUserExists(r.Context(), request.Username, request.Email)
 	if err != nil {
 		responses.DBError(w, err, global.Register)
 		return
 	}
 	if exists {
-		responses.InvalidRequest(w, global.Register)
+		responses.JsonResponse(w, global.Register, "Username or email already registered", 409)
 		return
 	}
-
-	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-	token := fmt.Sprintf("%04d", rng.Intn(10000))
-	expiry := time.Now().Add(90 * time.Second)
-	modifyUsername := strings.ToLower(request.Username)
-	modifyEmail := strings.ToLower(request.Email)
-
+	hash, err := bcrypt.GenerateFromPassword([]byte(request.Password), bcrypt.DefaultCost)
+	if err != nil {
+		responses.InternalError(w, err, global.Register)
+		return
+	}
+	code, err := verificationCode()
+	if err != nil {
+		responses.InternalError(w, err, global.Register)
+		return
+	}
+	now := time.Now()
 	global.Mu.Lock()
-	global.PendingUsers[modifyEmail] = global.PendingUser{
-		Username: modifyUsername,
-		Email:    modifyEmail,
-		Password: request.Password,
-		Token:    token,
-		Expires:  expiry,
+	pending, found := global.PendingUsers[request.Email]
+	if found && (pending.Busy || now.Sub(pending.LastSent) < 30*time.Second) {
+		global.Mu.Unlock()
+		responses.JsonResponse(w, global.Register, "Wait 30 seconds before trying again", 429)
+		return
+	}
+	if !found && len(global.PendingUsers) >= 10000 {
+		global.Mu.Unlock()
+		responses.JsonResponse(w, global.Register, "Service temporarily unavailable", 503)
+		return
+	}
+	global.PendingUsers[request.Email] = global.PendingUser{Username: request.Username, Email: request.Email, PasswordHash: hash, Token: codeHash(code), Expires: now.Add(90 * time.Second), LastSent: now, Busy: true}
+	global.Mu.Unlock()
+	err = verificationEmailSender(request.Email, code)
+	global.Mu.Lock()
+	if err != nil {
+		delete(global.PendingUsers, request.Email)
+	} else {
+		entry := global.PendingUsers[request.Email]
+		entry.Busy = false
+		global.PendingUsers[request.Email] = entry
 	}
 	global.Mu.Unlock()
-	if err := verificationEmailSender(request.Email, token); err != nil {
-		global.Mu.Lock()
-		delete(global.PendingUsers, modifyEmail)
-		global.Mu.Unlock()
+	if err != nil {
 		responses.InternalError(w, err, global.Register)
 		return
 	}

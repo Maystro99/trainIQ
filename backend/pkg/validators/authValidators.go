@@ -36,11 +36,11 @@ func IsValidUsername(username string) bool {
 }
 
 func IsValidEmail(email string) bool {
-	return emailPattern.MatchString(email)
+	return len(email) <= 150 && emailPattern.MatchString(email)
 }
 
 func IsValidPassword(password string) bool {
-	if len(password) < 8 {
+	if len(password) < 8 || len(password) > 72 {
 		return false
 	}
 

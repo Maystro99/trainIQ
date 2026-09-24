@@ -3,18 +3,19 @@ package queries
 import (
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/global"
+	"context"
 )
 
 const exerciseColumns = `id, name, muscle_group, COALESCE(equipment, ''),
 	COALESCE(difficulty, ''), exercise_type, COALESCE(instructions, ''),
 	COALESCE(video_url, ''), COALESCE(created_at, ''), COALESCE(updated_at, '')`
 
-func GetExercise(id int) (global.Exercise, error) {
+func GetExercise(ctx context.Context, id int) (global.Exercise, error) {
 	query := `SELECT ` + exerciseColumns + `
 		FROM fitness_app.exercises
 		WHERE id = ? AND is_deleted = 0`
 	var exercise global.Exercise
-	err := database.MySQL.QueryRow(query, id).Scan(
+	err := database.MySQL.QueryRowContext(ctx, query, id).Scan(
 		&exercise.ID, &exercise.Name, &exercise.MuscleGroup, &exercise.Equipment,
 		&exercise.Difficulty, &exercise.ExerciseType, &exercise.Instructions,
 		&exercise.VideoURL, &exercise.TimeStamp, &exercise.Updated,
@@ -25,13 +26,13 @@ func GetExercise(id int) (global.Exercise, error) {
 	return exercise, nil
 }
 
-func GetExercises(muscleGroup string, lastId, steps int) ([]global.Exercise, error) {
+func GetExercises(ctx context.Context, muscleGroup string, lastId, steps int) ([]global.Exercise, error) {
 	query := `SELECT ` + exerciseColumns + `
 		FROM fitness_app.exercises
-		WHERE muscle_group = ? AND id >= ? AND is_deleted = 0
+		WHERE muscle_group = ? AND id > ? AND is_deleted = 0
 		ORDER BY id ASC
 		LIMIT ?`
-	rows, err := database.MySQL.Query(query, muscleGroup, lastId, steps)
+	rows, err := database.MySQL.QueryContext(ctx, query, muscleGroup, lastId, steps)
 	if err != nil {
 		return nil, err
 	}

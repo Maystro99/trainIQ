@@ -3,79 +3,33 @@ package queries
 import (
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/global"
-	"log"
+	"context"
+	"database/sql"
 )
 
-func SetSession(userID int, token, browser string) error {
-	var exist int
-	query := `
-		SELECT id
-		FROM sessions
-		WHERE user_id = ?
-	`
-	err := database.MySQL.QueryRow(query, userID).Scan(&exist)
-	if exist != 0 {
-		query = `
-			UPDATE sessions
-			SET token = ? , browser = ?
-			WHERE id = ?
-		`
-		if _, err = database.MySQL.Exec(query, token, browser, exist); err != nil {
-			return err
-		}
-		return nil
-	}
-	query = `
-		INSERT INTO sessions (user_id, token, browser)
-		VALUES(?, ?, ?)
-	`
-	_, err = database.MySQL.Exec(query, userID, token, browser)
+func SetSession(ctx context.Context, userID int, token, browser string) error {
+	result, err := database.MySQL.ExecContext(ctx, `INSERT INTO sessions (user_id, token, browser)
+ SELECT id, ?, ? FROM users WHERE id = ? AND is_deleted = 0
+ ON DUPLICATE KEY UPDATE token = VALUES(token), browser = VALUES(browser),
+ created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP, is_deleted = 0`, token, browser, userID)
 	if err != nil {
 		return err
 	}
-	return nil
+	n, err := result.RowsAffected()
+	if err == nil && n == 0 {
+		return sql.ErrNoRows
+	}
+	return err
 }
-
-func GetSessionByToken(token string) (global.SessionToken, error) {
+func GetSessionByToken(ctx context.Context, token string) (global.SessionToken, error) {
 	var session global.SessionToken
-	query :=
-		`
-	SELECT user_id, token, browser, created_at FROM sessions WHERE token = ?
-	`
-
-	err := database.MySQL.QueryRow(query, token).Scan(
-		&session.UserID,
-		&session.Token,
-		&session.Browser,
-		&session.TimeStamp,
-	)
-
-	if err != nil {
-		log.Println("GetSessionByToken()", "- userID:", token, "- ERROR:", err)
-		return global.SessionToken{}, err
-	}
-
-	// if IsExpired(session.Expires) {
-	// 	log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", "expired Session DELETED!")
-	// 	err = DeleteSessionByToken(session.Token)
-	// 	if err != nil {
-	// 		log.Println("GetSessionByToken()", "- userID:", session.UserID, "- token:", session.Token, "- ERROR:", err)
-	// 		return global.SessionToken{}, err
-	// 	}
-	// 	return global.SessionToken{}, errors.New("Expired Session Deleted!")
-	// }
-
-	return session, nil
+	err := database.MySQL.QueryRowContext(ctx, `SELECT s.user_id, s.token, s.browser, s.created_at
+ FROM sessions s JOIN users u ON u.id=s.user_id
+ WHERE s.token=? AND s.is_deleted=0 AND u.is_deleted=0
+ AND s.created_at > DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 24 HOUR)`, token).Scan(&session.UserID, &session.Token, &session.Browser, &session.TimeStamp)
+	return session, err
 }
-
-func DeleteSessionByToken(token string) error {
-	query := "DELETE FROM sessions WHERE token = ?"
-
-	_, err := database.MySQL.Exec(query, token)
-
-	if err != nil {
-		log.Println("DeleteSessionByToken()", "- token:", token, "- ERROR:", err)
-		return err
-	}
-	return nil
+func DeleteSessionByToken(ctx context.Context, token string) error {
+	_, err := database.MySQL.ExecContext(ctx, "DELETE FROM sessions WHERE token = ?", token)
+	return err
 }

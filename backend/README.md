@@ -40,6 +40,10 @@ SMTP_FROM=your_email@example.com
 SMTP_PASSWORD=replace_with_smtp_password
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
+CORS_ALLOWED_ORIGINS=http://localhost:8081,http://localhost:5173
+APP_ENV=development
+COOKIE_SECURE=false
+SQLITE_SNAPSHOT=false
 OPENAI_API_KEY=replace_with_api_key_if_using_chat
 ```
 
@@ -55,9 +59,22 @@ go mod download
 go run .
 ```
 
-Startup initializes the MySQL schema, seeds/repairs the exercise catalog, initializes `data/cache.db`, and copies MySQL tables into SQLite. API reads and writes use MySQL; SQLite is a startup snapshot, not a live API fallback. Keep the source SQL files available when running the server.
+Startup initializes and migrates MySQL, then seeds/repairs the exercise catalog. API reads and writes use MySQL. Set `SQLITE_SNAPSHOT=true` only if you need an optional startup copy in `data/cache.db`; it is not a live API fallback. Keep the source SQL files available when running the server.
+
+Existing databases are upgraded automatically with unique usernames, unique session users/tokens, binary session-token comparison, and query indexes. If legacy duplicate usernames exist, startup stops with an actionable error rather than renaming or deleting accounts. Resolve those duplicates before restarting. Older duplicate session rows are removed, retaining the latest session.
+
+Set `CORS_ALLOWED_ORIGINS` to a comma-separated list of exact frontend origins. Defaults are `http://localhost:8081`, `http://localhost:5173`, and `http://localhost:5137`. Browser requests from other origins return 403. Native requests without Origin remain supported. Set `APP_ENV=production` or `COOKIE_SECURE=true` behind HTTPS; the backend does not trust arbitrary forwarded-protocol headers. MySQL connections and generated log dates use UTC.
 
 `SERVER_PORT` defaults to `9090`. SMTP host/port default to `smtp.gmail.com:587`; `SMTP_FROM` and `SMTP_PASSWORD` are needed for registration/resending. Chat reads `OPENAI_API` first, then `OPENAI_API_KEY`; missing both affects chat POST only.
+
+## Updating an existing client
+
+- Verification codes now contain **six digits**; sessions expire after 24 hours.
+- Send one JSON object with `Content-Type: application/json`. Unknown fields and extra values are rejected; decoded bodies are capped at 32 KiB.
+- Log lists now return at most 50 rows by default (maximum 100). Send `limit` and the last returned `ID` as `before` to load more; exercise logs are now ordered by ID descending.
+- Catalog `lastId` is now an exclusive cursor: start at 0 and reuse the last returned ID for the next page.
+- Configure your browser origin using `CORS_ALLOWED_ORIGINS`, and enable Secure cookies in HTTPS deployments.
+- Duplicate resources return 409; invalid numeric/storage input returns 400; transient database failures return 503. Clients should retry service failures rather than discarding a valid session.
 
 ## Calling the API
 
@@ -66,12 +83,12 @@ Base URL: `http://localhost:9090`.
 - Send JSON bodies with `Content-Type: application/json`.
 - Read endpoints use the literal HTTP method **`QUERY`**, not `GET`. Filters belong in the JSON body, not URL query parameters. In Postman, enter `QUERY` as a custom method and select a raw JSON body.
 - Unless an endpoint says its body is ignored, send at least `{}` for a read. An empty body fails JSON decoding.
-- Protected routes require the `session` cookie issued by login. Bearer tokens are not implemented, even though CORS allows the `Authorization` header.
+- Protected routes require the `session` cookie issued by login. Bearer tokens are not implemented.
 - Preserve the same `User-Agent` used at login. A different agent invalidates and deletes the session. Logging in again replaces the user's existing session token.
-- Login sets an HttpOnly, SameSite=Lax cookie for `/`, without an explicit expiry. There is no active server-side session expiry check.
-- Browser clients need `credentials: "include"`. Cross-origin calls must also satisfy browser cookie rules; `credentials` does not override SameSite restrictions. CORS currently reflects the request's Origin and allows credentials.
+- Login sets an HttpOnly, SameSite=Lax cookie for `/` with a 24-hour lifetime. Authentication enforces the same expiry and rejects deleted sessions/users. Cookies are Secure for direct TLS, `APP_ENV=production`, or `COOKIE_SECURE=true`.
+- Browser clients need `credentials: "include"`. Cross-origin calls must also satisfy browser cookie rules; `credentials` does not override SameSite restrictions. CORS allows credentials only for configured origins.
 - General throttling allows 2 requests/second with a burst of 3, keyed by user for protected routes and by IP for the four public auth routes. Space out calls; chat has a separate hourly quota.
-- Every registered route accepts `OPTIONS` and returns **204 with no body**, before authentication or throttling. Other unsupported methods return 405 after middleware checks. Advertising GET/PATCH/DELETE in CORS does not implement them.
+- Every registered route accepts `OPTIONS` from an allowed origin (or without Origin) and returns **204 with no body**, before authentication or throttling. Untrusted origins return 403. Other unsupported methods return 405 after middleware checks. Only POST, QUERY, and OPTIONS are advertised in CORS.
 
 Example login and authenticated read using a cookie jar:
 
@@ -107,9 +124,9 @@ Response envelopes are case-sensitive: `Profile`, `Plan`, `WorkoutPlans`, etc. M
 
 JSON numbers represent IDs, counts, measurements, and macros. Body fat, rep ranges, and cardio minute ranges are strings. Height is in centimeters; body/load weight is in kilograms; macros are grams/day and calories are kcal/day.
 
-`TimeStamp` and `Updated` are database-derived strings, not Unix numbers. Chat's `created_at` is an RFC 3339 timestamp. Date columns such as `LogDate`/`CompletedDate` are currently scanned through the MySQL driver with `parseTime=true`, so they can appear as RFC 3339 midnight strings rather than bare `YYYY-MM-DD`. Timezone offsets depend on the server configuration.
+`TimeStamp` and `Updated` are database-derived strings, not Unix numbers. Chat's `created_at` is an RFC 3339 timestamp. Date columns such as `LogDate`/`CompletedDate` are currently scanned through the MySQL driver with `parseTime=true`, so they can appear as RFC 3339 midnight strings rather than bare `YYYY-MM-DD`. Database timestamp values are returned in UTC, independent of the host timezone.
 
-List queries return an array (including `[]` when empty). Single-record queries return an object, or 404 if absent. Most non-chat handlers ignore unknown JSON fields and decode only the first JSON value; send exactly the documented object anyway. Chat rejects unknown fields and extra JSON values.
+List queries return an array (including `[]` when empty). Single-record queries return an object, or 404 if absent. All handlers that decode bodies require `Content-Type: application/json`, exactly one JSON object, and at most 32 KiB. Unknown fields, JSON null/arrays, and trailing values are rejected with 400; oversized bodies return 413 and unsupported content types return 415. The three profile/plan read handlers ignore their bodies.
 
 ## Route index
 
@@ -143,7 +160,7 @@ Public. Request:
 {"username":"alex","email":"alex@example.com","password":"StrongPass1!"}
 ```
 
-All three fields are required strings. Username must contain only Unicode letters and have a UTF-8 byte length of 3–20 (no spaces, digits, or underscores). Email must match the backend email pattern. Password must have at least 8 bytes and include uppercase, lowercase, a digit, and punctuation/symbol. Use no more than 72 bytes because account creation later hashes with bcrypt. Username and email must not already exist; they are stored lowercase after verification.
+All three fields are required strings. Username must contain only Unicode letters and have a UTF-8 byte length of 3–20 (no spaces, digits, or underscores). Email must match the backend email pattern. Password must have at least 8 bytes and include uppercase, lowercase, a digit, and punctuation/symbol. Passwords must be 8–72 UTF-8 bytes; longer passwords are rejected before sending a code. Username and email must not already exist; they are stored lowercase after verification.
 
 **200:**
 
@@ -151,14 +168,14 @@ All three fields are required strings. Username must contain only Unicode letter
 {"Register":"Operation Completed Successfully"}
 ```
 
-This sends a four-digit email code and stores a pending registration for 90 seconds. It does not create an account or log in. Pending registrations are in memory and disappear on restart. Invalid fields or existing username/email return 400 `Invalid Request Input`; email delivery failures return 500 `Internal Server Error`.
+This sends a cryptographically generated six-digit email code and stores a pending registration for 90 seconds. Pending passwords are bcrypt hashes, codes are hashed, and codes are never logged. Five incorrect verification attempts block further verification/resend for that registration; registering again after the cooldown starts a new attempt window. A cleanup worker removes expired idle registrations, and the pending map is bounded. It does not create an account or log in. Pending registrations are in memory and disappear on restart. Invalid fields return 400 `Invalid Request Input`; an existing username/email returns 409; email delivery failures return 500 `Internal Server Error`.
 
 ### POST /api/verify
 
 Public. Use the emailed code as a string, preserving leading zeroes:
 
 ```json
-{"email":"alex@example.com","token":"0123"}
+{"email":"alex@example.com","token":"012345"}
 ```
 
 **201:**
@@ -167,7 +184,7 @@ Public. Use the emailed code as a string, preserving leading zeroes:
 {"Verify":"Created Successfully"}
 ```
 
-Creates the account and removes its pending registration. Login is still required. Email lookup is case-insensitive. Specific **400** responses:
+Creates the account and removes its pending registration. A username/email claimed after registration returns 409, enforced by a database unique constraint. Login is still required. Email lookup is case-insensitive. Specific **400** responses:
 
 ```json
 {"Verify":"No pending verification"}
@@ -195,12 +212,12 @@ Public. Request:
 {"Resend":"Operation Completed Successfully"}
 ```
 
-Requires an existing pending registration. Wait at least 30 seconds after the last code was generated. Resending replaces the previous code and starts another 90-second expiry. An expired registration can still be resent while it remains in memory.
+Requires an existing pending registration. Wait at least 30 seconds after the last code was generated. Resending replaces the previous code and starts another 90-second expiry. An expired registration can be resent only while it remains in memory, has remaining attempts, and has not been removed by cleanup; otherwise register again.
 
 **400:**
 
 ```json
-{"Resend":"Email not found. Please register again."}
+{"Resend":"Please register again"}
 ```
 
 **403:**
@@ -209,7 +226,7 @@ Requires an existing pending registration. Wait at least 30 seconds after the la
 {"Resend":"Wait 30 seconds to resend"}
 ```
 
-SMTP failure returns 500 `Internal Server Error` (the replacement code has already been stored).
+SMTP failure returns 500 `Internal Server Error`; the previous code and expiry are retained. SMTP exchanges are time-bounded.
 
 ### POST /api/login
 
@@ -225,7 +242,7 @@ Public. Request (username, not email):
 {"Login":"Operation Completed Successfully"}
 ```
 
-Username lookup is lowercased. Incorrect credentials return **400**:
+Username lookup is lowercased. Incorrect credentials and deleted users return **400**; database unavailability returns **503**:
 
 ```json
 {"Login":"Invalid Request Input"}
@@ -276,10 +293,10 @@ Request:
 | --- | --- | --- |
 | `age` | integer | 13–100 inclusive |
 | `gender` | string | `male` or `female` |
-| `height` | number | Positive, centimeters |
-| `weight` | number | Positive, kilograms |
+| `height` | number | 0.01–999.99, at most two decimal places; centimeters |
+| `weight` | number | 0.01–999.99, at most two decimal places; kilograms |
 | `body_fat` | string | Numeric percentage from 0 inclusive to 100 exclusive; e.g. `"20"`, `"20%"`, `"0"` |
-| `target_weight` | number | Positive, kilograms |
+| `target_weight` | number | 0.01–999.99, at most two decimal places; kilograms |
 | `goal` | string | `weight_loss` or `weight_gain` |
 | `activity_level` | string | See training-day table below |
 | `training_days` | integer | Must match activity level |
@@ -301,9 +318,9 @@ Gender, goal, activity level, and place are trimmed and lowercased. Body fat mus
 {"Profile":"Created Successfully"}
 ```
 
-Invalid input returns 400. Height and body-weight database columns use `DECIMAL(5,2)`, so values above 999.99 can fail at the database despite passing positive-number validation.
+Invalid input, non-finite body fat, unrepresentable measurements, and invalid derived nutrition targets return 400 before writes.
 
-This is an insert, not an update: only one profile per user is allowed. Reposting an existing profile normally returns 500 `DB error has occurred`. Creation spans multiple writes without one encompassing transaction: a later failure may leave a profile or partial plan behind, and retrying is not an update/recovery mechanism. There is no profile update route.
+Only one complete profile per user is allowed; reposting returns 409. Profile, nutrition plan, workout plan, days, and exercises are created in one transaction. Any failure rolls back all of them. A legacy profile with no nutrition or workout plan can be repaired by reposting a valid profile; other existing profiles are not overwritten. There is no general profile update route.
 
 ### QUERY /api/profile
 
@@ -366,7 +383,7 @@ Request (body ignored):
 }
 ```
 
-Generated during profile creation. The backend truncates TDEE to an integer, then subtracts 400 kcal for weight loss or adds 400 for weight gain. Protein and fat derive from lean body mass; carbs use the remaining calories. Targets are calculated from the submitted profile, not automatically updated by logging body weight. Missing plan returns 404. If multiple active rows exist, the query has no ordering guarantee; it does not explicitly select the newest plan.
+Generated during profile creation. The backend truncates TDEE to an integer, then subtracts 400 kcal for weight loss or adds 400 for weight gain. Protein and fat derive from lean body mass; carbs use the remaining calories. Targets are calculated from the submitted profile, not automatically updated by logging body weight. Missing plan returns 404. If multiple active rows exist, the newest non-deleted active plan is selected.
 
 ## Workout plan
 
@@ -394,7 +411,7 @@ Request (body ignored):
 }
 ```
 
-The plural envelope contains one object. Missing plan returns 404; multiple active rows have no newest-row guarantee.
+The plural envelope contains one object. Missing plan returns 404; the newest non-deleted row is selected.
 
 | Training days | Generated `Type` |
 | --- | --- |
@@ -453,7 +470,7 @@ One day, using its ID:
 }
 ```
 
-Omitted/zero `id` selects the list. A nonzero ID selects one record; missing records return 404 and another user's record returns 403. Negative IDs are not explicitly rejected here and generally return 404.
+Omitted/zero `id` selects the list. A nonzero ID selects one record; missing records return 404 and another user's record returns 403. Negative IDs return 400.
 
 Days are ordered by plan ID, Monday–Sunday, then ID. Focus values generated by the backend include `rest`, `full_body`, `upper`, `lower`, `push`, `pull`, `legs`, `chest`, `back`, `shoulders`, `biceps`, `triceps`, and `core`. Training sessions are spread across the week starting Monday. Four days produce Monday upper, Tuesday lower, Thursday upper, Saturday lower, with rest on other days.
 
@@ -559,13 +576,7 @@ Or fetch a muscle-group page:
 }
 ```
 
-A positive `id` selects one object and takes precedence over other fields. Negative `id` returns 400; a missing positive ID returns 404. Without a nonzero `id`, all of `muscle_group` (nonempty string), `lastId` (nonzero integer), and `steps` (nonzero integer) are required; `{}` is invalid.
-
-For pagination, use positive values: start `lastId` at 1. The SQL condition is **`ID >= lastId`**, ordered ascending, with at most `steps` records. Set the next `lastId` to the last returned ID **plus 1** to avoid duplicates. There is no total count or maximum page size. Negative pagination values are not rejected by the handler but are not a supported client convention and may fail in SQL.
-
-Catalog groups: `Quadriceps`, `Hamstrings`, `Glutes`, `Hip Abductors`, `Hip Adductors`, `Calves`, `Lower Back`, `Chest`, `Back and Lats`, `Shoulders`, `Biceps`, `Triceps`, `Forearms`, `Core`, `Full Body`, `Cardio`.
-
-The catalog is shared across users but still requires authentication. Results can include both `gym` and `home` entries; there is no request filter for `ExerciseType`. `VideoURL` can be empty (including seeded cardio entries). An unmatched muscle group/page returns `{"Exercises":[]}`.
+A positive `id` selects one object. Negative IDs return 400 and a missing positive ID returns 404. For a list, supply a nonempty `muscle_group`; `lastId` defaults to 0 and must be nonnegative, and `steps` defaults to 50 and is bounded to 1–100 (0 also selects the default). Results are ordered by ID ascending and use an **exclusive** cursor (`id > lastId`). Use the last returned ID as the next `lastId`, with 0 for the first page. Empty results return `[]`.
 
 ## Weight logs
 
@@ -577,7 +588,7 @@ Request:
 {"weight":79.5,"note":"Morning weigh-in"}
 ```
 
-`weight` is a required positive number in kg; `note` is a required nonempty string. Whitespace-only notes currently pass validation. The database weight limit is 999.99 kg. The server assigns the current server-local date; clients cannot choose a date or user.
+`weight` is a required positive number in kg; `note` is a required nonempty string. Whitespace-only notes are rejected. Weight must be 0.01–999.99 kg with at most two fractional digits. Notes are trimmed, required, and limited to 4,000 bytes. The server assigns the current UTC date; clients cannot choose a date or user.
 
 **200:**
 
@@ -625,7 +636,7 @@ One log:
 }
 ```
 
-Omitted/zero `id` selects the list. A nonzero ID selects one row: 404 if absent, 403 if owned by another user. Negative IDs are not explicitly rejected and generally return 404. There is no pagination/date filter.
+Omitted/zero `id` selects the list. A nonzero ID selects one row: 404 if absent, 403 if owned by another user. Negative IDs return 400. Lists use `{"limit":50,"before":0}` by default; limit is 1–100 (omitted/zero selects 50), before is a nonnegative exclusive ID cursor. Rows are newest ID first. Use the last returned ID as `before` for the next page. An empty page marks the end; there is no date filter.
 
 ## Workout logs
 
@@ -637,7 +648,7 @@ Request:
 {"workout_day_id":1,"duration_minutes":45,"note":"Completed"}
 ```
 
-`workout_day_id` and `duration_minutes` are required positive integers. `note` is an optional string (defaults to `""`). The day must exist and belong to the session user (404/403 otherwise). The server assigns today's server-local date.
+`workout_day_id` is a required positive integer. `duration_minutes` must be 1–2147483647. `note` is an optional string (defaults to `""`), limited to 4,000 bytes. The day must exist and belong to the session user (404/403 otherwise). The server assigns today's UTC date.
 
 **200:**
 
@@ -691,7 +702,7 @@ One log:
 }
 ```
 
-Selectors must be nonnegative integers; supplying both nonzero returns 400. A missing selected log/day returns 404; another user's selected log/day returns 403. There is no pagination/date filter.
+Selectors must be nonnegative integers; supplying both nonzero returns 400. A missing selected log/day returns 404; another user's selected log/day returns 403. Lists use `{"limit":50,"before":0}` by default; limit is 1–100 (omitted/zero selects 50), before is a nonnegative exclusive ID cursor. Rows are newest ID first. Use the last returned ID as `before` for the next page. An empty page marks the end; there is no date filter.
 
 ## Exercise logs
 
@@ -703,7 +714,7 @@ Request for one completed set:
 {"workout_log_id":1,"exercise_id":26,"set_number":1,"reps":12,"weight":20}
 ```
 
-`workout_log_id`, `exercise_id`, `set_number`, and `reps` are required positive integers. `weight` is a number from 0 through 9999.99 kg; omitted weight defaults to 0 (bodyweight). The workout log must exist and belong to the session user, and the exercise must exist in the catalog. Use the catalog `ExerciseID`, not a scheduled-exercise row ID.
+`workout_log_id`, `exercise_id`, `set_number`, and `reps` are required positive integers. `set_number` and `reps` cannot exceed 2147483647. `weight` is a number from 0 through 9999.99 kg with at most two fractional digits; omitted weight defaults to 0 (bodyweight). The workout log must exist and belong to the session user, and the exercise must exist in the catalog. Use the catalog `ExerciseID`, not a scheduled-exercise row ID.
 
 **200:**
 
@@ -755,7 +766,7 @@ One set log:
 }
 ```
 
-Selectors must be nonnegative integers; supplying both nonzero returns 400. Missing selected sets/workout logs return 404; another user's parent workout log returns 403. Ordering: workout log ID descending, exercise ID ascending, set number ascending, then set-log ID ascending. There is no pagination.
+Selectors must be nonnegative integers; supplying both nonzero returns 400. Missing selected sets/workout logs return 404; another user's parent workout log returns 403. Ordering: set-log ID descending for stable cursor pagination. Lists use `limit` (default 50, maximum 100) and `before` (exclusive ID cursor, default 0), ordered by ID descending. Use the last returned ID to fetch the next page.
 
 ## Chat
 
@@ -836,15 +847,15 @@ Most handler errors use the same envelope as that route's success response. For 
 | 500 | `{"Profile":"DB error has occurred"}` | Database failure, including some constraint violations |
 | 500 | `{"Register":"Internal Server Error"}` | Internal failure, e.g. sending verification email |
 
-Substitute the envelope from the route index (`WorkoutLogs`, `Exercises`, etc.). Auth-specific and chat-specific messages are listed in their sections. Failed creation is not guaranteed to roll back earlier writes.
+Substitute the envelope from the route index (`WorkoutLogs`, `Exercises`, etc.). Auth-specific and chat-specific messages are listed in their sections. Profile creation is atomic. Duplicate resources return 409, invalid storage bounds return 400, and temporary database failures return 503 with `Retry-After`.
 
 Authentication/throttle middleware errors are **plain text**, with a trailing newline, not JSON:
 
 | Status | Body text | Cause |
 | --- | --- | --- |
-| 401 | `Cannot Get User Cookie` | No session cookie |
-| 401 | `Cannot Get Token Information` | Unknown/deleted token or session lookup failure |
-| 401 | `Invalid Token Information` | User-Agent mismatch; session deleted |
+| 401 | `Unauthorized` | Missing, invalid, expired, deleted, or User-Agent-mismatched session, or deleted user |
+| 503 | `Authentication service temporarily unavailable` | Session lookup/revocation database failure; includes Retry-After |
+| 403 | `Origin not allowed` | Browser origin is not allowlisted |
 | 429 | `Too many requests` | General rate limit |
 | 429 | `Invalid Remote Address` | Public auth IP parsing failed |
 

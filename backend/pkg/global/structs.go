@@ -14,11 +14,14 @@ type ResendCodeRequest struct {
 }
 
 type PendingUser struct {
-	Username string
-	Email    string
-	Password string
-	Token    string
-	Expires  time.Time
+	Username     string
+	Email        string
+	PasswordHash []byte
+	Attempts     int
+	Busy         bool
+	LastSent     time.Time
+	Token        string
+	Expires      time.Time
 }
 
 type Profile struct {

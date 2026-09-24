@@ -39,13 +39,13 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 
 	if request.ID != 0 {
-		exercise, err := queries.GetWorkoutDayExercise(request.ID)
+		exercise, err := queries.GetWorkoutDayExercise(r.Context(), request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
 		request.WorkoutDayID = exercise.WorkoutDayID
-		day, err := queries.GetWorkoutDay(request.WorkoutDayID)
+		day, err := queries.GetWorkoutDay(r.Context(), request.WorkoutDayID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -58,7 +58,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if request.WorkoutDayID != 0 {
-		day, err := queries.GetWorkoutDay(request.WorkoutDayID)
+		day, err := queries.GetWorkoutDay(r.Context(), request.WorkoutDayID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -68,7 +68,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	exercises, err := queries.GetWorkoutDayExercises(session.UserID, request.WorkoutDayID)
+	exercises, err := queries.GetWorkoutDayExercises(r.Context(), session.UserID, request.WorkoutDayID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

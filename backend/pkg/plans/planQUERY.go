@@ -16,7 +16,7 @@ to get my plan
 func handleQuery(w http.ResponseWriter, r *http.Request) {
 	session, _ := middleware.AuthMW(r)
 	userId := session.UserID
-	plan, err := queries.GetPlan(userId)
+	plan, err := queries.GetPlan(r.Context(), userId)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

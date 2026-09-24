@@ -3,11 +3,12 @@ package queries
 import (
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/global"
+	"context"
 	"database/sql"
 )
 
 // GetWorkoutDaySettings locks the plan until the schedule transaction completes.
-func GetWorkoutDaySettings(tx *sql.Tx, workoutPlanID int) (string, int, error) {
+func GetWorkoutDaySettings(ctx context.Context, tx *sql.Tx, workoutPlanID int) (string, int, error) {
 	query := `
 		SELECT type, days_per_week
 		FROM fitness_app.workout_plans
@@ -16,27 +17,27 @@ func GetWorkoutDaySettings(tx *sql.Tx, workoutPlanID int) (string, int, error) {
 	`
 	var split string
 	var trainingDays int
-	err := tx.QueryRow(query, workoutPlanID).Scan(&split, &trainingDays)
+	err := tx.QueryRowContext(ctx, query, workoutPlanID).Scan(&split, &trainingDays)
 	return split, trainingDays, err
 }
 
 // SaveWorkoutDay inserts a missing day or optionally updates an existing day.
 // Call after GetWorkoutDaySettings in the same transaction to prevent duplicates.
-func SaveWorkoutDay(tx *sql.Tx, workoutPlanID int, dayName, focus string, update bool) error {
+func SaveWorkoutDay(ctx context.Context, tx *sql.Tx, workoutPlanID int, dayName, focus string, update bool) error {
 	query := `
 		SELECT id
 		FROM fitness_app.workout_days
 		WHERE workout_plan_id = ? AND day_name = ? AND is_deleted = 0
 	`
 	var dayID int
-	err := tx.QueryRow(query, workoutPlanID, dayName).Scan(&dayID)
+	err := tx.QueryRowContext(ctx, query, workoutPlanID, dayName).Scan(&dayID)
 	switch {
 	case err == sql.ErrNoRows:
 		query = `
 			INSERT INTO fitness_app.workout_days (user_id, workout_plan_id, day_name, focus_area)
 			SELECT user_id, id, ?, ? FROM fitness_app.workout_plans WHERE id = ?
 		`
-		_, err = tx.Exec(query, dayName, focus, workoutPlanID)
+		_, err = tx.ExecContext(ctx, query, dayName, focus, workoutPlanID)
 	case err != nil:
 		return err
 	case update:
@@ -45,19 +46,19 @@ func SaveWorkoutDay(tx *sql.Tx, workoutPlanID int, dayName, focus string, update
 			SET focus_area = ?, sync_version = sync_version + 1
 			WHERE id = ?
 		`
-		_, err = tx.Exec(query, focus, dayID)
+		_, err = tx.ExecContext(ctx, query, focus, dayID)
 	}
 	return err
 }
 
-func GetWorkoutDays(userId int) ([]global.WorkoutDay, error) {
+func GetWorkoutDays(ctx context.Context, userId int) ([]global.WorkoutDay, error) {
 	query := `
 		SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
 		FROM fitness_app.workout_days
 		WHERE user_id = ? AND is_deleted = 0
 		ORDER BY workout_plan_id, FIELD(day_name, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), id
 	`
-	rows, err := database.MySQL.Query(query, userId)
+	rows, err := database.MySQL.QueryContext(ctx, query, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -73,14 +74,14 @@ func GetWorkoutDays(userId int) ([]global.WorkoutDay, error) {
 	return days, rows.Err()
 }
 
-func GetWorkoutDay(id int) (global.WorkoutDay, error) {
+func GetWorkoutDay(ctx context.Context, id int) (global.WorkoutDay, error) {
 	query := `
 		SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
 		FROM fitness_app.workout_days
 		WHERE id = ? AND is_deleted = 0
 	`
 	var workoutDay global.WorkoutDay
-	err := database.MySQL.QueryRow(query, id).Scan(&workoutDay.ID, &workoutDay.UserID, &workoutDay.WorkoutPlanID, &workoutDay.DayName, &workoutDay.FocusArea, &workoutDay.TimeStamp, &workoutDay.Updated)
+	err := database.MySQL.QueryRowContext(ctx, query, id).Scan(&workoutDay.ID, &workoutDay.UserID, &workoutDay.WorkoutPlanID, &workoutDay.DayName, &workoutDay.FocusArea, &workoutDay.TimeStamp, &workoutDay.Updated)
 	if err != nil {
 		return global.WorkoutDay{}, err
 	}

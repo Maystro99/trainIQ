@@ -5,120 +5,117 @@ import (
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
-	"fmt"
-	"log"
-	"math/rand"
+	"crypto/subtle"
 	"net/http"
-
 	"strings"
 	"time"
 )
 
-/*
-	{
-		"email":"",
-		"token":""
-	}
-*/
 func VerifyHandler(w http.ResponseWriter, r *http.Request) {
-	err := middleware.IPThrottleMW(r)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusTooManyRequests)
+	if err := middleware.IPThrottleMW(r); err != nil {
+		w.Header().Set("Retry-After", "1")
+		http.Error(w, err.Error(), 429)
 		return
 	}
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, global.Verify)
 		return
 	}
-
 	var req global.VerifyRequest
-	if err := responses.JsonRequest(w, r, global.Verify, &req); err != nil {
+	if responses.JsonRequest(w, r, global.Verify, &req) != nil {
 		return
 	}
-
+	email := strings.ToLower(strings.TrimSpace(req.Email))
 	global.Mu.Lock()
-	pending, exists := global.PendingUsers[strings.ToLower(req.Email)]
+	pending, exists := global.PendingUsers[email]
+	message := ""
+	switch {
+	case !exists:
+		message = "No pending verification"
+	case pending.Busy:
+		message = "Verification is already in progress"
+	case time.Now().After(pending.Expires):
+		message = "Verification code expired"
+		delete(global.PendingUsers, email)
+	case pending.Attempts >= 5:
+		message = "Too many attempts. Please register again."
+	case subtle.ConstantTimeCompare([]byte(pending.Token), []byte(codeHash(req.Token))) != 1:
+		pending.Attempts++
+		global.PendingUsers[email] = pending
+		message = "Invalid verification code"
+	default:
+		pending.Busy = true
+		global.PendingUsers[email] = pending
+	}
 	global.Mu.Unlock()
-
-	if !exists {
-		responses.JsonResponse(w, global.Verify, "No pending verification", http.StatusBadRequest)
+	if message != "" {
+		responses.JsonResponse(w, global.Verify, message, 400)
 		return
 	}
-
-	if time.Now().After(pending.Expires) {
-		responses.JsonResponse(w, global.Verify, "Verification code expired", http.StatusBadRequest)
-		return
+	err := queries.AddVerifiedUser(r.Context(), pending.Username, pending.Email, pending.PasswordHash)
+	global.Mu.Lock()
+	if err == nil {
+		delete(global.PendingUsers, email)
+	} else {
+		pending.Busy = false
+		global.PendingUsers[email] = pending
 	}
-
-	if pending.Token != req.Token {
-		responses.JsonResponse(w, global.Verify, "Invalid verification code", http.StatusBadRequest)
-		return
-	}
-	if err := queries.AddUser(pending.Username, pending.Email, pending.Password); err != nil {
+	global.Mu.Unlock()
+	if err != nil {
 		responses.DBError(w, err, global.Verify)
 		return
 	}
-
-	global.Mu.Lock()
-	delete(global.PendingUsers, strings.ToLower(req.Email))
-	global.Mu.Unlock()
-
 	responses.SuccussCreated(w, global.Verify)
 }
 
-/*
-	{
-		"email":"",
-	}
-*/
 func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
-	err := middleware.IPThrottleMW(r)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusTooManyRequests)
+	if err := middleware.IPThrottleMW(r); err != nil {
+		w.Header().Set("Retry-After", "1")
+		http.Error(w, err.Error(), 429)
 		return
 	}
 	if r.Method != http.MethodPost {
 		responses.InvalidMethod(w, global.Resend)
 		return
 	}
-
 	var req global.ResendCodeRequest
-	if err := responses.JsonRequest(w, r, global.Resend, &req); err != nil {
+	if responses.JsonRequest(w, r, global.Resend, &req) != nil {
 		return
 	}
-
-	global.Mu.Lock()
-	email := strings.ToLower(req.Email)
-	pending, exists := global.PendingUsers[email]
-	global.Mu.Unlock()
-
-	if !exists {
-		responses.JsonResponse(w, global.Resend, "Email not found. Please register again.", http.StatusBadRequest)
-		return
-	}
-
-	if time.Until(pending.Expires) > time.Second*60 {
-		log.Println(time.Until(pending.Expires), time.Second*60)
-		responses.JsonResponse(w, global.Resend, "Wait 30 seconds to resend", http.StatusForbidden)
-		return
-	}
-
-	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-
-	token := fmt.Sprintf("%04d", rng.Intn(10000))
-	expiry := time.Now().Add(90 * time.Second)
-
-	pending.Token = token
-	pending.Expires = expiry
-
-	global.Mu.Lock()
-	global.PendingUsers[email] = pending
-	global.Mu.Unlock()
-
-	if err := verificationEmailSender(email, token); err != nil {
+	code, err := verificationCode()
+	if err != nil {
 		responses.InternalError(w, err, global.Resend)
 		return
 	}
-
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	global.Mu.Lock()
+	pending, exists := global.PendingUsers[email]
+	if !exists || pending.Attempts >= 5 {
+		global.Mu.Unlock()
+		responses.JsonResponse(w, global.Resend, "Please register again", 400)
+		return
+	}
+	if pending.Busy || time.Since(pending.LastSent) < 30*time.Second {
+		global.Mu.Unlock()
+		responses.JsonResponse(w, global.Resend, "Wait 30 seconds to resend", 403)
+		return
+	}
+	pending.Busy = true
+	global.PendingUsers[email] = pending
+	global.Mu.Unlock()
+	err = verificationEmailSender(email, code)
+	global.Mu.Lock()
+	pending.Busy = false
+	if err == nil {
+		pending.Token = codeHash(code)
+		pending.LastSent = time.Now()
+		pending.Expires = pending.LastSent.Add(90 * time.Second)
+	}
+	global.PendingUsers[email] = pending
+	global.Mu.Unlock()
+	if err != nil {
+		responses.InternalError(w, err, global.Resend)
+		return
+	}
 	responses.SuccussOK(w, global.Resend)
 }

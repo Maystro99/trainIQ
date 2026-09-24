@@ -6,6 +6,7 @@ import (
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
 	"TrainIQ/pkg/sessions"
+	"errors"
 	"log"
 	"net/http"
 )
@@ -35,28 +36,24 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if err := responses.JsonRequest(w, r, global.Login, &request); err != nil {
 		return
 	}
-	userId, err := queries.CheckCredential(request.Username, request.Password)
+	userId, err := queries.CheckCredential(r.Context(), request.Username, request.Password)
 	if err != nil {
-		responses.InvalidRequest(w, global.Login)
+		if errors.Is(err, queries.ErrCredentials) {
+			responses.InvalidRequest(w, global.Login)
+		} else {
+			responses.DBError(w, err, global.Login)
+		}
 		return
 	}
 	token := sessions.GenerateToken(32)
 
-	err = queries.SetSession(userId, token, r.UserAgent())
+	err = queries.SetSession(r.Context(), userId, token, r.UserAgent())
 	if err != nil {
 		responses.DBError(w, err, global.Login)
 		return
 	}
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
-		Value:    token,
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
-
+	http.SetCookie(w, sessions.Cookie(r, token))
 	log.Println("userId:", userId)
-
 	responses.SuccussOK(w, global.Login)
 
 }

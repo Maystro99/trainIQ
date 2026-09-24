@@ -4,6 +4,7 @@ import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/responses"
 	"net/http"
+	"strings"
 )
 
 /*
@@ -37,7 +38,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 			responses.InvalidRequest(w, path)
 			return
 		}
-		exercise, err := queries.GetExercise(request.ID)
+		exercise, err := queries.GetExercise(r.Context(), request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -45,12 +46,16 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		responses.SuccussFetch(w, exercise, path)
 		return
 	}
-	if request.MuscleGroup == "" || request.LastID == 0 || request.Steps == 0 {
+	request.MuscleGroup = strings.TrimSpace(request.MuscleGroup)
+	if request.Steps == 0 {
+		request.Steps = 50
+	}
+	if request.MuscleGroup == "" || len(request.MuscleGroup) > 50 || request.LastID < 0 || request.Steps < 1 || request.Steps > 100 {
 		responses.InvalidRequest(w, path)
 		return
 	}
 	// for muscle group exercises
-	exercises, err := queries.GetExercises(request.MuscleGroup, request.LastID, request.Steps)
+	exercises, err := queries.GetExercises(r.Context(), request.MuscleGroup, request.LastID, request.Steps)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

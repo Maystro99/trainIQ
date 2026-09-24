@@ -3,6 +3,7 @@ package helpers
 import (
 	"TrainIQ/pkg/global"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -14,7 +15,7 @@ func ParseBodyFat(value string) (float64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("invalid body fat percentage: %w", err)
 	}
-	if bodyFat < 0 || bodyFat >= 100 {
+	if math.IsNaN(bodyFat) || math.IsInf(bodyFat, 0) || bodyFat < 0 || bodyFat >= 100 {
 		return 0, fmt.Errorf("body fat percentage must be between 0 and 100")
 	}
 	return bodyFat, nil

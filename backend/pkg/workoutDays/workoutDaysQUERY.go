@@ -25,10 +25,14 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 	if err := responses.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
+	if request.ID < 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
 	session, _ := middleware.AuthMW(r)
 	userId := session.UserID
 	if request.ID != 0 {
-		workoutDay, err := queries.GetWorkoutDay(request.ID)
+		workoutDay, err := queries.GetWorkoutDay(r.Context(), request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -40,7 +44,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		responses.SuccussFetch(w, workoutDay, path)
 		return
 	}
-	workoutDays, err := queries.GetWorkoutDays(userId)
+	workoutDays, err := queries.GetWorkoutDays(r.Context(), userId)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

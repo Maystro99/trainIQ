@@ -5,6 +5,7 @@ import (
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/sessions"
 	"net/http"
 )
 
@@ -27,17 +28,11 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		responses.Forbidden(w, global.Logout)
 		return
 	}
-	if err := queries.DeleteSessionByToken(session.Token); err != nil {
+	if err := queries.DeleteSessionByToken(r.Context(), session.Token); err != nil {
 		responses.DBError(w, err, global.Logout)
 		return
 	}
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
-		Value:    "",
-		Path:     "/",
-		MaxAge:   -1,
-		HttpOnly: true,
-	})
+	http.SetCookie(w, sessions.Cookie(r, ""))
 	responses.SuccussOK(w, global.Logout)
 
 }

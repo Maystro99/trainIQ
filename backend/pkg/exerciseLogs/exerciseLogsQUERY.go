@@ -28,6 +28,7 @@ to filter
 */
 func handleQuery(w http.ResponseWriter, r *http.Request) {
 	var request struct {
+		responses.Page
 		ID           int `json:"id"`
 		WorkoutLogID int `json:"workout_log_id"`
 	}
@@ -38,14 +39,21 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
+	if request.ID < 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	if !request.Page.Validate(w, path) {
+		return
+	}
 	session, _ := middleware.AuthMW(r)
 	if request.ID != 0 {
-		entry, err := queries.GetExerciseLog(request.ID)
+		entry, err := queries.GetExerciseLog(r.Context(), request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
 		}
-		parent, err := queries.GetWorkoutLog(entry.WorkoutLogID)
+		parent, err := queries.GetWorkoutLog(r.Context(), entry.WorkoutLogID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -58,7 +66,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if request.WorkoutLogID != 0 {
-		parent, err := queries.GetWorkoutLog(request.WorkoutLogID)
+		parent, err := queries.GetWorkoutLog(r.Context(), request.WorkoutLogID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -68,7 +76,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	entries, err := queries.GetExerciseLogs(session.UserID, request.WorkoutLogID)
+	entries, err := queries.GetExerciseLogs(r.Context(), session.UserID, request.WorkoutLogID, request.Before, request.Limit)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

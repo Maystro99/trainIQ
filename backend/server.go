@@ -1,43 +1,63 @@
 package main
 
 import (
+	"TrainIQ/pkg/auth"
 	"TrainIQ/pkg/database"
 	"TrainIQ/pkg/httpx"
+	"TrainIQ/pkg/middleware"
+	"context"
+	"errors"
+	"github.com/joho/godotenv"
 	"log"
 	"net/http"
 	"os"
-
-	"github.com/joho/godotenv"
+	"os/signal"
+	"syscall"
+	"time"
 )
 
-// * calculate (calories, protein, carb, fat)
-// * plan
-// * workout plan
-// * exercises
-// * workout days
-// * workout days exercises
-// * weight logs
-// * workout logs
-// * exercise logs
-// ! chatbot messages
 func main() {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
-		log.Fatal("Failed to load .env:", err)
+		log.Fatal("Failed to load .env: ", err)
 	}
 	database.InitMySQL()
+	defer database.MySQL.Close()
 	added, repaired, err := database.EnsureExercises()
 	if err != nil {
 		log.Fatal("Failed to seed exercises: ", err)
 	}
 	log.Printf("Exercise catalog ready (%d added, %d repaired)", added, repaired)
-	database.InitSQLite()
-	database.SyncAll()
-	httpx.Routes()
-	serverPort := os.Getenv("SERVER_PORT")
-	if serverPort == "" {
-		serverPort = "9090"
+	// SQLite is an optional snapshot, not an API dependency or a failover database.
+	if os.Getenv("SQLITE_SNAPSHOT") == "true" {
+		database.InitSQLite()
+		defer database.SQLite.Close()
+		database.SyncAll()
 	}
-	serverPort = ":" + serverPort
-	log.Println("Server running on http://localhost" + serverPort)
-	log.Fatal(http.ListenAndServe(serverPort, nil))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go middleware.CleanupLimiters(ctx)
+	go auth.CleanupPending(ctx)
+	httpx.Routes()
+	port := os.Getenv("SERVER_PORT")
+	if port == "" {
+		port = "9090"
+	}
+	server := &http.Server{Addr: ":" + port, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second,
+		WriteTimeout: 75 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 * 1024}
+	shutdownDone := make(chan struct{})
+	go func() {
+		defer close(shutdownDone)
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 70*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			log.Printf("Server shutdown: %v", err)
+			server.Close()
+		}
+	}()
+	log.Printf("Server running on http://localhost:%s", port)
+	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
+	}
+	<-shutdownDone
 }

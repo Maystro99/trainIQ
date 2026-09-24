@@ -28,6 +28,7 @@ to filter
 */
 func handleQuery(w http.ResponseWriter, r *http.Request) {
 	var request struct {
+		responses.Page
 		ID           int `json:"id"`
 		WorkoutDayID int `json:"workout_day_id"`
 	}
@@ -38,9 +39,16 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		responses.InvalidRequest(w, path)
 		return
 	}
+	if request.ID < 0 {
+		responses.InvalidRequest(w, path)
+		return
+	}
+	if !request.Page.Validate(w, path) {
+		return
+	}
 	session, _ := middleware.AuthMW(r)
 	if request.ID != 0 {
-		entry, err := queries.GetWorkoutLog(request.ID)
+		entry, err := queries.GetWorkoutLog(r.Context(), request.ID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -53,7 +61,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if request.WorkoutDayID != 0 {
-		parent, err := queries.GetWorkoutDay(request.WorkoutDayID)
+		parent, err := queries.GetWorkoutDay(r.Context(), request.WorkoutDayID)
 		if err != nil {
 			responses.DBError(w, err, path)
 			return
@@ -63,7 +71,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	entries, err := queries.GetWorkoutLogs(session.UserID, request.WorkoutDayID)
+	entries, err := queries.GetWorkoutLogs(r.Context(), session.UserID, request.WorkoutDayID, request.Before, request.Limit)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return

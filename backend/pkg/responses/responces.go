@@ -1,9 +1,14 @@
 package responses
 
 import (
+	"context"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
+	"errors"
+	mysql "github.com/go-sql-driver/mysql"
 	"log"
+	"net"
 	"net/http"
 )
 
@@ -16,11 +21,7 @@ func JsonResponse(w http.ResponseWriter, path string, message string, code int) 
 }
 
 func JsonRequest(w http.ResponseWriter, r *http.Request, path string, req any) error {
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		JsonResponse(w, path, "Invalid JSON", http.StatusBadRequest)
-		return err
-	}
-	return nil
+	return StrictJsonRequest(w, r, path, req)
 }
 
 func InvalidRequest(w http.ResponseWriter, path string) {
@@ -53,9 +54,27 @@ func DBError(w http.ResponseWriter, err error, path string) {
 	w.Header().Set("Content-Type", "application/json")
 	code := http.StatusInternalServerError
 	message := "DB error has occurred"
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		code = http.StatusNotFound
 		message = "Couldn't Find The Resource"
+	}
+	var mysqlErr *mysql.MySQLError
+	var netErr net.Error
+	switch {
+	case errors.As(err, &mysqlErr):
+		switch mysqlErr.Number {
+		case 1062:
+			code, message = http.StatusConflict, "Resource already exists"
+		case 1264, 1406, 1366:
+			code, message = http.StatusBadRequest, "Invalid Request Input"
+		case 1205, 1213, 1040, 2006, 2013:
+			code, message = http.StatusServiceUnavailable, "Service temporarily unavailable"
+		}
+	case errors.As(err, &netErr), errors.Is(err, driver.ErrBadConn), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
+		code, message = http.StatusServiceUnavailable, "Service temporarily unavailable"
+	}
+	if code == http.StatusServiceUnavailable {
+		w.Header().Set("Retry-After", "5")
 	}
 	w.WriteHeader(code)
 	json.NewEncoder(w).Encode(map[string]string{

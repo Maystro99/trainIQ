@@ -5,6 +5,7 @@ import (
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/validators"
 	"net/http"
 )
 
@@ -29,12 +30,12 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if err := responses.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	if request.WorkoutLogID <= 0 || request.ExerciseID <= 0 || request.SetNumber <= 0 || request.Reps <= 0 || request.Weight < 0 || request.Weight > 9999.99 {
+	if request.WorkoutLogID <= 0 || request.ExerciseID <= 0 || !validators.PositiveInt32(request.SetNumber) || !validators.PositiveInt32(request.Reps) || !validators.Decimal(request.Weight, 0, 9999.99) {
 		responses.InvalidRequest(w, path)
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	workout, err := queries.GetWorkoutLog(request.WorkoutLogID)
+	workout, err := queries.GetWorkoutLog(r.Context(), request.WorkoutLogID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
@@ -43,7 +44,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.Forbidden(w, path)
 		return
 	}
-	if _, err := queries.GetExercise(request.ExerciseID); err != nil {
+	if _, err := queries.GetExercise(r.Context(), request.ExerciseID); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}
@@ -54,7 +55,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		Reps:         request.Reps,
 		Weight:       request.Weight,
 	}
-	if err := queries.AddExerciseLog(entry); err != nil {
+	if err := queries.AddExerciseLog(r.Context(), entry); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}

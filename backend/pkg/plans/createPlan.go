@@ -1,17 +1,18 @@
 package plans
 
 import (
-	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/helpers"
+	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 )
 
-func CreatePlan(profile global.Profile) error {
+func Nutrition(profile global.Profile) (int, global.Macros, error) {
 	totalCalories, err := helpers.Calories(profile)
 	if err != nil {
-		return err
+		return 0, global.Macros{}, err
 	}
 	switch strings.ToLower(strings.TrimSpace(profile.Goal)) {
 	case global.GoalWeightLoss:
@@ -19,19 +20,28 @@ func CreatePlan(profile global.Profile) error {
 	case global.GoalWeightGain:
 		totalCalories += 400
 	default:
-		return fmt.Errorf("invalid goal %q", profile.Goal)
+		return 0, global.Macros{}, fmt.Errorf("invalid goal %q", profile.Goal)
 	}
 	if totalCalories <= 0 {
-		return fmt.Errorf("calculated calorie target must be positive")
+		return 0, global.Macros{}, fmt.Errorf("calculated calorie target must be positive")
 	}
 	bodyFat, err := helpers.ParseBodyFat(profile.BodyFat)
 	if err != nil {
-		return err
+		return 0, global.Macros{}, err
 	}
 	cleanWeight := helpers.CleanWeight(profile.Weight, bodyFat)
 	macros := helpers.CalculateMacros(cleanWeight, totalCalories)
-	protien := macros.Protien
-	carb := macros.Carb
-	fat := macros.Fat
-	return queries.AddPlan(profile.UserID, totalCalories, protien, carb, fat)
+	if totalCalories > 2147483647 || macros.Protien < 0 || macros.Protien > 9999 || macros.Carb < 0 || macros.Carb > 9999 || macros.Fat < 0 || macros.Fat > 9999 {
+		return 0, global.Macros{}, fmt.Errorf("calculated nutrition target is out of range")
+	}
+	return totalCalories, macros, nil
+}
+
+func CreatePlanTx(ctx context.Context, tx *sql.Tx, profile global.Profile) error {
+	calories, macros, err := Nutrition(profile)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "INSERT INTO fitness_app.plans (user_id,daily_calories,protein_g,carbs_g,fats_g) VALUES (?,?,?,?,?)", profile.UserID, calories, macros.Protien, macros.Carb, macros.Fat)
+	return err
 }

@@ -5,6 +5,7 @@ import (
 	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
+	"TrainIQ/pkg/validators"
 	"net/http"
 	"time"
 )
@@ -25,12 +26,12 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	if err := responses.JsonRequest(w, r, path, &request); err != nil {
 		return
 	}
-	if request.WorkoutDayID <= 0 || request.DurationMinutes <= 0 {
+	if request.WorkoutDayID <= 0 || !validators.PositiveInt32(request.DurationMinutes) || len(request.Note) > 4000 {
 		responses.InvalidRequest(w, path)
 		return
 	}
 	session, _ := middleware.AuthMW(r)
-	day, err := queries.GetWorkoutDay(request.WorkoutDayID)
+	day, err := queries.GetWorkoutDay(r.Context(), request.WorkoutDayID)
 	if err != nil {
 		responses.DBError(w, err, path)
 		return
@@ -42,11 +43,11 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	entry := global.WorkoutLog{
 		UserID:          session.UserID,
 		WorkoutDayID:    request.WorkoutDayID,
-		CompletedDate:   time.Now().Format("2006-01-02"),
+		CompletedDate:   time.Now().UTC().Format("2006-01-02"),
 		DurationMinutes: request.DurationMinutes,
 		Note:            request.Note,
 	}
-	if err := queries.AddWorkoutLog(entry); err != nil {
+	if err := queries.AddWorkoutLog(r.Context(), entry); err != nil {
 		responses.DBError(w, err, path)
 		return
 	}

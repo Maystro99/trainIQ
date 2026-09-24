@@ -66,6 +66,7 @@ func migrate(db *sql.DB) error {
 		{"sessions", "uq_session_token", "UNIQUE INDEX uq_session_token (token)"},
 		{"exercises", "idx_exercise_group", "INDEX idx_exercise_group (muscle_group,is_deleted,id)"},
 		{"exercises", "idx_exercise_generation", "INDEX idx_exercise_generation (muscle_group,exercise_type,is_deleted,id)"},
+		{"workout_days", "idx_wd_user", "INDEX idx_wd_user (user_id,is_deleted,workout_plan_id,id)"},
 		{"weight_logs", "idx_weight_page", "INDEX idx_weight_page (user_id,is_deleted,id)"},
 		{"workout_logs", "idx_workout_page", "INDEX idx_workout_page (user_id,is_deleted,id)"},
 		{"workout_logs", "idx_workout_day_page", "INDEX idx_workout_day_page (user_id,workout_day_id,is_deleted,id)"},

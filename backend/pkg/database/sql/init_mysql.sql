@@ -85,6 +85,7 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_wd_plan (workout_plan_id),
+        INDEX idx_wd_user (user_id,is_deleted,workout_plan_id,id),
         FOREIGN KEY (workout_plan_id) REFERENCES fitness_app.workout_plans (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 

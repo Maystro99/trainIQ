@@ -20,6 +20,9 @@ func main() {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
 		log.Fatal("Failed to load .env: ", err)
 	}
+	if err := middleware.ConfigureCapacity(); err != nil {
+		log.Fatal(err)
+	}
 	database.InitMySQL()
 	defer database.MySQL.Close()
 	added, repaired, err := database.EnsureExercises()
@@ -37,6 +40,13 @@ func main() {
 	defer stop()
 	go middleware.CleanupLimiters(ctx)
 	go auth.CleanupPending(ctx)
+	metricsCtx, stopMetrics := context.WithCancel(context.Background())
+	metricsDone := make(chan struct{})
+	go func() {
+		defer close(metricsDone)
+		middleware.LogMetrics(metricsCtx, database.MySQL)
+	}()
+	defer func() { stopMetrics(); <-metricsDone }()
 	httpx.Routes()
 	port := os.Getenv("SERVER_PORT")
 	if port == "" {

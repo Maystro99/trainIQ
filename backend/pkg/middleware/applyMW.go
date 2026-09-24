@@ -10,6 +10,20 @@ type sessionKey struct{}
 
 func wrap(handler http.HandlerFunc, authenticated bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		observed := &observedResponse{ResponseWriter: w}
+		w = observed
+		start := time.Now()
+		defer func() {
+			status := observed.status
+			if failure := recover(); failure != nil {
+				recordRequest(r.Pattern, http.StatusInternalServerError, time.Since(start))
+				panic(failure)
+			}
+			if status == 0 {
+				status = http.StatusOK
+			}
+			recordRequest(r.Pattern, status, time.Since(start))
+		}()
 		w = HeadersMW(w, r)
 		if !trustedOrigin(r.Header.Get("Origin")) {
 			http.Error(w, "Origin not allowed", http.StatusForbidden)
@@ -19,8 +33,20 @@ func wrap(handler http.HandlerFunc, authenticated bool) http.HandlerFunc {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		timeout := 15 * time.Second
-		if r.URL.Path == "/api/chat" {
+		slots := admissionSlots(r, authenticated)
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		default:
+			w.Header().Set("Retry-After", "1")
+			http.Error(w, "Service busy; retry later", http.StatusServiceUnavailable)
+			return
+		}
+		timeout := 5 * time.Second
+		if !authenticated {
+			timeout = 15 * time.Second
+		}
+		if r.URL.Path == "/api/chat" && r.Method == http.MethodPost {
 			timeout = 65 * time.Second
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), timeout)

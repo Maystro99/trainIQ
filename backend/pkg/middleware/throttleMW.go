@@ -19,7 +19,7 @@ type clientLimiter struct {
 var limiters = make(map[any]clientLimiter)
 var mu sync.Mutex
 
-func allow(key any) bool {
+func allow(key any, requestsPerSecond rate.Limit, burst int) bool {
 	mu.Lock()
 	defer mu.Unlock()
 	client, exists := limiters[key]
@@ -27,7 +27,7 @@ func allow(key any) bool {
 		if len(limiters) >= 100000 {
 			return false
 		}
-		client.limiter = rate.NewLimiter(2, 3)
+		client.limiter = rate.NewLimiter(requestsPerSecond, burst)
 	}
 	client.lastSeen = time.Now()
 	limiters[key] = client
@@ -52,7 +52,7 @@ func CleanupLimiters(ctx context.Context) {
 	}
 }
 func ThrottleMW(session global.SessionToken) error {
-	if !allow(session.UserID) {
+	if !allow(session.UserID, 5, 12) {
 		return errors.New("Too many requests")
 	}
 	return nil
@@ -62,7 +62,7 @@ func IPThrottleMW(r *http.Request) error {
 	if err != nil {
 		return errors.New("Invalid Remote Address")
 	}
-	if !allow(ip) {
+	if !allow(ip, 2, 3) {
 		return errors.New("Too many requests")
 	}
 	return nil

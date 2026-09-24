@@ -87,7 +87,8 @@ Base URL: `http://localhost:9090`.
 - Preserve the same `User-Agent` used at login. A different agent invalidates and deletes the session. Logging in again replaces the user's existing session token.
 - Login sets an HttpOnly, SameSite=Lax cookie for `/` with a 24-hour lifetime. Authentication enforces the same expiry and rejects deleted sessions/users. Cookies are Secure for direct TLS, `APP_ENV=production`, or `COOKIE_SECURE=true`.
 - Browser clients need `credentials: "include"`. Cross-origin calls must also satisfy browser cookie rules; `credentials` does not override SameSite restrictions. CORS allows credentials only for configured origins.
-- General throttling allows 2 requests/second with a burst of 3, keyed by user for protected routes and by IP for the four public auth routes. Space out calls; chat has a separate hourly quota.
+- Protected routes allow 5 requests/second per user with a burst of 12, accommodating parallel dashboard requests. Public auth routes share a stricter 2 requests/second per IP with a burst of 3. Throttled responses include `Retry-After`; chat also has its own hourly quota. These limits are per server process.
+- Concurrency limits default to 100 regular requests, 16 public-auth requests, and 32 chat POST requests. Saturated groups return `503` with `Retry-After: 1`. Regular requests have a 5-second context deadline, public auth 15 seconds, and chat POST 65 seconds. See the [performance improvement checklist and results](docs/performance-improvements.md) for configuration and monitoring.
 - Every registered route accepts `OPTIONS` from an allowed origin (or without Origin) and returns **204 with no body**, before authentication or throttling. Untrusted origins return 403. Other unsupported methods return 405 after middleware checks. Only POST, QUERY, and OPTIONS are advertised in CORS.
 
 Example login and authenticated read using a cookie jar:

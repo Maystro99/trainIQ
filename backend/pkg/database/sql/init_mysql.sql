@@ -1,10 +1,6 @@
-CREATE DATABASE IF NOT EXISTS fitness_app CHARACTER
-SET
-    utf8mb4 COLLATE utf8mb4_unicode_ci;
-
 -- USERS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.users (
+    IF NOT EXISTS users (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(100) NOT NULL,
         email VARCHAR(150) NOT NULL UNIQUE,
@@ -17,7 +13,7 @@ CREATE TABLE
 
 -- USER PROFILES
 CREATE TABLE
-    IF NOT EXISTS fitness_app.user_profiles (
+    IF NOT EXISTS user_profiles (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL UNIQUE,
         age INT,
@@ -35,12 +31,12 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_profile_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- PLANS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.plans (
+    IF NOT EXISTS plans (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         daily_calories INT NOT NULL,
@@ -53,12 +49,12 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_plans_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- WORKOUT PLANS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.workout_plans (
+    IF NOT EXISTS workout_plans (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         type VARCHAR(30) NOT NULL,
@@ -69,12 +65,12 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_wp_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- WORKOUT DAYS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.workout_days (
+    IF NOT EXISTS workout_days (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         workout_plan_id BIGINT NOT NULL,
@@ -86,12 +82,12 @@ CREATE TABLE
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_wd_plan (workout_plan_id),
         INDEX idx_wd_user (user_id,is_deleted,workout_plan_id,id),
-        FOREIGN KEY (workout_plan_id) REFERENCES fitness_app.workout_plans (id) ON DELETE CASCADE
+        FOREIGN KEY (workout_plan_id) REFERENCES workout_plans (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- EXERCISES (GLOBAL STATIC DATA)
 CREATE TABLE
-    IF NOT EXISTS fitness_app.exercises (
+    IF NOT EXISTS exercises (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
         muscle_group VARCHAR(50) NOT NULL,
@@ -108,7 +104,7 @@ CREATE TABLE
 
 -- WORKOUT DAY EXERCISES
 CREATE TABLE
-    IF NOT EXISTS fitness_app.workout_day_exercises (
+    IF NOT EXISTS workout_day_exercises (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         workout_day_id BIGINT NOT NULL,
         exercise_id BIGINT NOT NULL,
@@ -120,13 +116,13 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_wde_day (workout_day_id),
-        FOREIGN KEY (workout_day_id) REFERENCES fitness_app.workout_days (id) ON DELETE CASCADE,
-        FOREIGN KEY (exercise_id) REFERENCES fitness_app.exercises (id) ON DELETE CASCADE
+        FOREIGN KEY (workout_day_id) REFERENCES workout_days (id) ON DELETE CASCADE,
+        FOREIGN KEY (exercise_id) REFERENCES exercises (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- WEIGHT LOGS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.weight_logs (
+    IF NOT EXISTS weight_logs (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         weight_kg DECIMAL(5, 2) NOT NULL,
@@ -137,12 +133,12 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_weight_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- WORKOUT LOGS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.workout_logs (
+    IF NOT EXISTS workout_logs (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         workout_day_id BIGINT NOT NULL,
@@ -154,13 +150,13 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_wl_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE,
-        FOREIGN KEY (workout_day_id) REFERENCES fitness_app.workout_days (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (workout_day_id) REFERENCES workout_days (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- EXERCISE LOGS
 CREATE TABLE
-    IF NOT EXISTS fitness_app.exercise_logs (
+    IF NOT EXISTS exercise_logs (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         workout_log_id BIGINT NOT NULL,
         exercise_id BIGINT NOT NULL,
@@ -171,12 +167,12 @@ CREATE TABLE
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
-        FOREIGN KEY (workout_log_id) REFERENCES fitness_app.workout_logs (id) ON DELETE CASCADE
+        FOREIGN KEY (workout_log_id) REFERENCES workout_logs (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- CHAT
 CREATE TABLE
-    IF NOT EXISTS fitness_app.chat_messages (
+    IF NOT EXISTS chat_messages (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         sender VARCHAR(10) NOT NULL,
@@ -185,12 +181,12 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_chat_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- SESSION
 CREATE TABLE
-    IF NOT EXISTS fitness_app.sessions (
+    IF NOT EXISTS sessions (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
         token TEXT NOT NULL,
@@ -200,12 +196,12 @@ CREATE TABLE
         sync_version BIGINT DEFAULT 1,
         is_deleted TINYINT DEFAULT 0,
         INDEX idx_session_user (user_id),
-        FOREIGN KEY (user_id) REFERENCES fitness_app.users (id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
 -- VERY IMPORTANT: SYNC QUEUE
 CREATE TABLE
-    IF NOT EXISTS fitness_app.sync_queue (
+    IF NOT EXISTS sync_queue (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         table_name VARCHAR(50),
         record_id BIGINT,

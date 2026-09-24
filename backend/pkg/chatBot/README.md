@@ -2,7 +2,7 @@
 
 All requests require the existing `session` cookie. Identity comes from the session;
 clients cannot supply a user ID, role, profile snapshot, or conversation history.
-The existing MySQL startup schema already creates `fitness_app.chat_messages`, so
+The existing MySQL startup schema already creates `chat_messages` in the configured database, so
 no new table or migration is needed. Chat reads and writes use MySQL directly.
 
 ## Send a message

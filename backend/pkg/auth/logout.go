@@ -16,7 +16,7 @@ import (
 */
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		responses.InvalidMethod(w, global.Logout)
+		responses.InvalidMethod(w, global.Logout, http.MethodPost)
 		return
 	}
 	var request global.User

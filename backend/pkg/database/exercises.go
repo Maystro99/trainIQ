@@ -113,14 +113,14 @@ func EnsureExercises() (added, repaired int, err error) {
 	}()
 	for _, exercise := range exerciseCatalog {
 		var id int64
-		lookupErr := tx.QueryRow("SELECT id FROM fitness_app.exercises WHERE name=? LIMIT 1", exercise.Name).Scan(&id)
+		lookupErr := tx.QueryRow("SELECT id FROM exercises WHERE name=? LIMIT 1", exercise.Name).Scan(&id)
 		switch lookupErr {
 		case nil:
-			result, updateErr := tx.Exec(`UPDATE fitness_app.exercises SET
+			result, updateErr := tx.Exec(`UPDATE exercises SET
 				muscle_group=COALESCE(NULLIF(TRIM(muscle_group),''),?),
 				equipment=COALESCE(NULLIF(TRIM(equipment),''),?),
 				difficulty=COALESCE(NULLIF(TRIM(difficulty),''),?), exercise_type=?,
-				instructions=COALESCE(NULLIF(TRIM(instructions),''),?), video_url=?, is_deleted=0 WHERE id=?`,
+				instructions=COALESCE(NULLIF(TRIM(instructions),''),?), video_url=COALESCE(NULLIF(TRIM(video_url),''),?), is_deleted=0 WHERE id=?`,
 				exercise.MuscleGroup, exercise.Equipment, exercise.Difficulty, exercise.ExerciseType,
 				exercise.Instructions, exercise.VideoURL, id)
 			if updateErr != nil {
@@ -131,7 +131,7 @@ func EnsureExercises() (added, repaired int, err error) {
 				repaired++
 			}
 		case sql.ErrNoRows:
-			_, insertErr := tx.Exec(`INSERT INTO fitness_app.exercises
+			_, insertErr := tx.Exec(`INSERT INTO exercises
 				(name,muscle_group,equipment,difficulty,exercise_type,instructions,video_url,sync_version,is_deleted)
 				VALUES (?,?,?,?,?,?,?,1,0)`, exercise.Name, exercise.MuscleGroup, exercise.Equipment,
 				exercise.Difficulty, exercise.ExerciseType, exercise.Instructions, exercise.VideoURL)
@@ -154,12 +154,12 @@ func EnsureExercises() (added, repaired int, err error) {
 func ensureMySQLExerciseTypeColumn() error {
 	var count int
 	err := MySQL.QueryRow(`SELECT COUNT(*) FROM information_schema.columns
-		WHERE table_schema='fitness_app' AND table_name='exercises' AND column_name='exercise_type'`).Scan(&count)
+		WHERE table_schema=DATABASE() AND table_name='exercises' AND column_name='exercise_type'`).Scan(&count)
 	if err != nil {
 		return fmt.Errorf("check exercise_type column: %w", err)
 	}
 	if count == 0 {
-		_, err = MySQL.Exec(`ALTER TABLE fitness_app.exercises ADD COLUMN exercise_type VARCHAR(20) NOT NULL DEFAULT 'gym' AFTER difficulty`)
+		_, err = MySQL.Exec(`ALTER TABLE exercises ADD COLUMN exercise_type VARCHAR(20) NOT NULL DEFAULT 'gym' AFTER difficulty`)
 		if err != nil {
 			return fmt.Errorf("add exercise_type column: %w", err)
 		}

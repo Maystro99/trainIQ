@@ -3,7 +3,10 @@ package middleware
 import (
 	"context"
 	"database/sql"
+	"log/slog"
 	"net/http"
+	"os"
+	"runtime"
 	"sync"
 	"time"
 )
@@ -92,11 +95,11 @@ func recordRequest(route string, status int, elapsed time.Duration) {
 // LogMetrics emits aggregate intervals only: no cookies, bodies, user IDs or query strings.
 // Database wait counters are cumulative; interval deltas make pool contention visible.
 func LogMetrics(ctx context.Context, db *sql.DB) {
-	// logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
-	// previous := db.Stats()
-	// start := time.Now()
+	previous := db.Stats()
+	start := time.Now()
 	emit := func() {
 		metricsMu.Lock()
 		snapshot := routeMetrics
@@ -117,15 +120,15 @@ func LogMetrics(ctx context.Context, db *sql.DB) {
 				}
 			}
 		}
-		// now := time.Now()
-		// stats := db.Stats()
-		// 		logger.Info("api_metrics", "interval_seconds", now.Sub(start).Seconds(),
-		// 			"routes", snapshot, "latency_bucket_upper_ms", latencyBoundsMS,
-		// 			"db_open", stats.OpenConnections, "db_in_use", stats.InUse, "db_idle", stats.Idle,
-		// 			"db_max_open", stats.MaxOpenConnections,
-		// 			"db_wait_count", stats.WaitCount, "db_wait_count_delta", stats.WaitCount-previous.WaitCount,
-		// 			"db_wait_ms_delta", float64(stats.WaitDuration-previous.WaitDuration)/float64(time.Millisecond))
-		// previous, start = stats, now
+		now := time.Now()
+		stats := db.Stats()
+		logger.Info("api_metrics", "interval_seconds", now.Sub(start).Seconds(),
+			"goroutines", runtime.NumGoroutine(), "routes", snapshot, "latency_bucket_upper_ms", latencyBoundsMS,
+			"db_open", stats.OpenConnections, "db_in_use", stats.InUse, "db_idle", stats.Idle,
+			"db_max_open", stats.MaxOpenConnections,
+			"db_wait_count", stats.WaitCount, "db_wait_count_delta", stats.WaitCount-previous.WaitCount,
+			"db_wait_ms_delta", float64(stats.WaitDuration-previous.WaitDuration)/float64(time.Millisecond))
+		previous, start = stats, now
 	}
 	for {
 		select {

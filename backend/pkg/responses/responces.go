@@ -10,6 +10,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strings"
 )
 
 func JsonResponse(w http.ResponseWriter, path string, message string, code int) {
@@ -32,7 +33,8 @@ func InvalidRequest(w http.ResponseWriter, path string) {
 	})
 }
 
-func InvalidMethod(w http.ResponseWriter, path string) {
+func InvalidMethod(w http.ResponseWriter, path string, methods ...string) {
+	w.Header().Set("Allow", strings.Join(append(methods, http.MethodOptions), ", "))
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusMethodNotAllowed)
 	json.NewEncoder(w).Encode(map[string]string{
@@ -65,7 +67,7 @@ func DBError(w http.ResponseWriter, err error, path string) {
 		switch mysqlErr.Number {
 		case 1062:
 			code, message = http.StatusConflict, "Resource already exists"
-		case 1264, 1406, 1366:
+		case 1264, 1406, 1366, 1452:
 			code, message = http.StatusBadRequest, "Invalid Request Input"
 		case 1205, 1213, 1040, 2006, 2013:
 			code, message = http.StatusServiceUnavailable, "Service temporarily unavailable"

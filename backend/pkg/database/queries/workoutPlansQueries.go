@@ -8,7 +8,7 @@ import (
 
 func AddWorkoutPlan(ctx context.Context, userId, trainingDays int, workoutType, goal string) error {
 	query := `
-		INSERT INTO fitness_app.workout_plans (user_id, type, goal, days_per_week)
+		INSERT INTO workout_plans (user_id, type, goal, days_per_week)
 		VALUES (?, ?, ?, ?)
 	`
 	_, err := database.MySQL.ExecContext(ctx, query, userId, workoutType, goal, trainingDays)
@@ -25,7 +25,7 @@ func GetWorkoutPlan(ctx context.Context, userId int) (global.WorkouPlan, error) 
 			days_per_week,
 			created_at,
 			updated_at
-		FROM fitness_app.workout_plans
+		FROM workout_plans
 		WHERE user_id = ? AND is_deleted = 0
  ORDER BY id DESC LIMIT 1
 	`
@@ -40,7 +40,7 @@ func GetWorkoutPlan(ctx context.Context, userId int) (global.WorkouPlan, error) 
 func GetWorkoutPlanID(ctx context.Context, userId int) (int, error) {
 	query := `
 		SELECT id
-		FROM fitness_app.workout_plans
+		FROM workout_plans
 		WHERE user_id = ? AND is_deleted = 0
  ORDER BY id DESC LIMIT 1
 	`

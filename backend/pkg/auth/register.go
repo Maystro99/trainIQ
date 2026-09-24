@@ -15,11 +15,11 @@ import (
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if err := middleware.IPThrottleMW(r); err != nil {
 		w.Header().Set("Retry-After", "1")
-		http.Error(w, err.Error(), 429)
+		responses.JsonResponse(w, "Error", err.Error(), http.StatusTooManyRequests)
 		return
 	}
 	if r.Method != http.MethodPost {
-		responses.InvalidMethod(w, global.Register)
+		responses.InvalidMethod(w, global.Register, http.MethodPost)
 		return
 	}
 	var request struct {

@@ -12,7 +12,7 @@ const exerciseColumns = `id, name, muscle_group, COALESCE(equipment, ''),
 
 func GetExercise(ctx context.Context, id int) (global.Exercise, error) {
 	query := `SELECT ` + exerciseColumns + `
-		FROM fitness_app.exercises
+		FROM exercises
 		WHERE id = ? AND is_deleted = 0`
 	var exercise global.Exercise
 	err := database.MySQL.QueryRowContext(ctx, query, id).Scan(
@@ -28,7 +28,7 @@ func GetExercise(ctx context.Context, id int) (global.Exercise, error) {
 
 func GetExercises(ctx context.Context, muscleGroup string, lastId, steps int) ([]global.Exercise, error) {
 	query := `SELECT ` + exerciseColumns + `
-		FROM fitness_app.exercises
+		FROM exercises
 		WHERE muscle_group = ? AND id > ? AND is_deleted = 0
 		ORDER BY id ASC
 		LIMIT ?`

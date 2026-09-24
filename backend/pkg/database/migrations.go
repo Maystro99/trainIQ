@@ -61,6 +61,10 @@ func migrate(db *sql.DB) error {
 		}
 	}
 	indexes := []struct{ table, name, definition string }{
+		{"exercises", "idx_exercise_name", "INDEX idx_exercise_name (name)"},
+		{"exercise_logs", "idx_exercise_set", "INDEX idx_exercise_set (workout_log_id,exercise_id,set_number,is_deleted)"},
+		{"weight_logs", "idx_weight_date", "INDEX idx_weight_date (user_id,is_deleted,log_date,id)"},
+		{"workout_logs", "idx_workout_date", "INDEX idx_workout_date (user_id,is_deleted,completed_date,id)"},
 		{"users", "uq_users_username", "UNIQUE INDEX uq_users_username (username)"},
 		{"sessions", "uq_session_user", "UNIQUE INDEX uq_session_user (user_id)"},
 		{"sessions", "uq_session_token", "UNIQUE INDEX uq_session_token (token)"},
@@ -91,6 +95,44 @@ func migrate(db *sql.DB) error {
 		if _, err := conn.ExecContext(ctx, "ALTER TABLE "+index.table+" ADD "+index.definition); err != nil {
 			return fmt.Errorf("%s: %w", index.name, err)
 		}
+	}
+	// Validate legacy references before adding constraints. Never discard orphaned history.
+	for _, fk := range []struct{ table, column, parent, name string }{
+		{"exercise_logs", "exercise_id", "exercises", "fk_exercise_log_exercise"},
+		{"workout_days", "user_id", "users", "fk_workout_day_user"},
+	} {
+		var exists int
+		if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM information_schema.key_column_usage
+            WHERE table_schema=DATABASE() AND table_name=? AND column_name=?
+            AND referenced_table_name=? AND referenced_column_name='id'`, fk.table, fk.column, fk.parent).Scan(&exists); err != nil {
+			return err
+		}
+		if exists != 0 {
+			continue
+		}
+		var orphans int
+		if err := conn.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+fk.table+" child LEFT JOIN "+fk.parent+" parent ON parent.id=child."+fk.column+" WHERE parent.id IS NULL").Scan(&orphans); err != nil {
+			return err
+		}
+		if orphans != 0 {
+			return fmt.Errorf("%s.%s has %d orphaned references; repair these records before restarting; no history has been deleted", fk.table, fk.column, orphans)
+		}
+		if _, err := conn.ExecContext(ctx, "ALTER TABLE "+fk.table+" ADD CONSTRAINT "+fk.name+" FOREIGN KEY ("+fk.column+") REFERENCES "+fk.parent+" (id)"); err != nil {
+			return err
+		}
+	}
+	// A flag distinguishes legacy raw tokens from digests, including after an interrupted upgrade.
+	var hashedColumn int
+	if err := conn.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='sessions' AND column_name='token_hashed'").Scan(&hashedColumn); err != nil {
+		return err
+	}
+	if hashedColumn == 0 {
+		if _, err := conn.ExecContext(ctx, "ALTER TABLE sessions ADD COLUMN token_hashed TINYINT NOT NULL DEFAULT 0"); err != nil {
+			return err
+		}
+	}
+	if _, err := conn.ExecContext(ctx, "UPDATE sessions SET token=SHA2(token,256), token_hashed=1, updated_at=updated_at WHERE token_hashed=0"); err != nil {
+		return err
 	}
 	return nil
 }

@@ -13,8 +13,8 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		handlePost(w, r)
 	case global.MethodQuery:
-		handleQuery(w,r)
+		handleQuery(w, r)
 	default:
-		responses.InvalidMethod(w, path)
+		responses.InvalidMethod(w, path, http.MethodPost, global.MethodQuery)
 	}
 }

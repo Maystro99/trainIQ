@@ -15,6 +15,6 @@ func ChatBotHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		handlePost(w, r)
 	default:
-		responses.InvalidMethod(w, path)
+		responses.InvalidMethod(w, path, http.MethodPost, global.MethodQuery)
 	}
 }

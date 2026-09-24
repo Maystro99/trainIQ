@@ -3,6 +3,7 @@ package middleware
 import (
 	"TrainIQ/pkg/database/queries"
 	"TrainIQ/pkg/global"
+	"TrainIQ/pkg/responses"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -13,11 +14,11 @@ var ErrUnauthenticated = errors.New("Unauthorized")
 
 func AuthError(w http.ResponseWriter, err error) {
 	if errors.Is(err, ErrUnauthenticated) {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		responses.JsonResponse(w, "Error", "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 	w.Header().Set("Retry-After", "5")
-	http.Error(w, "Authentication service temporarily unavailable", http.StatusServiceUnavailable)
+	responses.JsonResponse(w, "Error", "Authentication service temporarily unavailable", http.StatusServiceUnavailable)
 }
 func AuthMW(r *http.Request) (global.SessionToken, error) {
 	if session, ok := r.Context().Value(sessionKey{}).(global.SessionToken); ok {

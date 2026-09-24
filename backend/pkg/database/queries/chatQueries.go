@@ -19,18 +19,18 @@ func AddChatMessage(ctx context.Context, userID int, message string) (int64, err
 	}
 	defer tx.Rollback()
 	var id int
-	if err = tx.QueryRowContext(ctx, "SELECT id FROM fitness_app.users WHERE id = ? AND is_deleted = 0 FOR UPDATE", userID).Scan(&id); err != nil {
+	if err = tx.QueryRowContext(ctx, "SELECT id FROM users WHERE id = ? AND is_deleted = 0 FOR UPDATE", userID).Scan(&id); err != nil {
 		return 0, err
 	}
 	var count int
-	err = tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM fitness_app.chat_messages WHERE user_id = ? AND sender = 'user' AND created_at > DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 HOUR)`, userID).Scan(&count)
+	err = tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM chat_messages WHERE user_id = ? AND sender = 'user' AND created_at > DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 HOUR)`, userID).Scan(&count)
 	if err != nil {
 		return 0, err
 	}
 	if count >= global.ChatHourlyLimit {
 		return 0, ErrChatLimit
 	}
-	result, err := tx.ExecContext(ctx, "INSERT INTO fitness_app.chat_messages (user_id, sender, message) VALUES (?, 'user', ?)", userID, message)
+	result, err := tx.ExecContext(ctx, "INSERT INTO chat_messages (user_id, sender, message) VALUES (?, 'user', ?)", userID, message)
 	if err != nil {
 		return 0, err
 	}
@@ -45,13 +45,13 @@ func AddChatMessage(ctx context.Context, userID int, message string) (int64, err
 }
 
 func AddChatReply(ctx context.Context, userID int, message string) error {
-	_, err := database.MySQL.ExecContext(ctx, "INSERT INTO fitness_app.chat_messages (user_id, sender, message) VALUES (?, 'assistant', ?)", userID, message)
+	_, err := database.MySQL.ExecContext(ctx, "INSERT INTO chat_messages (user_id, sender, message) VALUES (?, 'assistant', ?)", userID, message)
 	return err
 }
 
 // Returns the selected page in chronological order; before=0 selects the latest page.
 func GetChatMessages(ctx context.Context, userID int, before int64, limit int) ([]global.ChatMessage, error) {
-	rows, err := database.MySQL.QueryContext(ctx, `SELECT id, sender, message, created_at FROM fitness_app.chat_messages
+	rows, err := database.MySQL.QueryContext(ctx, `SELECT id, sender, message, created_at FROM chat_messages
  WHERE user_id = ? AND is_deleted = 0 AND (? = 0 OR id < ?) AND sender IN ('user', 'assistant') ORDER BY id DESC LIMIT ?`, userID, before, before, limit)
 	if err != nil {
 		return nil, err

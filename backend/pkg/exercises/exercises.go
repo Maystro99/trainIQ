@@ -13,6 +13,6 @@ func ExercisesHandler(w http.ResponseWriter, r *http.Request) {
 	case global.MethodQuery:
 		handleQuery(w, r)
 	default:
-		responses.InvalidMethod(w, path)
+		responses.InvalidMethod(w, path, global.MethodQuery)
 	}
 }

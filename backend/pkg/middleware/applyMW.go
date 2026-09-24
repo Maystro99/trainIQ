@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"TrainIQ/pkg/responses"
 	"context"
 	"net/http"
 	"time"
@@ -26,7 +27,7 @@ func wrap(handler http.HandlerFunc, authenticated bool) http.HandlerFunc {
 		}()
 		w = HeadersMW(w, r)
 		if !trustedOrigin(r.Header.Get("Origin")) {
-			http.Error(w, "Origin not allowed", http.StatusForbidden)
+			responses.JsonResponse(w, "Error", "Origin not allowed", http.StatusForbidden)
 			return
 		}
 		if r.Method == http.MethodOptions {
@@ -39,7 +40,7 @@ func wrap(handler http.HandlerFunc, authenticated bool) http.HandlerFunc {
 			defer func() { <-slots }()
 		default:
 			w.Header().Set("Retry-After", "1")
-			http.Error(w, "Service busy; retry later", http.StatusServiceUnavailable)
+			responses.JsonResponse(w, "Error", "Service busy; retry later", http.StatusServiceUnavailable)
 			return
 		}
 		timeout := 5 * time.Second
@@ -60,7 +61,7 @@ func wrap(handler http.HandlerFunc, authenticated bool) http.HandlerFunc {
 			}
 			if err := ThrottleMW(session); err != nil {
 				w.Header().Set("Retry-After", "1")
-				http.Error(w, err.Error(), http.StatusTooManyRequests)
+				responses.JsonResponse(w, "Error", err.Error(), http.StatusTooManyRequests)
 				return
 			}
 			r = r.WithContext(context.WithValue(ctx, sessionKey{}, session))

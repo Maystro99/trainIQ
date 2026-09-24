@@ -47,7 +47,7 @@ SQLITE_SNAPSHOT=false
 OPENAI_API_KEY=replace_with_api_key_if_using_chat
 ```
 
-Use `fitness_app` as the database name: schema and application queries explicitly reference it. The database must exist before the application connects; Compose creates it. The configured database user must be able to create the application tables.
+The schema and all queries use `MYSQL_DATABASE`; `fitness_app` is the example name, not a hardcoded requirement. The database must exist before the application connects; Compose creates it. The configured database user needs table creation, ALTER/INDEX/REFERENCES migration permissions, and normal application read/write permissions.
 
 From the repository root:
 
@@ -59,9 +59,17 @@ go mod download
 go run .
 ```
 
-Startup initializes and migrates MySQL, then seeds/repairs the exercise catalog. API reads and writes use MySQL. Set `SQLITE_SNAPSHOT=true` only if you need an optional startup copy in `data/cache.db`; it is not a live API fallback. Keep the source SQL files available when running the server.
+Startup initializes and migrates MySQL, then seeds/repairs the exercise catalog. Nonblank custom catalog video URLs are preserved; only missing/blank URLs are filled. API reads and writes use MySQL. Set `SQLITE_SNAPSHOT=true` only if you need an optional startup copy in `data/cache.db`; it is not a live API fallback. Keep the source SQL files available when running the server. Snapshot files use mode 0600 (new data directories use 0700). Snapshots exclude sessions and redact password hashes, including sanitizing and compacting an existing snapshot before refresh. Previously copied backups are not rewritten.
 
 Existing databases are upgraded automatically with unique usernames, unique session users/tokens, binary session-token comparison, and query indexes. If legacy duplicate usernames exist, startup stops with an actionable error rather than renaming or deleting accounts. Resolve those duplicates before restarting. Older duplicate session rows are removed, retaining the latest session.
+
+### Upgrading session storage and data integrity
+
+Stop all old application instances before the first start of this version; do not mix old raw-token writers with the new digest-based readers. Startup converts existing session tokens to SHA-256 digests exactly once, preserving cookie validity and the original 24-hour expiry. Subsequent logins write only digests. A database digest cannot be used as the cookie. Rolling back to the old binary requires deliberate session invalidation and reauthentication; hashes cannot be reversed.
+
+New foreign keys validate `exercise_logs.exercise_id` and `workout_days.user_id`. If legacy orphan references exist, startup stops with the affected table/column and count; it does not delete or rewrite that history. Repair those references explicitly before restarting. Existing duplicate exercise-set rows are preserved; new API requests serialize on the parent workout log and prevent further duplicates. The added indexes cover catalog name lookups, logical exercise sets, and date-ordered weight/workout history.
+
+Every 30 seconds and on graceful shutdown, `api_metrics` JSON logs report aggregate route status/latency counts, goroutines, database connections and pool wait deltas. Cookies, verification codes, user IDs and request bodies are not included. Admission caps remain configurable with `API_MAX_IN_FLIGHT`, `AUTH_MAX_IN_FLIGHT` and `CHAT_MAX_IN_FLIGHT`; increasing them is not automatically a capacity improvement.
 
 Set `CORS_ALLOWED_ORIGINS` to a comma-separated list of exact frontend origins. Defaults are `http://localhost:8081`, `http://localhost:5173`, and `http://localhost:5137`. Browser requests from other origins return 403. Native requests without Origin remain supported. Set `APP_ENV=production` or `COOKIE_SECURE=true` behind HTTPS; the backend does not trust arbitrary forwarded-protocol headers. MySQL connections and generated log dates use UTC.
 
@@ -88,8 +96,8 @@ Base URL: `http://localhost:9090`.
 - Login sets an HttpOnly, SameSite=Lax cookie for `/` with a 24-hour lifetime. Authentication enforces the same expiry and rejects deleted sessions/users. Cookies are Secure for direct TLS, `APP_ENV=production`, or `COOKIE_SECURE=true`.
 - Browser clients need `credentials: "include"`. Cross-origin calls must also satisfy browser cookie rules; `credentials` does not override SameSite restrictions. CORS allows credentials only for configured origins.
 - Protected routes allow 5 requests/second per user with a burst of 12, accommodating parallel dashboard requests. Public auth routes share a stricter 2 requests/second per IP with a burst of 3. Throttled responses include `Retry-After`; chat also has its own hourly quota. These limits are per server process.
-- Concurrency limits default to 100 regular requests, 16 public-auth requests, and 32 chat POST requests. Saturated groups return `503` with `Retry-After: 1`. Regular requests have a 5-second context deadline, public auth 15 seconds, and chat POST 65 seconds. See the [performance improvement checklist and results](docs/performance-improvements.md) for configuration and monitoring.
-- Every registered route accepts `OPTIONS` from an allowed origin (or without Origin) and returns **204 with no body**, before authentication or throttling. Untrusted origins return 403. Other unsupported methods return 405 after middleware checks. Only POST, QUERY, and OPTIONS are advertised in CORS.
+- Concurrency limits default to 100 regular requests, 16 public-auth requests, and 32 chat POST requests. Saturated groups return `503` with `Retry-After: 1`. Regular requests have a 5-second context deadline, public auth 15 seconds, and chat POST 65 seconds. Use the aggregate metrics to tune the limits; the [original load-test report](../README_TEST_RESULTS.md) documents the pre-fix benchmark and subsequent verification.
+- Every registered route accepts `OPTIONS` from an allowed origin (or without Origin) and returns **204 with no body**, before authentication or throttling. Untrusted origins return 403. Other unsupported methods return 405 with the route-specific `Allow` header after middleware checks. Only POST, QUERY, and OPTIONS are advertised in CORS.
 
 Example login and authenticated read using a cookie jar:
 
@@ -319,7 +327,7 @@ Gender, goal, activity level, and place are trimmed and lowercased. Body fat mus
 {"Profile":"Created Successfully"}
 ```
 
-Invalid input, non-finite body fat, unrepresentable measurements, and invalid derived nutrition targets return 400 before writes.
+Invalid input, non-finite body fat, unrepresentable measurements, and invalid derived nutrition targets return 400 before writes. A target too small for the calculated protein/fat allocation is rejected rather than storing inconsistent calorie and macro totals; accepted whole-gram macro totals differ from target by at most three calories from carbohydrate rounding. Existing plans are not rewritten automatically.
 
 Only one complete profile per user is allowed; reposting returns 409. Profile, nutrition plan, workout plan, days, and exercises are created in one transaction. Any failure rolls back all of them. A legacy profile with no nutrition or workout plan can be repaired by reposting a valid profile; other existing profiles are not overwritten. There is no general profile update route.
 
@@ -473,7 +481,7 @@ One day, using its ID:
 
 Omitted/zero `id` selects the list. A nonzero ID selects one record; missing records return 404 and another user's record returns 403. Negative IDs return 400.
 
-Days are ordered by plan ID, Monday–Sunday, then ID. Focus values generated by the backend include `rest`, `full_body`, `upper`, `lower`, `push`, `pull`, `legs`, `chest`, `back`, `shoulders`, `biceps`, `triceps`, and `core`. Training sessions are spread across the week starting Monday. Four days produce Monday upper, Tuesday lower, Thursday upper, Saturday lower, with rest on other days.
+Days belonging to deleted plans are excluded from both single and list reads. Their scheduled exercises are hidden and new workout logs cannot use those days; existing workout-log history remains readable. Days are ordered by plan ID, Monday–Sunday, then ID. Focus values generated by the backend include `rest`, `full_body`, `upper`, `lower`, `push`, `pull`, `legs`, `chest`, `back`, `shoulders`, `biceps`, `triceps`, and `core`. Training sessions are spread across the week starting Monday. Four days produce Monday upper, Tuesday lower, Thursday upper, Saturday lower, with rest on other days.
 
 ## Scheduled exercises
 
@@ -723,7 +731,7 @@ Request for one completed set:
 {"ExerciseLogs":"Operation Completed Successfully"}
 ```
 
-No created ID is returned. There is no check that the exercise was scheduled for this workout day, and duplicate set numbers are not rejected. Invalid numeric values return 400, missing references 404, and another user's workout log 403.
+No created ID is returned. There is no check that the exercise was scheduled for this workout day. Retrying the same `(workout_log_id, exercise_id, set_number)` with identical reps/weight returns 200 without inserting another row, including concurrent requests. Different reps/weight for an existing set return 409 without overwriting history. Set numbers can repeat for different exercises. This behavior applies to API writes; existing duplicate history is preserved. Invalid numeric values return 400, missing references 404, and another user's workout log 403.
 
 ### QUERY /api/logs/exercise
 
@@ -848,19 +856,20 @@ Most handler errors use the same envelope as that route's success response. For 
 | 500 | `{"Profile":"DB error has occurred"}` | Database failure, including some constraint violations |
 | 500 | `{"Register":"Internal Server Error"}` | Internal failure, e.g. sending verification email |
 
-Substitute the envelope from the route index (`WorkoutLogs`, `Exercises`, etc.). Auth-specific and chat-specific messages are listed in their sections. Profile creation is atomic. Duplicate resources return 409, invalid storage bounds return 400, and temporary database failures return 503 with `Retry-After`.
+Substitute the envelope from the route index (`WorkoutLogs`, `Exercises`, etc.). Auth-specific and chat-specific messages are listed in their sections. Profile creation is atomic. Duplicate resources return 409, invalid storage bounds or foreign-key references return 400, and temporary database failures return 503 with `Retry-After`.
 
-Authentication/throttle middleware errors are **plain text**, with a trailing newline, not JSON:
+Authentication, CORS, admission and throttle errors use `application/json` with the envelope `{"Error":"message"}`:
 
-| Status | Body text | Cause |
+| Status | Error message | Cause |
 | --- | --- | --- |
 | 401 | `Unauthorized` | Missing, invalid, expired, deleted, or User-Agent-mismatched session, or deleted user |
 | 503 | `Authentication service temporarily unavailable` | Session lookup/revocation database failure; includes Retry-After |
 | 403 | `Origin not allowed` | Browser origin is not allowlisted |
 | 429 | `Too many requests` | General rate limit |
 | 429 | `Invalid Remote Address` | Public auth IP parsing failed |
+| 503 | `Service busy; retry later` | Admission cap reached; Retry-After: 1 |
 
-Chat handlers also have an internal JSON 401 `{"Chatbot":"Unauthorized"}` check, but normal missing/invalid sessions are rejected first by middleware with plain text. Unknown URLs use Go's default plain-text 404. Clients should check Content-Type before parsing JSON.
+Chat handlers also have an internal JSON 401 `{"Chatbot":"Unauthorized"}` check, but normal missing/invalid sessions are rejected first by middleware with the `Error` JSON envelope. Unknown URLs use Go's default plain-text 404. Clients should check Content-Type before parsing JSON.
 
 ## Typical client workflow
 

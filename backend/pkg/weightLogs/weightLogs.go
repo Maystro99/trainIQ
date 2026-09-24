@@ -15,6 +15,6 @@ func WeightLogsHandler(w http.ResponseWriter, r *http.Request) {
 	case global.MethodQuery:
 		handleQuery(w, r)
 	default:
-		responses.InvalidMethod(w, path)
+		responses.InvalidMethod(w, path, http.MethodPost, global.MethodQuery)
 	}
 }

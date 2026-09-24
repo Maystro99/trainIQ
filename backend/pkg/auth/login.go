@@ -22,11 +22,11 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	err := middleware.IPThrottleMW(r)
 	if err != nil {
 		w.Header().Set("Retry-After", "1")
-		http.Error(w, err.Error(), http.StatusTooManyRequests)
+		responses.JsonResponse(w, "Error", err.Error(), http.StatusTooManyRequests)
 		return
 	}
 	if r.Method != http.MethodPost {
-		responses.InvalidMethod(w, global.Login)
+		responses.InvalidMethod(w, global.Login, http.MethodPost)
 		return
 	}
 

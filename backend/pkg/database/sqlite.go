@@ -11,10 +11,20 @@ import (
 var SQLite *sql.DB
 
 func InitSQLite() {
-	if err := os.MkdirAll("data", os.ModePerm); err != nil {
+	if err := os.MkdirAll("data", 0700); err != nil {
 		log.Fatal("Failed to create data folder:", err)
 	}
-	var err error
+	file, err := os.OpenFile("data/cache.db", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		log.Fatal("Failed to secure snapshot file: ", err)
+	}
+	if err = file.Chmod(0600); err != nil {
+		file.Close()
+		log.Fatal("Failed to secure snapshot permissions: ", err)
+	}
+	if err = file.Close(); err != nil {
+		log.Fatal(err)
+	}
 
 	SQLite, err = sql.Open("sqlite3", "data/cache.db")
 	if err != nil {

@@ -11,7 +11,7 @@ import (
 func GetWorkoutDaySettings(ctx context.Context, tx *sql.Tx, workoutPlanID int) (string, int, error) {
 	query := `
 		SELECT type, days_per_week
-		FROM fitness_app.workout_plans
+		FROM workout_plans
 		WHERE id = ? AND is_deleted = 0
 		FOR UPDATE
 	`
@@ -26,7 +26,7 @@ func GetWorkoutDaySettings(ctx context.Context, tx *sql.Tx, workoutPlanID int) (
 func SaveWorkoutDay(ctx context.Context, tx *sql.Tx, workoutPlanID int, dayName, focus string, update bool) error {
 	query := `
 		SELECT id
-		FROM fitness_app.workout_days
+		FROM workout_days
 		WHERE workout_plan_id = ? AND day_name = ? AND is_deleted = 0
 	`
 	var dayID int
@@ -34,15 +34,15 @@ func SaveWorkoutDay(ctx context.Context, tx *sql.Tx, workoutPlanID int, dayName,
 	switch {
 	case err == sql.ErrNoRows:
 		query = `
-			INSERT INTO fitness_app.workout_days (user_id, workout_plan_id, day_name, focus_area)
-			SELECT user_id, id, ?, ? FROM fitness_app.workout_plans WHERE id = ?
+			INSERT INTO workout_days (user_id, workout_plan_id, day_name, focus_area)
+			SELECT user_id, id, ?, ? FROM workout_plans WHERE id = ?
 		`
 		_, err = tx.ExecContext(ctx, query, dayName, focus, workoutPlanID)
 	case err != nil:
 		return err
 	case update:
 		query = `
-			UPDATE fitness_app.workout_days
+			UPDATE workout_days
 			SET focus_area = ?, sync_version = sync_version + 1
 			WHERE id = ?
 		`
@@ -54,8 +54,9 @@ func SaveWorkoutDay(ctx context.Context, tx *sql.Tx, workoutPlanID int, dayName,
 func GetWorkoutDays(ctx context.Context, userId int) ([]global.WorkoutDay, error) {
 	query := `
 		SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
-		FROM fitness_app.workout_days
+		FROM workout_days
 		WHERE user_id = ? AND is_deleted = 0
+        AND EXISTS (SELECT 1 FROM workout_plans p WHERE p.id=workout_days.workout_plan_id AND p.user_id=workout_days.user_id AND p.is_deleted=0)
 		ORDER BY workout_plan_id, FIELD(day_name, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), id
 	`
 	rows, err := database.MySQL.QueryContext(ctx, query, userId)
@@ -77,8 +78,9 @@ func GetWorkoutDays(ctx context.Context, userId int) ([]global.WorkoutDay, error
 func GetWorkoutDay(ctx context.Context, id int) (global.WorkoutDay, error) {
 	query := `
 		SELECT id, user_id, workout_plan_id, day_name, COALESCE(focus_area, ''), created_at, updated_at
-		FROM fitness_app.workout_days
+		FROM workout_days
 		WHERE id = ? AND is_deleted = 0
+        AND EXISTS (SELECT 1 FROM workout_plans p WHERE p.id=workout_days.workout_plan_id AND p.user_id=workout_days.user_id AND p.is_deleted=0)
 	`
 	var workoutDay global.WorkoutDay
 	err := database.MySQL.QueryRowContext(ctx, query, id).Scan(&workoutDay.ID, &workoutDay.UserID, &workoutDay.WorkoutPlanID, &workoutDay.DayName, &workoutDay.FocusArea, &workoutDay.TimeStamp, &workoutDay.Updated)

@@ -6,6 +6,7 @@ import (
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
 	"TrainIQ/pkg/validators"
+	"errors"
 	"net/http"
 )
 
@@ -56,6 +57,10 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		Weight:       request.Weight,
 	}
 	if err := queries.AddExerciseLog(r.Context(), entry); err != nil {
+		if errors.Is(err, queries.ErrExerciseSetConflict) {
+			responses.JsonResponse(w, path, "Exercise set already exists with different values", http.StatusConflict)
+			return
+		}
 		responses.DBError(w, err, path)
 		return
 	}

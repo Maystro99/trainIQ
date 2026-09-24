@@ -8,7 +8,7 @@ import (
 
 func AddWorkoutLog(ctx context.Context, entry global.WorkoutLog) error {
 	query := `
-		INSERT INTO fitness_app.workout_logs (user_id, workout_day_id, completed_date, duration_minutes, note)
+		INSERT INTO workout_logs (user_id, workout_day_id, completed_date, duration_minutes, note)
 		VALUES (?, ?, ?, ?, ?)
 	`
 	_, err := database.MySQL.ExecContext(ctx, query, entry.UserID, entry.WorkoutDayID, entry.CompletedDate, entry.DurationMinutes, entry.Note)
@@ -18,7 +18,7 @@ func AddWorkoutLog(ctx context.Context, entry global.WorkoutLog) error {
 func GetWorkoutLog(ctx context.Context, id int) (global.WorkoutLog, error) {
 	query := `
 		SELECT id, user_id, workout_day_id, completed_date, COALESCE(duration_minutes, 0), COALESCE(note, ''), created_at, updated_at
-		FROM fitness_app.workout_logs
+		FROM workout_logs
 		WHERE id = ? AND is_deleted = 0
 	`
 	var entry global.WorkoutLog
@@ -29,7 +29,7 @@ func GetWorkoutLog(ctx context.Context, id int) (global.WorkoutLog, error) {
 func GetWorkoutLogs(ctx context.Context, userId, workoutDayID, before, limit int) ([]global.WorkoutLog, error) {
 	query := `
 		SELECT id, user_id, workout_day_id, completed_date, COALESCE(duration_minutes, 0), COALESCE(note, ''), created_at, updated_at
-		FROM fitness_app.workout_logs
+		FROM workout_logs
 		WHERE user_id = ? AND is_deleted = 0
 	`
 	args := []any{userId}

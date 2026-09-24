@@ -14,11 +14,11 @@ import (
 func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 	if err := middleware.IPThrottleMW(r); err != nil {
 		w.Header().Set("Retry-After", "1")
-		http.Error(w, err.Error(), 429)
+		responses.JsonResponse(w, "Error", err.Error(), http.StatusTooManyRequests)
 		return
 	}
 	if r.Method != http.MethodPost {
-		responses.InvalidMethod(w, global.Verify)
+		responses.InvalidMethod(w, global.Verify, http.MethodPost)
 		return
 	}
 	var req global.VerifyRequest
@@ -71,11 +71,11 @@ func VerifyHandler(w http.ResponseWriter, r *http.Request) {
 func ResendCodeHandler(w http.ResponseWriter, r *http.Request) {
 	if err := middleware.IPThrottleMW(r); err != nil {
 		w.Header().Set("Retry-After", "1")
-		http.Error(w, err.Error(), 429)
+		responses.JsonResponse(w, "Error", err.Error(), http.StatusTooManyRequests)
 		return
 	}
 	if r.Method != http.MethodPost {
-		responses.InvalidMethod(w, global.Resend)
+		responses.InvalidMethod(w, global.Resend, http.MethodPost)
 		return
 	}
 	var req global.ResendCodeRequest

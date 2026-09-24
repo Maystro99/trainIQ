@@ -39,7 +39,7 @@ func CreateWorkoutDayExercisesTx(ctx context.Context, tx *sql.Tx, workoutPlanID 
 		return err
 	}
 	var goal string
-	if err := tx.QueryRowContext(ctx, "SELECT goal FROM fitness_app.workout_plans WHERE id = ?", workoutPlanID).Scan(&goal); err != nil {
+	if err := tx.QueryRowContext(ctx, "SELECT goal FROM workout_plans WHERE id = ?", workoutPlanID).Scan(&goal); err != nil {
 		return err
 	}
 	minutes := ""

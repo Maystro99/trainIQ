@@ -18,7 +18,6 @@ var tables = map[string][]string{
 	"workout_logs":          {"id", "user_id", "workout_day_id", "completed_date", "duration_minutes", "note", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"exercise_logs":         {"id", "workout_log_id", "exercise_id", "set_number", "reps", "weight_kg", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"chat_messages":         {"id", "user_id", "sender", "message", "created_at", "sync_version", "is_deleted"},
-	"sessions":              {"id", "user_id", "token", "browser", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"sync_queue":            {"id", "table_name", "record_id", "operation", "created_at", "processed"},
 }
 
@@ -36,7 +35,13 @@ func SyncTable(table string, columns []string) {
 
 	colStr := strings.Join(cols, ", ")
 
-	rows, err := MySQL.Query(fmt.Sprintf("SELECT %s FROM %s", strings.Join(columns, ", "), table))
+	selectColumns := append([]string(nil), columns...)
+	for i, col := range selectColumns {
+		if col == "password_hash" {
+			selectColumns[i] = "'' AS password_hash"
+		}
+	}
+	rows, err := MySQL.Query(fmt.Sprintf("SELECT %s FROM %s", strings.Join(selectColumns, ", "), table))
 	if err != nil {
 		log.Printf("Sync error for table %s: %v", table, err)
 		return
@@ -107,6 +112,19 @@ func SyncTable(table string, columns []string) {
 }
 
 func SyncAll() {
+	if _, err := SQLite.Exec("PRAGMA secure_delete=ON"); err != nil {
+		log.Fatal("Failed to enable snapshot redaction: ", err)
+	}
+	// Also sanitize snapshots made by earlier versions even if a later sync fails.
+	if _, err := SQLite.Exec("DELETE FROM sessions"); err != nil {
+		log.Fatal("Failed to remove snapshot sessions: ", err)
+	}
+	if _, err := SQLite.Exec("UPDATE users SET password_hash='' WHERE password_hash IS NOT NULL"); err != nil {
+		log.Fatal("Failed to redact snapshot credentials: ", err)
+	}
+	if _, err := SQLite.Exec("VACUUM"); err != nil {
+		log.Fatal("Failed to compact redacted snapshot: ", err)
+	}
 	for t, cols := range tables {
 		SyncTable(t, cols)
 	}

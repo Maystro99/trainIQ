@@ -1,4 +1,4 @@
-export const API = "http://10.1.206.140:9090/api";
+export const API_URL = "http://192.168.100.146:9090/api";
 /* 
     *to get the ip from here
     ip a

@@ -1,40 +1,26 @@
-import { useState } from "react";
-import { View, Text } from "react-native";
-import Register from "./pkg/auth/register";
-import Login from "./pkg/auth/login";
-import Profile from "./pkg/user/profile";
-import { styles } from "./pkg/styles/auth";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import Login from "./pkg/pages/Login";
+import Register from "./pkg/pages/Register";
+import { navigationRef } from "./pkg/global/navigation";
+import Verify from "./pkg/pages/Verify";
+
+export type RootStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  Verify: { email: string };
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
-  const [screen, setScreen] = useState<
-    "login" | "register" | "profile" | "home"
-  >("login"); //! must be at the first login page
-
-  if (screen === "register") {
-    return (
-      <Register
-        onSwitch={() => setScreen("login")}
-        onSuccess={() => setScreen("profile")}
-      />
-    );
-  }
-
-  if (screen === "profile") {
-    return <Profile onSuccess={() => setScreen("home")} />;
-  }
-
-  if (screen === "home") {
-    return (
-      <View style={styles.container}>
-        <Text>Home</Text>
-      </View>
-    );
-  }
-
   return (
-    <Login
-      onSwitch={() => setScreen("register")}
-      onSuccess={() => setScreen("home")}
-    />
+    <NavigationContainer ref={navigationRef}>
+      <Stack.Navigator initialRouteName="Login">
+        <Stack.Screen name="Login" component={Login} />
+        <Stack.Screen name="Register" component={Register} />
+        <Stack.Screen name="Verify" component={Verify} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }

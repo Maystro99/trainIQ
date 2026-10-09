@@ -2,15 +2,23 @@ import { Button, Text, TextInput, View } from "react-native";
 import { navigatePage, replacePage } from "../global/navigation";
 import { useState } from "react";
 import { API } from "../api/general";
+import { IsValidAuth, NormalizeAuthField } from "../validators/auth";
 
 const Register = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const sendData = async () => {
+    const normalizedUsername = NormalizeAuthField(username);
+    const normalizedEmail = NormalizeAuthField(email);
+    if (!IsValidAuth(normalizedUsername, normalizedEmail, password)) return;
     try {
-      const data = await API("/register", "POST", { username, email, password });
-      navigatePage("Verify", { email });
+      await API("/register", "POST", {
+        username: normalizedUsername,
+        email: normalizedEmail,
+        password,
+      });
+      navigatePage("Verify", { email: normalizedEmail });
     } catch (error) {
       console.log(error instanceof Error ? error.message : String(error));
     }

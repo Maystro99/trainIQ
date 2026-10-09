@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Text, TextInput, View } from "react-native";
 import { API } from "../api/general";
+import { showError } from "../errors/errorService";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
@@ -11,14 +12,14 @@ const Login = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const sendData = () => {
+  const sendData = async () => {
     try {
-      const data = API("/login", "POST", {
+      const data = await API("/login", "POST", {
         username,
         password,
       });
     } catch (error) {
-      console.log(error instanceof Error ? error.message : String(error));
+      showError(error);
     }
   };
   return (

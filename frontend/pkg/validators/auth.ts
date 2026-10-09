@@ -1,4 +1,4 @@
-import { Alert } from "react-native";
+import { showError } from "../errors/errorService";
 
 // Go's len(string) measures UTF-8 bytes, rather than JavaScript UTF-16 units.
 const byteLength = (value: string) => {
@@ -61,7 +61,7 @@ export const IsValidAuth = (
   ];
   for (const check of checks) {
     if (!check.validator(check.value)) {
-      Alert.alert(check.field, check.message);
+      showError(`${check.field}: ${check.message}`);
       return false;
     }
   }

@@ -2,6 +2,7 @@ import { Button, Text, TextInput, View } from "react-native";
 import { navigatePage, replacePage } from "../global/navigation";
 import { useState } from "react";
 import { API } from "../api/general";
+import { showError } from "../errors/errorService";
 import { IsValidAuth, NormalizeAuthField } from "../validators/auth";
 
 const Register = () => {
@@ -20,7 +21,7 @@ const Register = () => {
       });
       navigatePage("Verify", { email: normalizedEmail });
     } catch (error) {
-      console.log(error instanceof Error ? error.message : String(error));
+      showError(error);
     }
   };
   return (

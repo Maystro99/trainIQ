@@ -4,6 +4,8 @@ import Login from "./pkg/pages/Login";
 import Register from "./pkg/pages/Register";
 import { navigationRef } from "./pkg/global/navigation";
 import Verify from "./pkg/pages/Verify";
+import { ErrorProvider } from "./pkg/context/ErrorContext";
+import { ErrorBoundary } from "./pkg/context/ErrorBoundary";
 
 export type RootStackParamList = {
   Login: undefined;
@@ -15,12 +17,19 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
   return (
-    <NavigationContainer ref={navigationRef}>
-      <Stack.Navigator initialRouteName="Login">
-        <Stack.Screen name="Login" component={Login} />
-        <Stack.Screen name="Register" component={Register} />
-        <Stack.Screen name="Verify" component={Verify} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <ErrorProvider>
+      <ErrorBoundary>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator
+            initialRouteName="Login"
+            // screenOptions={{ headerShown: false }}
+          >
+            <Stack.Screen name="Login" component={Login} />
+            <Stack.Screen name="Register" component={Register} />
+            <Stack.Screen name="Verify" component={Verify} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ErrorBoundary>
+    </ErrorProvider>
   );
 }

@@ -1,52 +1,40 @@
 import { API_URL } from "../global/variables";
-// const API_URL = "/api";
+import { showError } from "../errors/errorService";
+import { FormatError } from "../errors/formatError";
 
 export const API = async (route: string, method = "PUT", data = {}) => {
-  const res = await fetch(`${API_URL.replace(/\/$/, "")}/${route.replace(/^\//, "")}`, {
-    method: method,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-  const responseText = await res.text();
-  let responseData;
   try {
-    responseData = responseText ? JSON.parse(responseText) : null;
-  } catch {
-    throw new Error(`HTTP ${res.status}: ${responseText || res.statusText}`);
+    const url = `${API_URL.replace(/\/$/, "")}/${route.replace(/^\//, "")}`;
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        ...(method.toUpperCase() === "GET" || method.toUpperCase() === "HEAD"
+          ? {}
+          : { body: JSON.stringify(data) }),
+      });
+    } catch {
+      throw new Error(
+        "Couldn't connect to the server. Check your connection and try again.",
+      );
+    }
+    const text = await res.text();
+    let result;
+    try {
+      result = text ? JSON.parse(text) : null;
+    } catch {
+      throw new Error(
+        res.ok
+          ? "The server returned an unexpected response. Please try again."
+          : FormatError(null, res.status),
+      );
+    }
+    if (!res.ok) throw new Error(FormatError(result, res.status));
+    return result;
+  } catch (error) {
+    showError(error);
+    throw error;
   }
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ${JSON.stringify(responseData, null, 2)}`);
-  }
-  return responseData;
 };
-
-// returns [status , json data]
-// export const SafeAPI = async (route, method = "PUT", data = {}) => {
-//   const res = await fetch(`${API_URL}${route}`, {
-//     method: method,
-//     credentials: "include",
-//     headers: {
-//       "Content-Type": "application/json",
-//     },
-//     body: JSON.stringify(data),
-//   });
-//   try {
-//     return [res.status, await res.json()];
-//   } catch {
-//     console.log(
-//       `error{1158564}: [route: ${route}, method:${method}], status: ${res.status},`,
-//       "data:",
-//       data,
-//     );
-//     if (res.status == 503) {
-//       GlobalNavigation("/error/maintenance");
-//     }
-//     const errorMsg = await res.json();
-//     const readableError = FormatError(errorMsg, res.status);
-//     showError(readableError);
-//     return [res.status, null];
-//   }
-// };

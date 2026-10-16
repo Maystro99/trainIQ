@@ -33,6 +33,6 @@ func Routes() {
 	http.HandleFunc("/api/logs/weight", middleware.Apply(weightlogs.WeightLogsHandler))
 	http.HandleFunc("/api/logs/workout", middleware.Apply(workoutLogs.WorkoutLogsHandler))
 	http.HandleFunc("/api/logs/exercise", middleware.Apply(exerciseLogs.ExerciseLogsHandler))
-	http.HandleFunc("/api/chat",middleware.Apply(chatBot.ChatBotHandler))
+	http.HandleFunc("/api/chat", middleware.Apply(chatBot.ChatBotHandler))
 
 }

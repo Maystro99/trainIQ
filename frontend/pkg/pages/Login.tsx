@@ -18,6 +18,7 @@ const Login = () => {
         username,
         password,
       });
+      replacePage("Home");
     } catch (error) {
       showError(error);
     }

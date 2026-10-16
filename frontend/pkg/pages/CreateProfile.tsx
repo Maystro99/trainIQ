@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -15,6 +14,7 @@ import {
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { API } from "../api/general";
+import styles, { getContentStyle } from "../css/CreateProfile";
 import { showError } from "../errors/errorService";
 import { replacePage } from "../global/navigation";
 import {
@@ -81,7 +81,7 @@ function NumberField({
         editable={!disabled}
         keyboardType={wholeNumber ? "number-pad" : "decimal-pad"}
         placeholder={placeholder}
-        placeholderTextColor="#6b7280"
+        placeholderTextColor={styles.placeholder.color}
       />
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -143,12 +143,9 @@ function SelectField({
               accessibilityRole="button"
               accessibilityLabel="Dismiss options"
               onPress={() => setOpen(false)}
-              style={StyleSheet.absoluteFill}
+              style={styles.backdrop}
             />
-            <View
-              style={styles.optionSheet}
-              accessibilityViewIsModal
-            >
+            <View style={styles.optionSheet} accessibilityViewIsModal>
               <Text accessibilityRole="header" style={styles.sectionTitle}>
                 {label}
               </Text>
@@ -308,10 +305,7 @@ const CreateProfile = () => {
       <ScrollView
         ref={scroll}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: Math.max(insets.bottom, 24) },
-        ]}
+        contentContainerStyle={getContentStyle(insets.bottom)}
       >
         <View style={styles.form}>
           <Text style={styles.eyebrow}>BUILD YOUR PROFILE</Text>
@@ -447,7 +441,9 @@ const CreateProfile = () => {
                 (pressed || saving) && styles.buttonDimmed,
               ]}
             >
-              {saving ? <ActivityIndicator color="#ffffff" /> : null}
+              {saving ? (
+                <ActivityIndicator color={styles.buttonText.color} />
+              ) : null}
               <Text style={styles.buttonText}>
                 {saving
                   ? "Creating your profile…"
@@ -467,130 +463,5 @@ const CreateProfile = () => {
     </KeyboardAvoidingView>
   );
 };
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f3f6fa" },
-  content: { padding: 20, alignItems: "center" },
-  form: { width: "100%", maxWidth: 560, gap: 16 },
-  eyebrow: {
-    color: "#2563eb",
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1.5,
-  },
-  stepCount: { color: "#4b5563", fontSize: 14 },
-  progress: { flexDirection: "row", gap: 8 },
-  progressSegment: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#dbe2eb",
-  },
-  progressActive: { backgroundColor: "#2563eb" },
-  title: { color: "#111827", fontSize: 30, fontWeight: "700" },
-  description: {
-    color: "#4b5563",
-    fontSize: 16,
-    lineHeight: 24,
-    marginBottom: 4,
-  },
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 20,
-    gap: 16,
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
-  },
-  sectionTitle: { color: "#111827", fontSize: 20, fontWeight: "600" },
-  field: { gap: 6 },
-  label: { color: "#374151", fontSize: 14, fontWeight: "600" },
-  input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: "#cbd5e1",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    color: "#111827",
-    backgroundColor: "#ffffff",
-    fontSize: 16,
-  },
-  select: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  selectedText: { color: "#111827", fontSize: 16, flex: 1 },
-  placeholder: { color: "#6b7280" },
-  chevron: { color: "#4b5563", fontSize: 20 },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    backgroundColor: "rgba(17, 24, 39, 0.45)",
-  },
-  optionSheet: {
-    width: "100%",
-    maxWidth: 480,
-    maxHeight: "80%",
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 20,
-    gap: 16,
-  },
-  optionList: { flexGrow: 0, flexShrink: 1 },
-  option: {
-    minHeight: 52,
-    borderRadius: 8,
-    padding: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  selectedOption: { backgroundColor: "#eff6ff" },
-  optionText: { color: "#111827", fontSize: 16, flex: 1 },
-  checkmark: { color: "#2563eb", fontSize: 18, fontWeight: "700" },
-  cancelButton: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  invalid: { borderColor: "#b91c1c" },
-  error: { color: "#b91c1c", fontSize: 13, lineHeight: 18 },
-  hint: { color: "#6b7280", fontSize: 13, lineHeight: 19 },
-  actions: { flexDirection: "row", gap: 12 },
-  backButton: {
-    minHeight: 52,
-    borderWidth: 1,
-    borderColor: "#cbd5e1",
-    borderRadius: 10,
-    padding: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  backText: { color: "#2563eb", fontSize: 16, fontWeight: "600" },
-  button: {
-    flex: 1,
-    minHeight: 52,
-    backgroundColor: "#2563eb",
-    borderRadius: 10,
-    padding: 16,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 10,
-  },
-  buttonDimmed: { opacity: 0.65 },
-  buttonText: { color: "#ffffff", fontWeight: "700", fontSize: 16 },
-  footer: {
-    color: "#6b7280",
-    fontSize: 13,
-    textAlign: "center",
-    lineHeight: 20,
-  },
-});
 
 export default CreateProfile;

@@ -7,11 +7,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import styles, { getOverlayStyle } from "../css/ErrorContext";
 import { setErrorHandler, showError } from "../errors/errorService";
 
 const ErrorContext = createContext<{ showError: typeof showError } | undefined>(
@@ -27,10 +28,7 @@ function ErrorToast({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.overlay, { top: insets.top + 12 }]}
-    >
+    <View pointerEvents="box-none" style={getOverlayStyle(insets.top)}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${message}. Dismiss error`}
@@ -88,16 +86,3 @@ export function useError() {
   if (!context) throw new Error("useError must be used inside ErrorProvider");
   return context;
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    position: "absolute",
-    left: 16,
-    right: 16,
-    zIndex: 1000,
-    elevation: 10,
-  },
-  toast: { backgroundColor: "#991b1b", padding: 16, borderRadius: 10 },
-  text: { color: "#ffffff", fontSize: 15 },
-  dismiss: { color: "#ffffff", fontSize: 12, marginTop: 8 },
-});

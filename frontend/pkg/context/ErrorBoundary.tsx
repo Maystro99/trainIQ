@@ -1,6 +1,7 @@
 import { Component, type ReactNode, type ErrorInfo } from "react";
 import { Button, Text, View } from "react-native";
 import { showError } from "../errors/errorService";
+import styles from "../css/ErrorBoundary";
 
 export class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -17,14 +18,7 @@ export class ErrorBoundary extends Component<
   render() {
     if (this.state.failed)
       return (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 24,
-          }}
-        >
+        <View style={styles.container}>
           <Text>This screen couldn't load.</Text>
           <Button
             title="Try again"

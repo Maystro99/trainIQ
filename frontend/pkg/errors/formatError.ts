@@ -11,13 +11,24 @@ const STATUS_ERRORS: Record<number, string> = {
 };
 
 export function FormatError(error: unknown, status?: number): string {
+  if (error && typeof error === "object" && "Resend" in error) {
+    if (status === 400 && error.Resend === "Please register again") {
+      return "Your registration is no longer available. Please register again.";
+    }
+    if (status === 403 && error.Resend === "Wait 30 seconds to resend") {
+      return "Please wait 30 seconds before requesting another code.";
+    }
+  }
   if (status && STATUS_ERRORS[status]) return STATUS_ERRORS[status];
-  if (error instanceof Error) return error.message || "Something went wrong. Please try again.";
+  if (error instanceof Error)
+    return error.message || "Something went wrong. Please try again.";
   if (typeof error === "string" && error.trim()) return error;
-  if (Array.isArray(error)) return error.map(value => FormatError(value)).join("\n");
+  if (Array.isArray(error))
+    return error.map((value) => FormatError(value)).join("\n");
   if (error && typeof error === "object") {
-    const values = Object.values(error).filter(value => value != null);
-    if (values.length) return values.map(value => FormatError(value)).join("\n");
+    const values = Object.values(error).filter((value) => value != null);
+    if (values.length)
+      return values.map((value) => FormatError(value)).join("\n");
   }
   return "Something went wrong. Please try again.";
 }

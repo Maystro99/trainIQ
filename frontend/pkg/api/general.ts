@@ -2,6 +2,16 @@ import { API_URL } from "../global/variables";
 import { showError } from "../errors/errorService";
 import { FormatError } from "../errors/formatError";
 
+export class APIError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = "APIError";
+  }
+}
+
 export const API = async (route: string, method = "PUT", data = {}) => {
   try {
     const url = `${API_URL.replace(/\/$/, "")}/${route.replace(/^\//, "")}`;
@@ -31,7 +41,8 @@ export const API = async (route: string, method = "PUT", data = {}) => {
           : FormatError(null, res.status),
       );
     }
-    if (!res.ok) throw new Error(FormatError(result, res.status));
+    if (!res.ok)
+      throw new APIError(FormatError(result, res.status), res.status);
     return result;
   } catch (error) {
     showError(error);

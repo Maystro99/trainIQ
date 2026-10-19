@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
+    "test:coach": "node --test tests/coach.test.cjs",
     "test:home": "node --test tests/home.test.cjs",
     "start": "expo start",
     "android": "expo start --android",

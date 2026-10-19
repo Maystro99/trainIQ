@@ -1,4 +1,4 @@
-import { Button, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
 import { useEffect, useRef, useState } from "react";
@@ -6,6 +6,9 @@ import { API, APIError } from "../api/general";
 import styles from "../css/Verify";
 import { showError } from "../errors/errorService";
 import { replacePage } from "../global/navigation";
+import AuthScreen from "../components/AuthScreen";
+import ActionButton from "../components/ActionButton";
+import { colors } from "../css/theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Verify">;
 const RESEND_COOLDOWN_MS = 30_000;
@@ -88,8 +91,10 @@ const Verify = ({ route }: Props) => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.description}>Enter the code sent to {email}</Text>
+    <AuthScreen
+      title="Check your inbox"
+      description={`Enter the 6-digit code sent to ${email ?? "your email"}.`}
+    >
       <TextInput
         accessibilityLabel="Verification code"
         placeholder="6-digit code"
@@ -100,16 +105,18 @@ const Verify = ({ route }: Props) => {
         textContentType="oneTimeCode"
         editable={!busy && !registerAgain && !!email}
         style={styles.input}
+        placeholderTextColor={colors.muted}
       />
-      <Button
+      <ActionButton
         title={pending === "verify" ? "Verifying…" : "Verify"}
         onPress={sendData}
         disabled={busy || registerAgain || !email}
+        busy={pending === "verify"}
       />
       <Text style={styles.description}>
         Didn't receive a code? Check your spam folder or request another.
       </Text>
-      <Button
+      <ActionButton
         title={
           pending === "resend"
             ? "Sending code…"
@@ -119,6 +126,8 @@ const Verify = ({ route }: Props) => {
         }
         onPress={resend}
         disabled={busy || cooldown > 0 || registerAgain || !email}
+        busy={pending === "resend"}
+        secondary
       />
       {message ? (
         <Text
@@ -134,13 +143,13 @@ const Verify = ({ route }: Props) => {
           <Text accessibilityRole="alert" style={styles.description}>
             Please register again to receive a new verification code.
           </Text>
-          <Button
+          <ActionButton
             title="Register again"
             onPress={() => replacePage("Register")}
           />
         </View>
       ) : null}
-    </View>
+    </AuthScreen>
   );
 };
 

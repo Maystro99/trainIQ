@@ -1,4 +1,4 @@
-import { NavigationContainer } from "@react-navigation/native";
+import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Login from "./pkg/pages/Login";
 import Register from "./pkg/pages/Register";
@@ -9,6 +9,10 @@ import { ErrorBoundary } from "./pkg/context/ErrorBoundary";
 import Profile from "./pkg/pages/Profile";
 import Home from "./pkg/pages/Home";
 import CreateProfile from "./pkg/pages/CreateProfile";
+import Plan from "./pkg/pages/Plan";
+import Progress from "./pkg/pages/Progress";
+import AICoach from "./pkg/pages/AICoach";
+import { colors } from "./pkg/css/theme";
 
 export type RootStackParamList = {
   Login: undefined;
@@ -17,6 +21,9 @@ export type RootStackParamList = {
   Profile: undefined;
   Home: undefined;
   CreateProfile: undefined;
+  Plan: undefined;
+  Progress: undefined;
+  AICoach: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -25,17 +32,46 @@ export default function App() {
   return (
     <ErrorProvider>
       <ErrorBoundary>
-        <NavigationContainer ref={navigationRef}>
+        <NavigationContainer
+          ref={navigationRef}
+          theme={{
+            ...DefaultTheme,
+            colors: {
+              ...DefaultTheme.colors,
+              primary: colors.primary,
+              background: colors.background,
+              card: colors.surface,
+              text: colors.text,
+              border: colors.border,
+            },
+          }}
+        >
           <Stack.Navigator
             initialRouteName="Login"
-            // screenOptions={{ headerShown: false }}
+            screenOptions={{
+              headerShadowVisible: false,
+              headerTintColor: colors.primary,
+              headerTitleStyle: { color: colors.text },
+              contentStyle: { backgroundColor: colors.background },
+            }}
           >
             <Stack.Screen name="Login" component={Login} />
             <Stack.Screen name="Register" component={Register} />
             <Stack.Screen name="Verify" component={Verify} />
-            <Stack.Screen name="Profile" component={Profile} />
-            <Stack.Screen name="Home" component={Home} />
-            <Stack.Screen name="CreateProfile" component={CreateProfile} />
+            <Stack.Group
+              screenOptions={{ headerShown: false, animation: "none" }}
+            >
+              <Stack.Screen name="Home" component={Home} />
+              <Stack.Screen name="Plan" component={Plan} />
+              <Stack.Screen name="Progress" component={Progress} />
+              <Stack.Screen name="AICoach" component={AICoach} />
+              <Stack.Screen name="Profile" component={Profile} />
+            </Stack.Group>
+            <Stack.Screen
+              name="CreateProfile"
+              component={CreateProfile}
+              options={{ title: "Create your profile" }}
+            />
           </Stack.Navigator>
         </NavigationContainer>
       </ErrorBoundary>

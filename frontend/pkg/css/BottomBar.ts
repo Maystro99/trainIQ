@@ -24,7 +24,6 @@ export default StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 6,
   },
-  active: { backgroundColor: colors.primarySoft },
   icon: {
     width: 24,
     height: 24,
@@ -37,5 +36,4 @@ export default StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
-  activeLabel: { color: colors.primary },
 });

@@ -31,7 +31,6 @@ export default function BottomBar({ active }: { active: TabName }) {
             }}
             style={({ pressed }) => [
               styles.tab,
-              active === tab.route && styles.active,
               pressed && { opacity: 0.65 },
             ]}
           >
@@ -39,11 +38,7 @@ export default function BottomBar({ active }: { active: TabName }) {
               name={tab.icon}
               color={active === tab.route ? colors.primary : colors.muted}
             />
-            <Text
-              style={[styles.label, active === tab.route && styles.activeLabel]}
-            >
-              {tab.label}
-            </Text>
+            <Text style={styles.label}>{tab.label}</Text>
           </Pressable>
         ))}
       </View>

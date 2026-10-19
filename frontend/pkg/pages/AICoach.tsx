@@ -1,13 +1,25 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable,
-  ScrollView, Text, TextInput, View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { APIError } from "../api/general";
 import {
-  CHAT_MESSAGE_LIMIT, CHAT_PAGE_SIZE, fetchChatHistory, mergeMessages,
-  messageLength, sendChatMessage, validMessage, type ChatMessage,
+  CHAT_MESSAGE_LIMIT,
+  CHAT_PAGE_SIZE,
+  fetchChatHistory,
+  mergeMessages,
+  messageLength,
+  sendChatMessage,
+  validMessage,
+  type ChatMessage,
 } from "../api/coach";
 import BottomBar from "../components/BottomBar";
 import Icon, { type IconName } from "../components/Icon";
@@ -17,10 +29,26 @@ import layout from "../css/Layout";
 import { colors } from "../css/theme";
 
 const suggestions: { title: string; question: string; icon: IconName }[] = [
-  { title: "Today's training", question: "What should I focus on in my next workout?", icon: "workout" },
-  { title: "Nutrition guidance", question: "How can I meet my daily protein and calorie targets?", icon: "plan" },
-  { title: "My progress", question: "Based on my recent logs, how am I progressing toward my goal?", icon: "progress" },
-  { title: "Recovery & rest", question: "How should I recover between my training days?", icon: "coach" },
+  {
+    title: "Today's training",
+    question: "What should I focus on in my next workout?",
+    icon: "workout",
+  },
+  {
+    title: "Nutrition guidance",
+    question: "How can I meet my daily protein and calorie targets?",
+    icon: "plan",
+  },
+  {
+    title: "My progress",
+    question: "Based on my recent logs, how am I progressing toward my goal?",
+    icon: "progress",
+  },
+  {
+    title: "Recovery & rest",
+    question: "How should I recover between my training days?",
+    icon: "coach",
+  },
 ];
 
 type Exchange = { message: string; reply?: string; time: string };
@@ -33,31 +61,55 @@ function sessionExpired(reason: unknown) {
   return false;
 }
 
-function Message({ sender, message, time, status }: {
-  sender: ChatMessage["sender"]; message: string; time: string; status?: string;
+function Message({
+  sender,
+  message,
+  time,
+  status,
+}: {
+  sender: ChatMessage["sender"];
+  message: string;
+  time: string;
+  status?: string;
 }) {
   const user = sender === "user";
   return (
     <View style={[styles.message, user && styles.userMessage]}>
-      <Text style={[styles.sender, user && styles.userSender]}>{user ? "YOU" : "TRAINIQ COACH"}</Text>
+      <Text style={[styles.sender, user && styles.userSender]}>
+        {user ? "YOU" : "TRAINIQ COACH"}
+      </Text>
       <View style={[styles.bubble, user && styles.userBubble]}>
         <Text selectable style={[styles.messageText, user && styles.userText]}>
-          {user ? message : message.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
-            part.startsWith("**") && part.endsWith("**")
-              ? <Text key={index} style={styles.bold}>{part.slice(2, -2)}</Text>
-              : part,
-          )}
+          {user
+            ? message
+            : message.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+                part.startsWith("**") && part.endsWith("**") ? (
+                  <Text key={index} style={styles.bold}>
+                    {part.slice(2, -2)}
+                  </Text>
+                ) : (
+                  part
+                ),
+              )}
         </Text>
       </View>
       <Text style={[styles.time, user && styles.userSender]}>
-        {status ?? new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+        {status ??
+          new Date(time).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
       </Text>
     </View>
   );
 }
 
 function dateLabel(time: string) {
-  return new Date(time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return new Date(time).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export default function AICoach() {
@@ -102,7 +154,9 @@ export default function AICoach() {
     } catch (reason) {
       if (mounted.current && !sessionExpired(reason)) {
         setSyncFailed(true);
-        setError("Your conversation couldn't be refreshed. Check your connection and try again.");
+        setError(
+          "Your conversation couldn't be refreshed. Check your connection and try again.",
+        );
       }
     } finally {
       busy.current = false;
@@ -113,7 +167,9 @@ export default function AICoach() {
   useEffect(() => {
     mounted.current = true;
     void refresh();
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, [refresh]);
 
   async function loadOlder() {
@@ -125,12 +181,18 @@ export default function AICoach() {
     try {
       const page = await fetchChatHistory(messages[0].id);
       if (!mounted.current) return;
-      if (page.length) prependPosition.current = { height: contentHeight.current, y: scrollY.current };
+      if (page.length)
+        prependPosition.current = {
+          height: contentHeight.current,
+          y: scrollY.current,
+        };
       setMessages((current) => mergeMessages(current, page));
       setHasOlder(page.length === CHAT_PAGE_SIZE);
     } catch (reason) {
       if (mounted.current && !sessionExpired(reason))
-        setError("Earlier messages couldn't be loaded. Try loading them again.");
+        setError(
+          "Earlier messages couldn't be loaded. Try loading them again.",
+        );
     } finally {
       busy.current = false;
       if (mounted.current) setLoadingOlder(false);
@@ -138,7 +200,14 @@ export default function AICoach() {
   }
 
   async function send() {
-    if (busy.current || !ready || exchange || syncFailed || !validMessage(draft)) return;
+    if (
+      busy.current ||
+      !ready ||
+      exchange ||
+      syncFailed ||
+      !validMessage(draft)
+    )
+      return;
     busy.current = true;
     setSending(true);
     setError("");
@@ -162,13 +231,17 @@ export default function AICoach() {
         needsHistory = false;
         setExchange(null);
         setDraft(message);
-        setError(status === 429
-          ? "Too many messages. Please wait before sending again. The coach allows up to 30 messages per hour."
-          : "Your message wasn't accepted. Check the text and try again.");
+        setError(
+          status === 429
+            ? "Too many messages. Please wait before sending again. The coach allows up to 30 messages per hour."
+            : "Your message wasn't accepted. Check the text and try again.",
+        );
       } else {
-        setError(status === 502 || status === 504
-          ? "Your message was saved, but the coach couldn't reply. You can ask again later; sending again counts as another message."
-          : "We couldn't confirm a reply. Check the conversation before sending again, as your message may already be saved.");
+        setError(
+          status === 502 || status === 504
+            ? "Your message was saved, but the coach couldn't reply. You can ask again later; sending again counts as another message."
+            : "We couldn't confirm a reply. Check the conversation before sending again, as your message may already be saved.",
+        );
       }
     } finally {
       // Reconcile saved IDs even after an uncertain POST. Never retry the POST.
@@ -183,7 +256,9 @@ export default function AICoach() {
         } catch (reason) {
           if (mounted.current && !sessionExpired(reason)) {
             setSyncFailed(true);
-            setError("We couldn't sync the saved conversation. Refresh it before sending another message.");
+            setError(
+              "We couldn't sync the saved conversation. Refresh it before sending another message.",
+            );
           }
         }
       }
@@ -192,58 +267,91 @@ export default function AICoach() {
     }
   }
 
-  const blocked = loading || loadingOlder || sending || !ready || syncFailed || !!exchange;
+  const blocked =
+    loading || loadingOlder || sending || !ready || syncFailed || !!exchange;
   const count = messageLength(draft);
   const canSend = !blocked && validMessage(draft);
   const empty = ready && !messages.length && !exchange;
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={layout.screen}>
-      <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
         <ScrollView
           ref={scroll}
           style={layout.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={100}
-          onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+          onScroll={({
+            nativeEvent: { contentOffset, contentSize, layoutMeasurement },
+          }) => {
             scrollY.current = contentOffset.y;
-            followLatest.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 100;
+            followLatest.current =
+              contentSize.height - contentOffset.y - layoutMeasurement.height <
+              100;
           }}
           onContentSizeChange={(_, height) => {
             contentHeight.current = height;
             if (prependPosition.current) {
               const previous = prependPosition.current;
               prependPosition.current = null;
-              scroll.current?.scrollTo({ y: previous.y + height - previous.height, animated: false });
-            } else if (followLatest.current) scroll.current?.scrollToEnd({ animated: false });
+              scroll.current?.scrollTo({
+                y: previous.y + height - previous.height,
+                animated: false,
+              });
+            } else if (followLatest.current)
+              scroll.current?.scrollToEnd({ animated: false });
           }}
         >
           <View style={styles.body}>
             <View style={styles.header}>
-              <View style={styles.avatar}><Icon name="coach" /></View>
+              <View style={styles.avatar}>
+                <Icon name="coach" />
+              </View>
               <View style={styles.headerCopy}>
-                <Text accessibilityRole="header" style={styles.title}>AI Coach</Text>
-                <Text style={styles.subtitle}>A little guidance. A stronger you.</Text>
+                <Text accessibilityRole="header" style={styles.title}>
+                  AI Coach
+                </Text>
+                <Text style={styles.subtitle}>
+                  A little guidance. A stronger you.
+                </Text>
               </View>
             </View>
 
             {loading && !ready ? (
               <View style={layout.centered}>
                 <ActivityIndicator size="large" color={colors.primary} />
-                <Text accessibilityLiveRegion="polite" style={layout.description}>Loading your conversation…</Text>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={layout.description}
+                >
+                  Loading your conversation…
+                </Text>
               </View>
             ) : null}
 
             {empty ? (
               <>
                 <View style={styles.hero}>
-                  <Text style={styles.heroLabel}>GUIDANCE BUILT AROUND YOU</Text>
-                  <Text accessibilityRole="header" style={styles.heroTitle}>Your goals. Your pace.{"\n"}Let's figure it out together.</Text>
-                  <Text style={styles.heroText}>Ask about your workouts, nutrition, or progress. Your coach uses your profile, plan, and recent logs to help you take the next step.</Text>
+                  <Text style={styles.heroLabel}>
+                    GUIDANCE BUILT AROUND YOU
+                  </Text>
+                  <Text accessibilityRole="header" style={styles.heroTitle}>
+                    Your goals. Your pace.{"\n"}Let's figure it out together.
+                  </Text>
+                  <Text style={styles.heroText}>
+                    Ask about your workouts, nutrition, or progress. Your coach
+                    uses your profile, plan, and recent logs to help you take
+                    the next step.
+                  </Text>
                 </View>
                 <View style={styles.suggestions}>
-                  <Text style={layout.sectionTitle}>Where would you like to start?</Text>
+                  <Text style={layout.sectionTitle}>
+                    Where would you like to start?
+                  </Text>
                   <View style={styles.suggestionGrid}>
                     {suggestions.map((item) => (
                       <Pressable
@@ -252,12 +360,20 @@ export default function AICoach() {
                         accessibilityLabel={item.question}
                         disabled={blocked}
                         accessibilityState={{ disabled: blocked }}
-                        onPress={() => { setDraft(item.question); input.current?.focus(); }}
-                        style={({ pressed }) => [styles.suggestion, pressed && layout.pressed]}
+                        onPress={() => {
+                          setDraft(item.question);
+                          input.current?.focus();
+                        }}
+                        style={({ pressed }) => [
+                          styles.suggestion,
+                          pressed && layout.pressed,
+                        ]}
                       >
                         <Icon name={item.icon} />
                         <Text style={styles.suggestionTitle}>{item.title}</Text>
-                        <Text style={styles.suggestionText}>{item.question}</Text>
+                        <Text style={styles.suggestionText}>
+                          {item.question}
+                        </Text>
                       </Pressable>
                     ))}
                   </View>
@@ -267,42 +383,116 @@ export default function AICoach() {
 
             {ready ? (
               <View style={styles.toolbar}>
-                <Text style={layout.sectionTitle}>{empty ? "Your space to ask" : "Your conversation"}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Refresh conversation" disabled={loading || loadingOlder || sending} accessibilityState={{ disabled: loading || loadingOlder || sending }} onPress={refresh} style={({ pressed }) => [styles.refresh, pressed && layout.pressed]}>
-                  <Text style={layout.link}>{loading ? "Refreshing…" : "Refresh"}</Text>
+                <Text style={layout.sectionTitle}>
+                  {empty ? "Your space to ask" : "Your conversation"}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Refresh conversation"
+                  disabled={loading || loadingOlder || sending}
+                  accessibilityState={{
+                    disabled: loading || loadingOlder || sending,
+                  }}
+                  onPress={refresh}
+                  style={({ pressed }) => [
+                    styles.refresh,
+                    pressed && layout.pressed,
+                  ]}
+                >
+                  <Text style={layout.link}>
+                    {loading ? "Refreshing…" : "Refresh"}
+                  </Text>
                 </Pressable>
               </View>
             ) : null}
 
             {hasOlder ? (
-              <Pressable accessibilityRole="button" disabled={loading || loadingOlder || sending || syncFailed} accessibilityState={{ disabled: loading || loadingOlder || sending || syncFailed }} onPress={loadOlder} style={layout.secondaryButton}>
-                <Text style={layout.link}>{loadingOlder ? "Loading…" : "Load earlier messages"}</Text>
+              <Pressable
+                accessibilityRole="button"
+                disabled={loading || loadingOlder || sending || syncFailed}
+                accessibilityState={{
+                  disabled: loading || loadingOlder || sending || syncFailed,
+                }}
+                onPress={loadOlder}
+                style={layout.secondaryButton}
+              >
+                <Text style={layout.link}>
+                  {loadingOlder ? "Loading…" : "Load earlier messages"}
+                </Text>
               </Pressable>
             ) : null}
 
             <View style={styles.thread}>
               {messages.map((item, index) => (
                 <Fragment key={item.id}>
-                  {index === 0 || dateLabel(item.created_at) !== dateLabel(messages[index - 1].created_at) ? <Text style={styles.date}>{dateLabel(item.created_at)}</Text> : null}
-                  <Message sender={item.sender} message={item.message} time={item.created_at} />
+                  {index === 0 ||
+                  dateLabel(item.created_at) !==
+                    dateLabel(messages[index - 1].created_at) ? (
+                    <Text style={styles.date}>
+                      {dateLabel(item.created_at)}
+                    </Text>
+                  ) : null}
+                  <Message
+                    sender={item.sender}
+                    message={item.message}
+                    time={item.created_at}
+                  />
                 </Fragment>
               ))}
-              {exchange ? <Message sender="user" message={exchange.message} time={exchange.time} status={sending ? "Sending…" : exchange.reply ? "Waiting to sync" : "Delivery unconfirmed"} /> : null}
-              {exchange?.reply ? <Message sender="assistant" message={exchange.reply} time={exchange.time} /> : null}
+              {exchange ? (
+                <Message
+                  sender="user"
+                  message={exchange.message}
+                  time={exchange.time}
+                  status={
+                    sending
+                      ? "Sending…"
+                      : exchange.reply
+                        ? "Waiting to sync"
+                        : "Delivery unconfirmed"
+                  }
+                />
+              ) : null}
+              {exchange?.reply ? (
+                <Message
+                  sender="assistant"
+                  message={exchange.reply}
+                  time={exchange.time}
+                />
+              ) : null}
               {sending && !exchange?.reply ? (
                 <View style={styles.thinking}>
                   <ActivityIndicator color={colors.primary} size="small" />
-                  <Text accessibilityLiveRegion="polite" style={styles.subtitle}>Your coach is thinking…</Text>
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    style={styles.subtitle}
+                  >
+                    Your coach is thinking…
+                  </Text>
                 </View>
               ) : null}
             </View>
 
             {error ? (
               <View style={styles.banner}>
-                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.bannerText}>{error}</Text>
+                <Text
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                  style={styles.bannerText}
+                >
+                  {error}
+                </Text>
                 {syncFailed || !ready ? (
-                  <Pressable accessibilityRole="button" disabled={loading || sending} accessibilityState={{ disabled: loading || sending }} onPress={refresh} style={layout.secondaryButton}>
-                    <Text style={layout.link}>{loading ? "Refreshing…" : "Refresh conversation"}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={loading || sending}
+                    accessibilityState={{ disabled: loading || sending }}
+                    onPress={refresh}
+                    style={layout.secondaryButton}
+                  >
+                    <Text style={layout.link}>
+                      {loading ? "Refreshing…" : "Refresh conversation"}
+                    </Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -327,13 +517,38 @@ export default function AICoach() {
                 editable={!sending}
                 style={styles.input}
               />
-              <Pressable accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: !canSend, busy: sending }} disabled={!canSend} onPress={send} style={({ pressed }) => [styles.send, !canSend && styles.disabled, pressed && layout.pressed]}>
-                {sending ? <ActivityIndicator size="small" color={colors.surface} /> : <Text style={styles.sendText}>↑</Text>}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Send message"
+                accessibilityState={{ disabled: !canSend, busy: sending }}
+                disabled={!canSend}
+                onPress={send}
+                style={({ pressed }) => [
+                  styles.send,
+                  !canSend && styles.disabled,
+                  pressed && layout.pressed,
+                ]}
+              >
+                {sending ? (
+                  <ActivityIndicator size="small" color={colors.surface} />
+                ) : (
+                  <Text style={styles.sendText}>↑</Text>
+                )}
               </Pressable>
             </View>
             <View style={styles.composerMeta}>
-              <Text style={styles.caption}>Based on your plan and recent activity.</Text>
-              <Text accessibilityLabel={`${count} of ${CHAT_MESSAGE_LIMIT} characters`} style={[styles.counter, count > CHAT_MESSAGE_LIMIT && layout.error]}>{count.toLocaleString()} / 2,000</Text>
+              <Text style={styles.caption}>
+                Based on your plan and recent activity.
+              </Text>
+              <Text
+                accessibilityLabel={`${count} of ${CHAT_MESSAGE_LIMIT} characters`}
+                style={[
+                  styles.counter,
+                  count > CHAT_MESSAGE_LIMIT && layout.error,
+                ]}
+              >
+                {count.toLocaleString()} / 2,000
+              </Text>
             </View>
           </View>
         </View>

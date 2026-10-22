@@ -27,3 +27,7 @@ func IsValidChatMessage(message string) bool {
 func IsValidChatHistory(limit int, before int64) bool {
 	return limit >= 1 && limit <= 100 && before >= 0
 }
+
+func IsValidChatUTCOffset(minutes *int) bool {
+	return minutes == nil || (*minutes >= -720 && *minutes <= 840)
+}

@@ -10,7 +10,7 @@ no new table or migration is needed. Chat reads and writes use MySQL directly.
 `POST /api/chat` with `Content-Type: application/json`:
 
 ```json
-{"message":"How should I adjust my workout for my goal?"}
+{"message":"How should I adjust my workout for my goal?","utc_offset_minutes":180}
 ```
 
 The existing success shape remains unchanged:
@@ -36,6 +36,11 @@ The existing success shape remains unchanged:
   another message and consumes another quota slot.
 - `OPENAI_API` remains supported, with `OPENAI_API_KEY` as a fallback. Missing
   configuration returns HTTP 503 before saving a message.
+- `utc_offset_minutes` is optional and must be an integer between -720 and 840,
+  measured east of UTC (Bahrain is 180). The app supplies the device's current
+  offset on every send. The server computes the current date and weekday from its
+  own clock using that offset; clients do not supply a date. Older clients that
+  omit the offset use UTC, explicitly marked as a fallback in the AI context.
 
 ## Read history
 
@@ -72,6 +77,15 @@ The prompt tells the model these limits and treats database text as data rather
 than instructions. Up to 20 previous messages (24 KB total) provide conversation
 context. The model remains `gpt-5.4-mini`, output is capped at 1,800 tokens, and
 OpenAI response storage is disabled via `store: false`.
+
+The coach is instructed to stay within fitness, general health, nutrition and
+TrainIQ guidance, and to decline unrelated tasks, including code or scripts even
+when framed as fitness projects. Replies should be concise and use short
+paragraphs, simple lists, occasional headings and bold emphasis. The chat screen
+renders headings, lists and bold text for both new and saved assistant replies.
+Each AI request also receives the current date, weekday and UTC offset in its
+instructions. The coach uses this fresh context to select today's workout day
+and exercises, including rest days, instead of guessing the weekday from history.
 
 Conversation history is supplied explicitly as described in the
 [official OpenAI documentation](https://developers.openai.com/api/docs/guides/conversation-state).

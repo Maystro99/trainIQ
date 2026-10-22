@@ -22,6 +22,7 @@ import {
   type ChatMessage,
 } from "../api/coach";
 import BottomBar from "../components/BottomBar";
+import CoachReply from "../components/CoachReply";
 import Icon, { type IconName } from "../components/Icon";
 import { replacePage } from "../global/navigation";
 import styles from "../css/AICoach";
@@ -79,19 +80,13 @@ function Message({
         {user ? "YOU" : "TRAINIQ COACH"}
       </Text>
       <View style={[styles.bubble, user && styles.userBubble]}>
-        <Text selectable style={[styles.messageText, user && styles.userText]}>
-          {user
-            ? message
-            : message.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
-                part.startsWith("**") && part.endsWith("**") ? (
-                  <Text key={index} style={styles.bold}>
-                    {part.slice(2, -2)}
-                  </Text>
-                ) : (
-                  part
-                ),
-              )}
-        </Text>
+        {user ? (
+          <Text selectable style={[styles.messageText, styles.userText]}>
+            {message}
+          </Text>
+        ) : (
+          <CoachReply message={message} />
+        )}
       </View>
       <Text style={[styles.time, user && styles.userSender]}>
         {status ??

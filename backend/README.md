@@ -784,10 +784,12 @@ Selectors must be nonnegative integers; supplying both nonzero returns 400. Miss
 Request:
 
 ```json
-{"message":"What exercises are in my plan today?"}
+{"message":"What exercises are in my plan today?","utc_offset_minutes":180}
 ```
 
 `message` is a required string, trimmed before validation. It must contain visible text, have at most 2,000 Unicode code points, and contain no control characters except newline, carriage return, and tab. The request body is limited to 32 KiB. Unknown fields and extra JSON values return 400; oversized bodies return 413. Do not send user IDs, roles, profiles, or conversation history.
+
+`utc_offset_minutes` is optional: an integer from -720 to 840, measured east of UTC (180 for Bahrain). The app sends its current device offset with each message. The backend uses its own clock to supply the current date and weekday to the AI in that offset, allowing it to select today's scheduled workout or rest day. Requests without an offset use an explicitly labeled UTC fallback.
 
 **200** (reply text varies):
 
@@ -804,7 +806,7 @@ Specific failures:
 | Status | JSON response | Meaning |
 | --- | --- | --- |
 | 400 | `{"Chatbot":"Invalid JSON"}` | Decode/unknown-field/extra-value error |
-| 400 | `{"Chatbot":"Invalid Request Input"}` | Invalid message |
+| 400 | `{"Chatbot":"Invalid Request Input"}` | Invalid message or UTC offset |
 | 413 | `{"Chatbot":"Request body is too large"}` | Body exceeds limit |
 | 429 | `{"Chatbot":"Limit reached: 30 messages per hour. Please try again later."}` | Chat quota; includes `Retry-After: 3600` |
 | 503 | `{"Chatbot":"Chat service is not configured"}` | No configured API key; message not saved |

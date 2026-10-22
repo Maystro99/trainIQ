@@ -28,14 +28,15 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var request struct {
-		Message string `json:"message"`
+		Message          string `json:"message"`
+		UTCOffsetMinutes *int   `json:"utc_offset_minutes"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, global.ChatRequestLimit)
 	if err := responses.StrictJsonRequest(w, r, path, &request); err != nil {
 		return
 	}
 	request.Message = strings.TrimSpace(request.Message)
-	if !validators.IsValidChatMessage(request.Message) {
+	if !validators.IsValidChatMessage(request.Message) || !validators.IsValidChatUTCOffset(request.UTCOffsetMinutes) {
 		responses.InvalidRequest(w, path)
 		return
 	}
@@ -74,7 +75,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	reply, err := helpers.CreateChatReply(ctx, key, snapshot, history, request.Message)
+	reply, err := helpers.CreateChatReply(ctx, key, snapshot, history, request.Message, request.UTCOffsetMinutes)
 	if err != nil {
 		status := http.StatusBadGateway
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {

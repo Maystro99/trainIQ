@@ -47,7 +47,11 @@ export async function sendChatMessage(message: string): Promise<string> {
   if (!validMessage(message)) {
     throw new Error("Enter a message with 1–2,000 characters and no unsupported control characters.");
   }
-  const result = await API("/chat", "POST", { message: message.trim() });
+  const result = await API("/chat", "POST", {
+    message: message.trim(),
+    // Read on every send so travel and daylight-saving changes are reflected.
+    utc_offset_minutes: -new Date().getTimezoneOffset(),
+  });
   if (typeof result?.Chatbot !== "string" || !result.Chatbot.trim()) {
     throw new Error("The coach returned an unexpected reply. Refresh your conversation to check whether it was saved.");
   }

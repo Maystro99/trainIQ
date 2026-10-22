@@ -10,7 +10,7 @@ const tabs: { route: TabName; label: string; icon: IconName }[] = [
   { route: "Home", label: "Home", icon: "home" },
   { route: "Plan", label: "Plan", icon: "plan" },
   { route: "Progress", label: "Progress", icon: "progress" },
-  { route: "AICoach", label: "AI Coach", icon: "coach" },
+  { route: "AICoach", label: "TIKO", icon: "coach" },
   { route: "Profile", label: "Profile", icon: "profile" },
 ];
 

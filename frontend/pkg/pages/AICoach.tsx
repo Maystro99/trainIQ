@@ -77,7 +77,7 @@ function Message({
   return (
     <View style={[styles.message, user && styles.userMessage]}>
       <Text style={[styles.sender, user && styles.userSender]}>
-        {user ? "YOU" : "TRAINIQ COACH"}
+        {user ? "YOU" : "TIKO"}
       </Text>
       <View style={[styles.bubble, user && styles.userBubble]}>
         {user ? (
@@ -240,13 +240,13 @@ export default function AICoach() {
         setDraft(message);
         setError(
           status === 429
-            ? "Too many messages. Please wait before sending again. The coach allows up to 30 messages per hour."
+            ? "Too many messages. Please wait before sending again. TIKO allows up to 30 messages per hour."
             : "Your message wasn't accepted. Check the text and try again.",
         );
       } else {
         setError(
           status === 502 || status === 504
-            ? "Your message was saved, but the coach couldn't reply. You can ask again later; sending again counts as another message."
+            ? "Your message was saved, but TIKO couldn't reply. You can ask again later; sending again counts as another message."
             : "We couldn't confirm a reply. Check the conversation before sending again, as your message may already be saved.",
         );
       }
@@ -329,7 +329,7 @@ export default function AICoach() {
               </View>
               <View style={styles.headerCopy}>
                 <Text accessibilityRole="header" style={styles.title}>
-                  AI Coach
+                  TIKO
                 </Text>
                 <Text style={styles.subtitle}>
                   A little guidance. A stronger you.
@@ -359,7 +359,7 @@ export default function AICoach() {
                     Your goals. Your pace.{"\n"}Let's figure it out together.
                   </Text>
                   <Text style={styles.heroText}>
-                    Ask about your workouts, nutrition, or progress. Your coach
+                    Ask about your workouts, nutrition, or progress. TIKO
                     uses your profile, plan, and recent logs to help you take
                     the next step.
                   </Text>
@@ -458,7 +458,7 @@ export default function AICoach() {
                     accessibilityLiveRegion="polite"
                     style={styles.subtitle}
                   >
-                    Your coach is thinking…
+                    TIKO is thinking…
                   </Text>
                 </View>
               ) : null}
@@ -496,9 +496,9 @@ export default function AICoach() {
             <View style={[styles.composer, focused && styles.composerFocused]}>
               <TextInput
                 ref={input}
-                accessibilityLabel="Message your AI Coach"
+                accessibilityLabel="Message TIKO"
                 accessibilityHint="Ask about your training, nutrition, or progress. Use the send button to submit."
-                placeholder="Ask your coach anything…"
+                placeholder="Ask TIKO anything…"
                 placeholderTextColor={colors.muted}
                 value={draft}
                 onChangeText={setDraft}

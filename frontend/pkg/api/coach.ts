@@ -53,7 +53,7 @@ export async function sendChatMessage(message: string): Promise<string> {
     utc_offset_minutes: -new Date().getTimezoneOffset(),
   });
   if (typeof result?.Chatbot !== "string" || !result.Chatbot.trim()) {
-    throw new Error("The coach returned an unexpected reply. Refresh your conversation to check whether it was saved.");
+    throw new Error("TIKO returned an unexpected reply. Refresh your conversation to check whether it was saved.");
   }
   return result.Chatbot;
 }

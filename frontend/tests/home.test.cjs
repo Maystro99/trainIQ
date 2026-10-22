@@ -22,6 +22,7 @@ function loadTypeScript(file, imports = {}) {
 }
 
 const helpers = loadTypeScript("pkg/global/home.ts");
+const exerciseHelpers = loadTypeScript("pkg/global/exercise.ts");
 class APIError extends Error {
   constructor(status) {
     super(`HTTP ${status}`);
@@ -190,7 +191,7 @@ test("workout history follows pagination instead of undercounting a full first p
   assert.equal(result.workouts.length, 101);
 });
 
-test("workout details join scheduled prescriptions to exercise names in exercise order", async () => {
+test("workout details keep prescriptions, instructions, equipment and videos together in exercise order", async () => {
   const api = homeAPI(async (route, method, data) => {
     assert.equal(method, "QUERY");
     if (route === "/workout/day/exercises") {
@@ -207,6 +208,11 @@ test("workout details join scheduled prescriptions to exercise names in exercise
         Exercises: {
           Name: `Exercise ${data.id}`,
           Instructions: "Controlled movement",
+          MuscleGroup: "Chest",
+          Equipment: "Dumbbells",
+          Difficulty: "Beginner",
+          VideoURL:
+            data.id === 11 ? "https://www.youtube.com/watch?v=example" : "",
         },
       };
   });
@@ -215,4 +221,55 @@ test("workout details join scheduled prescriptions to exercise names in exercise
     exercises.map((exercise) => exercise.Name),
     ["Exercise 11", "Exercise 10"],
   );
+  assert.equal(exercises[0].Instructions, "Controlled movement");
+  assert.equal(exercises[0].MuscleGroup, "Chest");
+  assert.equal(exercises[0].Equipment, "Dumbbells");
+  assert.equal(exercises[0].Difficulty, "Beginner");
+  assert.equal(
+    exercises[0].VideoURL,
+    "https://www.youtube.com/watch?v=example",
+  );
+  assert.equal(exercises[1].VideoURL, "");
+});
+
+test("exercise guides show the assigned strength or cardio prescription", () => {
+  assert.equal(
+    exerciseHelpers.exercisePrescription({
+      Minutes: "",
+      SetsCount: 3,
+      RepsText: "8-12",
+      RestSeconds: 90,
+    }),
+    "3 sets · 8-12 reps · 90s rest",
+  );
+  assert.equal(
+    exerciseHelpers.exercisePrescription({
+      Minutes: "30-45",
+      SetsCount: 0,
+      RepsText: "",
+      RestSeconds: 0,
+    }),
+    "30-45 min",
+  );
+});
+
+test("video links accept web URLs and handle absent or unsupported links", () => {
+  assert.equal(
+    exerciseHelpers.exerciseVideoURL(
+      " https://www.youtube.com/watch?v=example ",
+    ),
+    "https://www.youtube.com/watch?v=example",
+  );
+  assert.equal(
+    exerciseHelpers.exerciseVideoURL("http://example.com/video"),
+    "http://example.com/video",
+  );
+  for (const value of [
+    "",
+    "not a link",
+    "javascript:alert(1)",
+    "file:///tmp/video",
+    "data:text/html,video",
+  ])
+    assert.equal(exerciseHelpers.exerciseVideoURL(value), null);
 });

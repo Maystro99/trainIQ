@@ -155,6 +155,15 @@ export default StyleSheet.create({
     borderRadius: 20,
     overflow: "hidden",
   },
+  sheetHeader: {
+    padding: 22,
+    paddingBottom: 16,
+    gap: 8,
+    flexShrink: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  sheetScroll: { flexShrink: 1 },
   sheetContent: { padding: 22, gap: 20 },
   close: {
     minHeight: 44,

@@ -17,11 +17,15 @@ export default function Sheet({
   children,
   onClose,
   busy = false,
+  contentKey,
+  headerContent,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   busy?: boolean;
+  contentKey?: string | number;
+  headerContent?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   return (
@@ -44,10 +48,7 @@ export default function Sheet({
         ]}
       >
         <View style={styles.sheet} accessibilityViewIsModal>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.sheetContent}
-          >
+          <View style={styles.sheetHeader}>
             <View style={layout.row}>
               <Text
                 accessibilityRole="header"
@@ -66,6 +67,14 @@ export default function Sheet({
                 <Text style={styles.closeText}>×</Text>
               </Pressable>
             </View>
+            {headerContent}
+          </View>
+          <ScrollView
+            key={contentKey}
+            style={styles.sheetScroll}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.sheetContent}
+          >
             {children}
           </ScrollView>
         </View>

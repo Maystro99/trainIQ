@@ -89,7 +89,11 @@ export async function fetchWorkoutExercises(
       return {
         ...exercise,
         Name: info.Name,
-        Instructions: info.Instructions,
+        Instructions: info.Instructions ?? "",
+        MuscleGroup: info.MuscleGroup ?? "",
+        Equipment: info.Equipment ?? "",
+        Difficulty: info.Difficulty ?? "",
+        VideoURL: info.VideoURL ?? "",
       } as ExerciseDetails;
     }),
   );

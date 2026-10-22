@@ -42,6 +42,10 @@ export type ScheduledExercise = {
 export type ExerciseDetails = ScheduledExercise & {
   Name: string;
   Instructions: string;
+  MuscleGroup: string;
+  Equipment: string;
+  Difficulty: string;
+  VideoURL: string;
 };
 
 export function readable(value: string) {

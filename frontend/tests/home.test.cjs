@@ -33,21 +33,25 @@ const profile = { weight: 80, target_weight: 70, training_days: 3 };
 const plan = { DailyCalories: 2000, Protien: 140, Carb: 220, Fat: 62 };
 
 function homeAPI(override = async () => undefined) {
+  const request = async (route, method, data) => {
+    const result = await override(route, method, data);
+    if (result !== undefined) return result;
+    return {
+      "/profile": { Profile: profile },
+      "/plan": { Plan: plan },
+      "/workout/days": { WorkoutDays: [] },
+      "/logs/weight": { WeightLogs: [] },
+      "/logs/workout": { WorkoutLogs: [] },
+    }[route];
+  };
   return loadTypeScript("pkg/api/home.ts", {
     "../global/home": helpers,
+    "./exercises": loadTypeScript("pkg/api/exercises.ts", {
+      "./general": { API: request },
+    }),
     "./general": {
       APIError,
-      API: async (route, method, data) => {
-        const result = await override(route, method, data);
-        if (result !== undefined) return result;
-        return {
-          "/profile": { Profile: profile },
-          "/plan": { Plan: plan },
-          "/workout/days": { WorkoutDays: [] },
-          "/logs/weight": { WeightLogs: [] },
-          "/logs/workout": { WorkoutLogs: [] },
-        }[route];
-      },
+      API: request,
     },
   });
 }
@@ -150,6 +154,23 @@ test("a failed metric preserves the profile and other available dashboard data",
   assert.equal(result.incomplete, true);
 });
 
+test("malformed dashboard sections remain unavailable instead of crashing the screen or inventing empty data", async () => {
+  for (const [route, body, section] of [
+    ["/workout/days", { WorkoutDays: {} }, "days"],
+    ["/logs/weight", { WeightLogs: {} }, "weights"],
+    ["/logs/workout", { WorkoutLogs: {} }, "workouts"],
+    ["/logs/weight", {}, "weights"],
+    ["/workout/days", { WorkoutDays: [null] }, "days"],
+    ["/logs/weight", { WeightLogs: [{ ID: 1, Weight: "bad", LogDate: "2026-10-22" }] }, "weights"],
+    ["/plan", {}, "plan"],
+  ]) {
+    const result = await homeAPI(async (path) => path === route ? body : undefined).fetchHome();
+    assert.equal(result[section], null, route);
+    assert.equal(result.incomplete, true, route);
+    assert.deepEqual(result.profile, profile);
+  }
+});
+
 test("missing profiles and expired sessions propagate so navigation can recover", async () => {
   await assert.rejects(
     homeAPI(async (route) => {
@@ -171,6 +192,7 @@ test("workout history follows pagination instead of undercounting a full first p
     ID: 200 - index,
     CompletedDate: today,
     WorkoutDayID: index + 1,
+    DurationMinutes: 30,
   }));
   const calls = [];
   const api = homeAPI(async (route, method, data) => {
@@ -180,7 +202,7 @@ test("workout history follows pagination instead of undercounting a full first p
       WorkoutLogs:
         data.before === 0
           ? page
-          : [{ ID: 100, CompletedDate: today, WorkoutDayID: 101 }],
+          : [{ ID: 100, CompletedDate: today, WorkoutDayID: 101, DurationMinutes: 30 }],
     };
   });
   const result = await api.fetchHome();
@@ -206,6 +228,7 @@ test("workout details keep prescriptions, instructions, equipment and videos tog
     if (route === "/exercise")
       return {
         Exercises: {
+          ID: data.id,
           Name: `Exercise ${data.id}`,
           Instructions: "Controlled movement",
           MuscleGroup: "Chest",

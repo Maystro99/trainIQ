@@ -7,7 +7,9 @@ async function optionalPlan<T>(
   envelope: string,
 ): Promise<T | null> {
   try {
-    const value = (await API(route, "QUERY"))?.[envelope];
+    const value = (await API(route, "QUERY", {}, { reportErrors: false }))?.[
+      envelope
+    ];
     if (!value || typeof value !== "object" || Array.isArray(value))
       throw new Error("Your plan couldn't be read. Please try again.");
     return value as T;

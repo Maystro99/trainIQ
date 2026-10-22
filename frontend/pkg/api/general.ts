@@ -12,7 +12,12 @@ export class APIError extends Error {
   }
 }
 
-export const API = async (route: string, method = "PUT", data = {}) => {
+export const API = async (
+  route: string,
+  method = "PUT",
+  data = {},
+  options: { reportErrors?: boolean } = {},
+) => {
   try {
     const url = `${API_URL.replace(/\/$/, "")}/${route.replace(/^\//, "")}`;
     let res: Response;
@@ -35,17 +40,16 @@ export const API = async (route: string, method = "PUT", data = {}) => {
     try {
       result = text ? JSON.parse(text) : null;
     } catch {
+      if (!res.ok) throw new APIError(FormatError(null, res.status), res.status);
       throw new Error(
-        res.ok
-          ? "The server returned an unexpected response. Please try again."
-          : FormatError(null, res.status),
+        "The server returned an unexpected response. Please try again.",
       );
     }
     if (!res.ok)
       throw new APIError(FormatError(result, res.status), res.status);
     return result;
   } catch (error) {
-    showError(error);
+    if (options.reportErrors !== false) showError(error);
     throw error;
   }
 };

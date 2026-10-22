@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRoute } from "@react-navigation/native";
 import { replacePage } from "../global/navigation";
 import styles from "../css/BottomBar";
 import { colors } from "../css/theme";
@@ -16,6 +17,7 @@ const tabs: { route: TabName; label: string; icon: IconName }[] = [
 
 export default function BottomBar({ active }: { active: TabName }) {
   const insets = useSafeAreaInsets();
+  const currentRoute = useRoute();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       <View style={styles.tabs} accessibilityRole="tablist">
@@ -27,12 +29,10 @@ export default function BottomBar({ active }: { active: TabName }) {
             accessibilityState={{ selected: active === tab.route }}
             aria-selected={active === tab.route}
             onPress={() => {
-              if (active !== tab.route) replacePage(tab.route);
+              if (active !== tab.route || currentRoute.name !== tab.route)
+                replacePage(tab.route);
             }}
-            style={({ pressed }) => [
-              styles.tab,
-              pressed && { opacity: 0.65 },
-            ]}
+            style={({ pressed }) => [styles.tab, pressed && { opacity: 0.65 }]}
           >
             <Icon
               name={tab.icon}

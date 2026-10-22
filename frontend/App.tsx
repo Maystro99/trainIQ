@@ -12,6 +12,7 @@ import CreateProfile from "./pkg/pages/CreateProfile";
 import Plan from "./pkg/pages/Plan";
 import Progress from "./pkg/pages/Progress";
 import AICoach from "./pkg/pages/AICoach";
+import Exercises from "./pkg/pages/Exercises";
 import { colors } from "./pkg/css/theme";
 
 export type RootStackParamList = {
@@ -24,6 +25,7 @@ export type RootStackParamList = {
   Plan: undefined;
   Progress: undefined;
   AICoach: undefined;
+  Exercises: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -65,6 +67,7 @@ export default function App() {
               <Stack.Screen name="Plan" component={Plan} />
               <Stack.Screen name="Progress" component={Progress} />
               <Stack.Screen name="AICoach" component={AICoach} />
+              <Stack.Screen name="Exercises" component={Exercises} />
               <Stack.Screen name="Profile" component={Profile} />
             </Stack.Group>
             <Stack.Screen

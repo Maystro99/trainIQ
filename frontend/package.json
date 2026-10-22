@@ -3,9 +3,15 @@
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
+    "test:native": "jest --runInBand",
+    "test:unit": "node --test tests/*.test.cjs",
+    "test:native:coverage": "jest --runInBand --coverage",
     "test:coach": "node --test tests/coach.test.cjs",
     "test:home": "node --test tests/home.test.cjs",
     "test:plan": "node --test tests/plan.test.cjs",
+    "test:progress": "node --test tests/progress.test.cjs",
+    "test:activity": "node --test tests/activity.test.cjs",
+    "test": "npm run test:unit && npm run test:native",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
@@ -15,7 +21,7 @@
     "@react-native-picker/picker": "2.11.4",
     "@react-navigation/native": "^7.5.0",
     "@react-navigation/native-stack": "^7.20.0",
-    "expo": "^57.0.27",
+    "expo": "~57.0.31",
     "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -25,7 +31,11 @@
     "react-native-web": "^0.21.0"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "0.86.3",
+    "@testing-library/react-native": "^13.3.3",
     "@types/react": "~19.2.4",
+    "jest": "^29.7.0",
+    "react-test-renderer": "19.2.3",
     "typescript": "~6.0.3"
   },
   "private": true

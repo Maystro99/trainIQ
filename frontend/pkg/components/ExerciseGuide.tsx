@@ -7,15 +7,21 @@ import {
   View,
 } from "react-native";
 import { exercisePrescription, exerciseVideoURL } from "../global/exercise";
-import { type ExerciseDetails, readable } from "../global/home";
+import {
+  type ExerciseInfo,
+  type ScheduledExercise,
+  readable,
+} from "../global/home";
 import styles from "../css/WorkoutDetails";
 import layout from "../css/Layout";
 import { colors } from "../css/theme";
 
 export default function ExerciseGuide({
   exercise,
+  prescription,
 }: {
-  exercise: ExerciseDetails;
+  exercise: ExerciseInfo;
+  prescription?: ScheduledExercise;
 }) {
   const [opening, setOpening] = useState(false);
   const [videoError, setVideoError] = useState(false);
@@ -36,12 +42,14 @@ export default function ExerciseGuide({
 
   return (
     <>
-      <View style={styles.prescription}>
-        <Text style={styles.prescriptionLabel}>IN YOUR WORKOUT</Text>
-        <Text style={styles.prescriptionValue}>
-          {exercisePrescription(exercise)}
-        </Text>
-      </View>
+      {prescription ? (
+        <View style={styles.prescription}>
+          <Text style={styles.prescriptionLabel}>IN YOUR WORKOUT</Text>
+          <Text style={styles.prescriptionValue}>
+            {exercisePrescription(prescription)}
+          </Text>
+        </View>
+      ) : null}
 
       {[
         { label: "Muscle group", value: exercise.MuscleGroup },

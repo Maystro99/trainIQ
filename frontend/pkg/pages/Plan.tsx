@@ -166,6 +166,11 @@ export default function Plan() {
           ) : null}
 
           <View style={styles.section}>
+            <ActionButton
+              title="Explore the exercise library"
+              onPress={() => replacePage("Exercises")}
+              secondary
+            />
             <View style={styles.sectionHeader}>
               <Text accessibilityRole="header" style={layout.sectionTitle}>
                 Weekly training
@@ -412,6 +417,7 @@ export default function Plan() {
           key={details.ID}
           day={details}
           onClose={() => setDetails(null)}
+          onChanged={() => void load()}
         />
       ) : null}
     </Screen>

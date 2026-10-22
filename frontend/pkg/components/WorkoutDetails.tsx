@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { fetchWorkoutExercises } from "../api/home";
+import { APIError } from "../api/general";
+import { replacePage } from "../global/navigation";
 import {
   readable,
   type ExerciseDetails,
@@ -12,18 +14,31 @@ import layout from "../css/Layout";
 import { colors } from "../css/theme";
 import Sheet from "./Sheet";
 import ExerciseGuide from "./ExerciseGuide";
+import ActionButton from "./ActionButton";
+import WorkoutLogForm from "./WorkoutLogForm";
+import ActivityHistoryList from "./ActivityHistoryList";
+import WorkoutSession from "./WorkoutSession";
 
 export default function WorkoutDetails({
   day,
   onClose,
+  onChanged,
 }: {
   day: WorkoutDay;
   onClose: () => void;
+  onChanged?: () => void;
 }) {
   const [exercises, setExercises] = useState<ExerciseDetails[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<ExerciseDetails | null>(null);
+  const [activity, setActivity] = useState<"record" | "history" | null>(null);
+  const [session, setSession] = useState<number | null>(null);
+  const [sessionView, setSessionView] = useState<"session" | "library">(
+    "session",
+  );
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
   useEffect(() => {
     let active = true;
     setError(false);
@@ -33,8 +48,11 @@ export default function WorkoutDetails({
       .then((result) => {
         if (active) setExercises(result);
       })
-      .catch(() => {
-        if (active) setError(true);
+      .catch((reason) => {
+        if (!active) return;
+        if (reason instanceof APIError && reason.status === 401)
+          replacePage("Login");
+        else setError(true);
       });
     return () => {
       active = false;
@@ -44,17 +62,33 @@ export default function WorkoutDetails({
   return (
     <Sheet
       title={selected ? selected.Name : `${readable(day.FocusArea)} workout`}
-      contentKey={selected?.ID ?? "workout"}
-      onClose={selected ? () => setSelected(null) : onClose}
+      contentKey={
+        selected?.ID ??
+        (session ? `${session}:${sessionView}` : (activity ?? "workout"))
+      }
+      busy={busy}
+      onClose={onClose}
       headerContent={
-        selected ? (
+        selected || activity ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back to workout exercises"
-            onPress={() => setSelected(null)}
+            accessibilityLabel={
+              session ? "Back to workout history" : "Back to workout exercises"
+            }
+            disabled={busy}
+            onPress={() => {
+              if (session) setSession(null);
+              else {
+                setSelected(null);
+                setActivity(null);
+                setSaved(false);
+              }
+            }}
             style={({ pressed }) => [styles.back, pressed && layout.pressed]}
           >
-            <Text style={layout.link}>‹ Back to workout</Text>
+            <Text style={layout.link}>
+              {session ? "‹ Back to workout history" : "‹ Back to workout"}
+            </Text>
           </Pressable>
         ) : (
           <Text style={layout.description}>
@@ -63,10 +97,49 @@ export default function WorkoutDetails({
         )
       }
     >
-      {selected ? (
-        <ExerciseGuide exercise={selected} />
+      {session ? (
+        <WorkoutSession
+          id={session}
+          onBusy={setBusy}
+          onViewChange={setSessionView}
+        />
+      ) : activity === "record" ? (
+        <WorkoutLogForm
+          day={day}
+          onBusy={setBusy}
+          onSaved={() => {
+            setSaved(true);
+            setActivity("history");
+            onChanged?.();
+          }}
+        />
+      ) : activity === "history" ? (
+        <>
+          {saved ? (
+            <Text accessibilityLiveRegion="polite" style={styles.success}>
+              Workout saved. Open its session below to record your exercise
+              sets.
+            </Text>
+          ) : null}
+          <ActivityHistoryList
+            kind="workouts"
+            dayId={day.ID}
+            onSelect={setSession}
+          />
+        </>
+      ) : selected ? (
+        <ExerciseGuide exercise={selected} prescription={selected} />
       ) : (
         <>
+          <ActionButton
+            title="Log completed workout"
+            onPress={() => setActivity("record")}
+          />
+          <ActionButton
+            title="View this workout's history"
+            onPress={() => setActivity("history")}
+            secondary
+          />
           {!exercises && !error ? (
             <ActivityIndicator
               accessibilityLabel="Loading exercises"

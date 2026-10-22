@@ -492,7 +492,11 @@ const Home = () => {
         />
       ) : null}
       {showWorkout && today ? (
-        <WorkoutDetails day={today} onClose={() => setShowWorkout(false)} />
+        <WorkoutDetails
+          day={today}
+          onClose={() => setShowWorkout(false)}
+          onChanged={() => void load()}
+        />
       ) : null}
     </Screen>
   );

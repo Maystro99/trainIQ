@@ -1,4 +1,5 @@
 export type ProfileData = {
+  UserID?: number;
   age: number;
   gender: string;
   height: number;
@@ -17,7 +18,13 @@ export type NutritionPlan = {
   Carb: number;
   Fat: number;
 };
-export type WeightLog = { ID: number; Weight: number; LogDate: string };
+export type WeightLog = {
+  ID: number;
+  Weight: number;
+  LogDate: string;
+  Note?: string;
+  TimeStamp?: string;
+};
 export type WorkoutDay = {
   ID: number;
   DayName: string;
@@ -29,6 +36,8 @@ export type WorkoutLog = {
   WorkoutDayID: number;
   CompletedDate: string;
   DurationMinutes: number;
+  TimeStamp?: string;
+  Note?: string;
 };
 export type ScheduledExercise = {
   ID: number;
@@ -39,14 +48,17 @@ export type ScheduledExercise = {
   ExerciseOrder: number;
   Minutes: string;
 };
-export type ExerciseDetails = ScheduledExercise & {
+export type ExerciseInfo = {
   Name: string;
   Instructions: string;
   MuscleGroup: string;
   Equipment: string;
   Difficulty: string;
   VideoURL: string;
+  ExerciseType?: string;
 };
+export type CatalogExercise = ExerciseInfo & { ID: number };
+export type ExerciseDetails = ScheduledExercise & ExerciseInfo;
 
 export function readable(value: string) {
   return value

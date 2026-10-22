@@ -6,7 +6,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { API } from "../api/general";
+import { API, APIError } from "../api/general";
+import { resetPage } from "../global/navigation";
 import { validWeight } from "../global/home";
 import styles from "../css/Home";
 import layout from "../css/Layout";
@@ -16,9 +17,11 @@ import Sheet from "./Sheet";
 export default function WeightCheckIn({
   onClose,
   onSaved,
+  defaultNote = "Home check-in",
 }: {
   onClose: () => void;
   onSaved: () => void;
+  defaultNote?: string;
 }) {
   const [weight, setWeight] = useState("");
   const [note, setNote] = useState("");
@@ -38,13 +41,24 @@ export default function WeightCheckIn({
     setSaving(true);
     setError("");
     try {
-      await API("/logs/weight", "POST", {
-        weight: Number(weight),
-        note: note.trim() || "Home check-in",
-      });
+      await API(
+        "/logs/weight",
+        "POST",
+        { weight: Number(weight), note: note.trim() || defaultNote },
+        { reportErrors: false },
+      );
       onSaved();
-    } catch {
-      setError("Your check-in couldn't be saved. Please try again.");
+    } catch (reason) {
+      if (reason instanceof APIError && reason.status === 401) {
+        resetPage("Login");
+        return;
+      }
+      setError(
+        reason instanceof APIError &&
+          [400, 403, 404, 413, 429].includes(reason.status)
+          ? "Your check-in wasn't saved. Check the details and try again."
+          : "We couldn't confirm that your check-in was saved. Check your weight history before submitting again.",
+      );
       submitting.current = false;
       setSaving(false);
     }

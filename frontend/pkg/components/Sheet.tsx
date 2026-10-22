@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -28,6 +28,10 @@ export default function Sheet({
   headerContent?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ScrollView>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [contentKey]);
   return (
     <Modal
       visible
@@ -70,7 +74,7 @@ export default function Sheet({
             {headerContent}
           </View>
           <ScrollView
-            key={contentKey}
+            ref={scroll}
             style={styles.sheetScroll}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.sheetContent}

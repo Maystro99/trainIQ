@@ -1,4 +1,5 @@
 import { API, APIError } from "./general";
+import { fetchCatalogExercise } from "./exercises";
 import {
   weekDates,
   type ExerciseDetails,
@@ -19,14 +20,26 @@ export type HomeData = {
   incomplete: boolean;
 };
 
+function readList<T>(value: unknown, valid: (row: T) => boolean): T[] {
+  if (!Array.isArray(value) || !value.every((row) => row && valid(row)))
+    throw new Error("Your overview data couldn't be read. Please try again.");
+  return value as T[];
+}
+
 async function fetchWeeklyLogs(): Promise<WorkoutLog[]> {
   const logs: WorkoutLog[] = [];
   const monday = weekDates()[0];
   let before = 0;
   while (true) {
-    const page: WorkoutLog[] =
+    const page = readList<WorkoutLog>(
       (await API("/logs/workout", "QUERY", { limit: 100, before }))
-        .WorkoutLogs ?? [];
+        ?.WorkoutLogs,
+      (row) =>
+        Number.isSafeInteger(row.ID) &&
+        row.ID > 0 &&
+        typeof row.CompletedDate === "string" &&
+        Number.isFinite(row.DurationMinutes),
+    );
     logs.push(...page);
     // The API creates dates on insertion and orders logs by descending ID.
     if (
@@ -47,12 +60,36 @@ export async function fetchHome(): Promise<HomeData> {
   if (!profile)
     throw new Error("Your profile couldn't be loaded. Please try again.");
   const results = await Promise.allSettled([
-    API("/plan", "QUERY").then((result) => result.Plan as NutritionPlan),
-    API("/workout/days", "QUERY").then(
-      (result) => (result.WorkoutDays ?? []) as WorkoutDay[],
+    API("/plan", "QUERY").then((result) => {
+      const plan = result?.Plan as NutritionPlan;
+      if (
+        !plan ||
+        ![plan.DailyCalories, plan.Protien, plan.Carb, plan.Fat].every(
+          Number.isFinite,
+        )
+      )
+        throw new Error("Your nutrition plan couldn't be read.");
+      return plan;
+    }),
+    API("/workout/days", "QUERY").then((result) =>
+      readList<WorkoutDay>(
+        result?.WorkoutDays,
+        (row) =>
+          Number.isSafeInteger(row.ID) &&
+          Number.isSafeInteger(row.WorkoutPlanID) &&
+          typeof row.DayName === "string" &&
+          typeof row.FocusArea === "string",
+      ),
     ),
-    API("/logs/weight", "QUERY", { limit: 1 }).then(
-      (result) => (result.WeightLogs ?? []) as WeightLog[],
+    API("/logs/weight", "QUERY", { limit: 1 }).then((result) =>
+      readList<WeightLog>(
+        result?.WeightLogs,
+        (row) =>
+          Number.isSafeInteger(row.ID) &&
+          row.ID > 0 &&
+          typeof row.LogDate === "string" &&
+          Number.isFinite(row.Weight),
+      ),
     ),
     fetchWeeklyLogs(),
   ] as const);
@@ -83,9 +120,7 @@ export async function fetchWorkoutExercises(
       .WorkoutDayExercises ?? [];
   const details = await Promise.all(
     scheduled.map(async (exercise) => {
-      const info = (
-        await API("/exercise", "QUERY", { id: exercise.ExerciseID })
-      ).Exercises;
+      const info = await fetchCatalogExercise(exercise.ExerciseID);
       return {
         ...exercise,
         Name: info.Name,
@@ -94,6 +129,7 @@ export async function fetchWorkoutExercises(
         Equipment: info.Equipment ?? "",
         Difficulty: info.Difficulty ?? "",
         VideoURL: info.VideoURL ?? "",
+        ExerciseType: info.ExerciseType ?? "",
       } as ExerciseDetails;
     }),
   );

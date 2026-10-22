@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { API, APIError } from "../api/general";
 import { readable, weightLabel, type ProfileData } from "../global/home";
-import { replacePage } from "../global/navigation";
+import { replacePage, resetPage } from "../global/navigation";
 import Screen from "../components/Screen";
 import ActionButton from "../components/ActionButton";
 import styles from "../css/Layout";
@@ -36,6 +36,9 @@ export default function Profile() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
+  const logoutPending = useRef(false);
   const mounted = useRef(false);
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,6 +65,29 @@ export default function Profile() {
       mounted.current = false;
     };
   }, [load]);
+
+  async function signOut() {
+    if (logoutPending.current || !profile?.UserID) return;
+    logoutPending.current = true;
+    setSigningOut(true);
+    setLogoutError(false);
+    try {
+      await API(
+        "/logout",
+        "POST",
+        { userId: profile.UserID },
+        { reportErrors: false },
+      );
+      resetPage("Login");
+    } catch (error) {
+      if (error instanceof APIError && error.status === 401) resetPage("Login");
+      else {
+        setLogoutError(true);
+        logoutPending.current = false;
+        setSigningOut(false);
+      }
+    }
+  }
 
   return (
     <Screen active="Profile">
@@ -140,6 +166,18 @@ export default function Profile() {
                 value: `${profile.training_days} / week`,
               },
             ]}
+          />
+          {logoutError ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              You couldn't be signed out. Check your connection and try again.
+            </Text>
+          ) : null}
+          <ActionButton
+            title="Sign out"
+            onPress={signOut}
+            busy={signingOut}
+            disabled={!profile.UserID}
+            secondary
           />
         </>
       ) : null}

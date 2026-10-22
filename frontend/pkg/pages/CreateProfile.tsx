@@ -13,10 +13,10 @@ import {
 } from "react-native";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { API } from "../api/general";
+import { API, APIError } from "../api/general";
 import styles, { getContentStyle } from "../css/CreateProfile";
 import { showError } from "../errors/errorService";
-import { replacePage } from "../global/navigation";
+import { replacePage, resetPage } from "../global/navigation";
 import {
   activityLevels,
   profilePayload,
@@ -289,7 +289,8 @@ const CreateProfile = () => {
       await API("/profile", "POST", profilePayload(form));
       replacePage("Home");
     } catch (error) {
-      showError(error);
+      if (error instanceof APIError && error.status === 401) resetPage("Login");
+      else showError(error);
     } finally {
       submitting.current = false;
       setSaving(false);

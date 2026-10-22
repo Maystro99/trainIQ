@@ -27,6 +27,9 @@ export default StyleSheet.create({
   suggestionText: { color: colors.secondary, fontSize: 13, lineHeight: 20 },
   toolbar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   refresh: { minHeight: 44, paddingHorizontal: 10, justifyContent: "center" },
+  historyLoader: {
+    height: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
+  },
   thread: { gap: 18, paddingBottom: 6 },
   date: { color: colors.muted, fontSize: 11, textAlign: "center", marginVertical: 8 },
   message: { maxWidth: "90%", gap: 6, alignSelf: "flex-start" },

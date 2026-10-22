@@ -128,6 +128,7 @@ export default function AICoach() {
   const scrollY = useRef(0);
   const contentHeight = useRef(0);
   const prependPosition = useRef<{ height: number; y: number } | null>(null);
+  const requestedAtTop = useRef(false);
 
   const refresh = useCallback(async () => {
     if (busy.current) return;
@@ -168,7 +169,11 @@ export default function AICoach() {
   }, [refresh]);
 
   async function loadOlder() {
-    if (busy.current || !messages.length) return;
+    if (
+      busy.current || !ready || !hasOlder || !messages.length ||
+      syncFailed || exchange || prependPosition.current || requestedAtTop.current
+    ) return;
+    requestedAtTop.current = true;
     busy.current = true;
     setLoadingOlder(true);
     setError("");
@@ -186,7 +191,7 @@ export default function AICoach() {
     } catch (reason) {
       if (mounted.current && !sessionExpired(reason))
         setError(
-          "Earlier messages couldn't be loaded. Try loading them again.",
+          "Earlier messages couldn't be loaded. Scroll down slightly, then back to the top to try again.",
         );
     } finally {
       busy.current = false;
@@ -280,13 +285,22 @@ export default function AICoach() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={100}
+          onScrollBeginDrag={() => {
+            if (scrollY.current <= 80) {
+              requestedAtTop.current = false;
+              void loadOlder();
+            }
+          }}
           onScroll={({
             nativeEvent: { contentOffset, contentSize, layoutMeasurement },
           }) => {
+            const movingUp = contentOffset.y < scrollY.current;
             scrollY.current = contentOffset.y;
+            if (contentOffset.y > 80) requestedAtTop.current = false;
             followLatest.current =
               contentSize.height - contentOffset.y - layoutMeasurement.height <
               100;
+            if (movingUp && contentOffset.y <= 80) void loadOlder();
           }}
           onContentSizeChange={(_, height) => {
             contentHeight.current = height;
@@ -401,20 +415,17 @@ export default function AICoach() {
               </View>
             ) : null}
 
-            {hasOlder ? (
-              <Pressable
-                accessibilityRole="button"
-                disabled={loading || loadingOlder || sending || syncFailed}
-                accessibilityState={{
-                  disabled: loading || loadingOlder || sending || syncFailed,
-                }}
-                onPress={loadOlder}
-                style={layout.secondaryButton}
-              >
-                <Text style={layout.link}>
-                  {loadingOlder ? "Loading…" : "Load earlier messages"}
-                </Text>
-              </Pressable>
+            {ready && messages.length > 0 ? (
+              <View style={styles.historyLoader}>
+                {loadingOlder ? (
+                  <>
+                    <ActivityIndicator size="small" color={colors.primary} />
+                    <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
+                      Loading earlier messages…
+                    </Text>
+                  </>
+                ) : null}
+              </View>
             ) : null}
 
             <View style={styles.thread}>

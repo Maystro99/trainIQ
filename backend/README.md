@@ -817,7 +817,7 @@ Database failures use the shared errors below. General throttling can separately
 
 ### QUERY /api/chat
 
-Latest 50 messages:
+Latest 10 messages:
 
 ```json
 {}
@@ -826,10 +826,10 @@ Latest 50 messages:
 Or a bounded older page:
 
 ```json
-{"limit":50,"before":123}
+{"limit":10,"before":123}
 ```
 
-`limit` is an integer from 1 to 100 (default 50). `before` is a nonnegative integer message ID (default 0, meaning newest page). A nonzero `before` returns IDs strictly less than that value. To load older messages, send the first/oldest ID in the current page as the next `before`.
+`limit` is an integer from 1 to 100 (default 10). `before` is a nonnegative integer message ID (default 0, meaning newest page). A nonzero `before` returns IDs strictly less than that value. To load older messages, send the first/oldest ID in the current page as the next `before`.
 
 **200:**
 

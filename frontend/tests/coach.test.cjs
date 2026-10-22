@@ -33,7 +33,7 @@ test("chat validation matches Unicode limits, visible text, and permitted whites
   assert.equal(api.messageLength(" 😀 "), 1);
 });
 
-test("history uses authenticated project's QUERY contract and an ID cursor", async () => {
+test("history requests 10 messages per page with the authenticated QUERY contract and an ID cursor", async () => {
   const calls = [];
   const api = coachAPI(async (...args) => {
     calls.push(args);
@@ -42,8 +42,8 @@ test("history uses authenticated project's QUERY contract and an ID cursor", asy
   assert.equal((await api.fetchChatHistory()).length, 2);
   await api.fetchChatHistory(7);
   assert.deepEqual(calls, [
-    ["/chat", "QUERY", { limit: 50 }],
-    ["/chat", "QUERY", { limit: 50, before: 7 }],
+    ["/chat", "QUERY", { limit: 10 }],
+    ["/chat", "QUERY", { limit: 10, before: 7 }],
   ]);
 });
 

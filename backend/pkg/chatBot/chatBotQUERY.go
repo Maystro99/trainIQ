@@ -18,7 +18,7 @@ Latest messages:
 Older messages:
 
 	{
-	 "limit": 50,
+	 "limit": 10,
 	 "before": 123
 	}
 */
@@ -27,7 +27,7 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		Limit  int   `json:"limit"`
 		Before int64 `json:"before"`
 	}
-	request.Limit = 50
+	request.Limit = 10
 	r.Body = http.MaxBytesReader(w, r.Body, global.ChatRequestLimit)
 	if err := responses.StrictJsonRequest(w, r, path, &request); err != nil {
 		return

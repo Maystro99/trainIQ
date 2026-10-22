@@ -1,6 +1,6 @@
 import { API } from "./general";
 
-export const CHAT_PAGE_SIZE = 50;
+export const CHAT_PAGE_SIZE = 10;
 export const CHAT_MESSAGE_LIMIT = 2000;
 
 export type ChatMessage = {

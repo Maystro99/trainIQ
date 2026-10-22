@@ -47,15 +47,19 @@ The existing success shape remains unchanged:
 Use `QUERY /api/chat` with a JSON body, matching the other project endpoints:
 
 ```json
-{"limit":50,"before":123}
+{"limit":10,"before":123}
 ```
 
-Send `{}` for the latest 50 messages. Chat history supports only the `QUERY` method.
+Send `{}` for the latest 10 messages. Chat history supports only the `QUERY` method.
 
-`limit` defaults to 50, with an allowed range of 1–100. Omit `before` to retrieve
+`limit` defaults to 10, with an allowed range of 1–100. Omit `before` to retrieve
 latest messages. To fetch an older page, use the first message's ID as `before`.
 Each page is returned in chronological order, scoped to the signed-in user, with
 soft-deleted messages excluded. An empty history returns `{"Chatbot":[]}`.
+
+The app loads the latest 10 messages when the chat opens. Scrolling to the top
+automatically fetches the next 10 older messages while keeping the current scroll
+position. Loading stops when no more history is available.
 
 ```json
 {"Chatbot":[{"id":123,"sender":"user","message":"Hello","created_at":"2026-09-23T10:00:00Z"}]}

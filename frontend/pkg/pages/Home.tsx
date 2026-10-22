@@ -475,20 +475,6 @@ const Home = () => {
               One session at a time. Keep showing up for yourself.
             </Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            disabled={loading}
-            accessibilityState={{ disabled: loading, busy: loading }}
-            onPress={load}
-            style={({ pressed }) => [
-              layout.secondaryButton,
-              (pressed || loading) && layout.pressed,
-            ]}
-          >
-            <Text style={layout.link}>
-              {loading ? "Refreshing…" : "Refresh overview"}
-            </Text>
-          </Pressable>
           <Text style={styles.footer}>
             Made for your pace. Built around your goals.{"\n"}Daily activity
             follows UTC.

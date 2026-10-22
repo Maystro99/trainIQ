@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -119,12 +120,14 @@ export default function AICoach() {
   const [error, setError] = useState("");
   const [syncFailed, setSyncFailed] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const mounted = useRef(false);
   const initialized = useRef(false);
   const busy = useRef(false);
   const scroll = useRef<ScrollView>(null);
   const input = useRef<TextInput>(null);
   const followLatest = useRef(false);
+  const keyboardOpening = useRef(false);
   const scrollY = useRef(0);
   const contentHeight = useRef(0);
   const prependPosition = useRef<{ height: number; y: number } | null>(null);
@@ -168,6 +171,33 @@ export default function AICoach() {
     };
   }, [refresh]);
 
+  useEffect(() => {
+    const showing = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => {
+        keyboardOpening.current = true;
+        setKeyboardVisible(true);
+      },
+    );
+    const shown = Keyboard.addListener("keyboardDidShow", () => {
+      if (followLatest.current && !prependPosition.current)
+        scroll.current?.scrollToEnd({ animated: false });
+      keyboardOpening.current = false;
+    });
+    const hiding = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => {
+        keyboardOpening.current = false;
+        setKeyboardVisible(false);
+      },
+    );
+    return () => {
+      showing.remove();
+      shown.remove();
+      hiding.remove();
+    };
+  }, []);
+
   async function loadOlder() {
     if (
       busy.current ||
@@ -176,6 +206,7 @@ export default function AICoach() {
       !messages.length ||
       syncFailed ||
       exchange ||
+      keyboardOpening.current ||
       prependPosition.current ||
       requestedAtTop.current
     )
@@ -281,18 +312,24 @@ export default function AICoach() {
   const empty = ready && !messages.length && !exchange;
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={layout.screen}>
-      <KeyboardAvoidingView
-        style={styles.keyboard}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
+    <KeyboardAvoidingView
+      style={layout.screen}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.keyboard}>
         <ScrollView
           ref={scroll}
           style={layout.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={100}
+          onLayout={() => {
+            // Keyboard and composer height changes resize the viewport, not the content.
+            if (followLatest.current && !prependPosition.current)
+              scroll.current?.scrollToEnd({ animated: false });
+          }}
           onScrollBeginDrag={() => {
+            keyboardOpening.current = false;
             if (scrollY.current <= 80) {
               requestedAtTop.current = false;
               void loadOlder();
@@ -304,9 +341,10 @@ export default function AICoach() {
             const movingUp = contentOffset.y < scrollY.current;
             scrollY.current = contentOffset.y;
             if (contentOffset.y > 80) requestedAtTop.current = false;
-            followLatest.current =
-              contentSize.height - contentOffset.y - layoutMeasurement.height <
-              100;
+            if (!keyboardOpening.current)
+              followLatest.current =
+                contentSize.height - contentOffset.y - layoutMeasurement.height <
+                100;
             if (movingUp && contentOffset.y <= 80) void loadOlder();
           }}
           onContentSizeChange={(_, height) => {
@@ -502,7 +540,11 @@ export default function AICoach() {
                 placeholderTextColor={colors.muted}
                 value={draft}
                 onChangeText={setDraft}
-                onFocus={() => setFocused(true)}
+                onFocus={() => {
+                  setFocused(true);
+                  followLatest.current = true;
+                  scroll.current?.scrollToEnd({ animated: false });
+                }}
                 onBlur={() => setFocused(false)}
                 multiline
                 editable={!sending}
@@ -543,8 +585,8 @@ export default function AICoach() {
             </View>
           </View>
         </View>
-        <BottomBar active="AICoach" />
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        {!keyboardVisible ? <BottomBar active="AICoach" /> : null}
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }

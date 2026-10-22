@@ -25,8 +25,6 @@ export default StyleSheet.create({
   },
   suggestionTitle: { color: colors.text, fontSize: 14, fontWeight: "600" },
   suggestionText: { color: colors.secondary, fontSize: 13, lineHeight: 20 },
-  toolbar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  refresh: { minHeight: 44, paddingHorizontal: 10, justifyContent: "center" },
   historyLoader: {
     height: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
   },

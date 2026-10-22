@@ -170,9 +170,16 @@ export default function AICoach() {
 
   async function loadOlder() {
     if (
-      busy.current || !ready || !hasOlder || !messages.length ||
-      syncFailed || exchange || prependPosition.current || requestedAtTop.current
-    ) return;
+      busy.current ||
+      !ready ||
+      !hasOlder ||
+      !messages.length ||
+      syncFailed ||
+      exchange ||
+      prependPosition.current ||
+      requestedAtTop.current
+    )
+      return;
     requestedAtTop.current = true;
     busy.current = true;
     setLoadingOlder(true);
@@ -390,37 +397,15 @@ export default function AICoach() {
               </>
             ) : null}
 
-            {ready ? (
-              <View style={styles.toolbar}>
-                <Text style={layout.sectionTitle}>
-                  {empty ? "Your space to ask" : "Your conversation"}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Refresh conversation"
-                  disabled={loading || loadingOlder || sending}
-                  accessibilityState={{
-                    disabled: loading || loadingOlder || sending,
-                  }}
-                  onPress={refresh}
-                  style={({ pressed }) => [
-                    styles.refresh,
-                    pressed && layout.pressed,
-                  ]}
-                >
-                  <Text style={layout.link}>
-                    {loading ? "Refreshing…" : "Refresh"}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
-
             {ready && messages.length > 0 ? (
               <View style={styles.historyLoader}>
                 {loadingOlder ? (
                   <>
                     <ActivityIndicator size="small" color={colors.primary} />
-                    <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
+                    <Text
+                      accessibilityLiveRegion="polite"
+                      style={styles.subtitle}
+                    >
                       Loading earlier messages…
                     </Text>
                   </>

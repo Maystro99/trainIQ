@@ -56,7 +56,9 @@ async function fetchWeeklyLogs(): Promise<WorkoutLog[]> {
 }
 
 export async function fetchHome(): Promise<HomeData> {
-  const profile: ProfileData = (await API("/profile", "QUERY")).Profile;
+  const profile: ProfileData = (
+    await API("/profile", "QUERY", {}, { reportErrors: false })
+  ).Profile;
   if (!profile)
     throw new Error("Your profile couldn't be loaded. Please try again.");
   const results = await Promise.allSettled([

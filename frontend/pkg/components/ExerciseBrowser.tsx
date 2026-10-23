@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { APIError } from "../api/general";
@@ -30,6 +30,7 @@ export default function ExerciseBrowser({
   const [error, setError] = useState(false);
   const [more, setMore] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
   const generation = useRef(0);
   const pending = useRef(false);
 
@@ -62,6 +63,11 @@ export default function ExerciseBrowser({
       generation.current++;
     };
   }, [muscle, attempt]);
+
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? items.filter((item) => item.Name.toLowerCase().includes(needle))
+    : items;
 
   async function loadMore() {
     if (pending.current || !more || !items.length) return;
@@ -100,17 +106,16 @@ export default function ExerciseBrowser({
   return (
     <>
       <Text style={layout.label}>Choose a muscle group</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-      >
+      <View style={[styles.chips, { flexWrap: "wrap" }]}>
         {muscleGroups.map((group) => (
           <Pressable
             key={group}
             accessibilityRole="button"
             accessibilityState={{ selected: group === muscle }}
-            onPress={() => setMuscle(group)}
+            onPress={() => {
+              setMuscle(group);
+              setQuery("");
+            }}
             style={[styles.chip, group === muscle && styles.chipSelected]}
           >
             <Text
@@ -123,7 +128,19 @@ export default function ExerciseBrowser({
             </Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
+      <View style={styles.section}>
+        <Text style={layout.label}>Filter loaded exercises</Text>
+        <TextInput
+          accessibilityLabel="Filter loaded exercises"
+          value={query}
+          onChangeText={setQuery}
+          placeholder={`Search the ${items.length} loaded ${muscle.toLowerCase()} exercises`}
+          placeholderTextColor={colors.muted}
+          autoCorrect={false}
+          style={styles.input}
+        />
+      </View>
       {loading && !items.length ? (
         <ActivityIndicator
           accessibilityLabel="Loading exercise library"
@@ -150,7 +167,13 @@ export default function ExerciseBrowser({
           No exercises are available for this muscle group yet.
         </Text>
       ) : null}
-      {items.map((exercise) => (
+      {!loading && !error && items.length > 0 && !visible.length ? (
+        <Text style={layout.description}>
+          No matches in loaded exercises.{" "}
+          {more ? "Load more to search further." : ""}
+        </Text>
+      ) : null}
+      {visible.map((exercise) => (
         <Pressable
           key={exercise.ID}
           accessibilityRole="button"
@@ -163,6 +186,7 @@ export default function ExerciseBrowser({
               <Text style={layout.value}>{exercise.Name}</Text>
               <Text style={layout.label}>
                 {[
+                  exercise.Equipment ? readable(exercise.Equipment) : "",
                   exercise.ExerciseType ? readable(exercise.ExerciseType) : "",
                   exercise.Difficulty,
                 ]

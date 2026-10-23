@@ -1,36 +1,61 @@
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { navigatePage, replacePage } from "../global/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { API } from "../api/general";
-import { showError } from "../errors/errorService";
-import { IsValidAuth, NormalizeAuthField } from "../validators/auth";
+import { messageOf } from "../errors/messageOf";
+import FormNotice from "../components/FormNotice";
+import {
+  IsValidEmail,
+  IsValidPassword,
+  IsValidUsername,
+  NormalizeAuthField,
+} from "../validators/auth";
 import AuthScreen from "../components/AuthScreen";
+import PasswordRules from "../components/PasswordRules";
+import AuthField from "../components/AuthField";
+import PasswordField from "../components/PasswordField";
+import AuthSwitch from "../components/AuthSwitch";
 import ActionButton from "../components/ActionButton";
 import styles from "../css/Auth";
-import { colors } from "../css/theme";
 
 const Register = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
   const submitting = useRef(false);
+  const emailInput = useRef<ComponentRef<typeof TextInput>>(null);
+  const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
   const sendData = async () => {
     if (submitting.current) return;
     const normalizedUsername = NormalizeAuthField(username);
     const normalizedEmail = NormalizeAuthField(email);
-    if (!IsValidAuth(normalizedUsername, normalizedEmail, password)) return;
+    const problem = !IsValidUsername(normalizedUsername)
+      ? "Your username needs 3–20 letters, with no numbers, spaces or symbols."
+      : !IsValidEmail(normalizedEmail)
+        ? "Enter a valid email address, like name@example.com."
+        : !IsValidPassword(password)
+          ? "Your password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol."
+          : "";
+    setFormError(problem);
+    if (problem) return;
     submitting.current = true;
     setSaving(true);
     try {
-      await API("/register", "POST", {
-        username: normalizedUsername,
-        email: normalizedEmail,
-        password,
-      });
+      await API(
+        "/register",
+        "POST",
+        {
+          username: normalizedUsername,
+          email: normalizedEmail,
+          password,
+        },
+        { reportErrors: false },
+      );
       navigatePage("Verify", { email: normalizedEmail });
     } catch (error) {
-      showError(error);
+      setFormError(messageOf(error));
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -40,61 +65,80 @@ const Register = () => {
     <AuthScreen
       title="Start your journey"
       description="Create an account for a plan built around you."
+      footer={
+        <AuthSwitch
+          prompt="Already have an account?"
+          action="Sign in"
+          label="Already have an account? Sign in"
+          disabled={saving}
+          onPress={() => replacePage("Login")}
+        />
+      }
     >
+      <AuthField
+        label="Username"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username-new"
+        editable={!saving}
+        placeholder="e.g. alexfit"
+        hint="3–20 letters, no numbers or spaces."
+        error="Use 3–20 letters only, with no numbers, spaces or symbols."
+        valid={IsValidUsername(NormalizeAuthField(username))}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => emailInput.current?.focus()}
+        value={username}
+        onChangeText={(value) => {
+          setUsername(value);
+          setFormError("");
+        }}
+      />
+      <AuthField
+        label="Email"
+        inputRef={emailInput}
+        autoComplete="email"
+        textContentType="emailAddress"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        editable={!saving}
+        placeholder="name@example.com"
+        hint="We'll send a 6-digit verification code here."
+        error="Enter a valid email address."
+        valid={IsValidEmail(NormalizeAuthField(email))}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordInput.current?.focus()}
+        value={email}
+        onChangeText={(value) => {
+          setEmail(value);
+          setFormError("");
+        }}
+      />
       <View style={styles.field}>
-        <Text style={styles.label}>Username</Text>
-        <TextInput
-          accessibilityLabel="Username"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username-new"
-          editable={!saving}
-          style={styles.input}
-          placeholderTextColor={colors.muted}
-          placeholder="Username"
-          value={username}
-          onChangeText={setUsername}
-        />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          accessibilityLabel="Email"
-          autoComplete="email"
-          editable={!saving}
-          style={styles.input}
-          placeholderTextColor={colors.muted}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          placeholder="Email"
-          value={email}
-          onChangeText={setEmail}
-        />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          accessibilityLabel="Password"
+        <PasswordField
+          inputRef={passwordInput}
+          error="Password doesn't meet all requirements yet."
+          valid={IsValidPassword(password)}
           autoComplete="new-password"
           editable={!saving}
-          style={styles.input}
-          placeholderTextColor={colors.muted}
-          secureTextEntry
-          placeholder="Password"
+          returnKeyType="go"
+          onSubmitEditing={sendData}
+          placeholder="Create a password"
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(value) => {
+            setPassword(value);
+            setFormError("");
+          }}
         />
+        <PasswordRules password={password} />
       </View>
+      <FormNotice message={formError} />
       <ActionButton
         title={saving ? "Creating account…" : "Create account"}
         onPress={sendData}
         busy={saving}
-      />
-      <ActionButton
-        title="Already have an account? Sign in"
-        onPress={() => replacePage("Login")}
-        disabled={saving}
-        secondary
       />
     </AuthScreen>
   );

@@ -32,13 +32,21 @@ export default function BottomBar({ active }: { active: TabName }) {
               if (active !== tab.route || currentRoute.name !== tab.route)
                 replacePage(tab.route);
             }}
-            style={({ pressed }) => [styles.tab, pressed && { opacity: 0.65 }]}
+            style={({ pressed }) => [
+              styles.tab,
+              active === tab.route && styles.tabActive,
+              pressed && { opacity: 0.65 },
+            ]}
           >
             <Icon
               name={tab.icon}
               color={active === tab.route ? colors.primary : colors.muted}
             />
-            <Text style={styles.label}>{tab.label}</Text>
+            <Text
+              style={[styles.label, active === tab.route && styles.labelActive]}
+            >
+              {tab.label}
+            </Text>
           </Pressable>
         ))}
       </View>

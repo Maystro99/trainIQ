@@ -18,40 +18,12 @@ import {
   weightLabel,
 } from "../global/home";
 import Screen from "../components/Screen";
-import Icon, { type IconName } from "../components/Icon";
+import Icon from "../components/Icon";
 import WeightCheckIn from "../components/WeightCheckIn";
 import WorkoutDetails from "../components/WorkoutDetails";
 import styles from "../css/Home";
 import layout from "../css/Layout";
 import { colors } from "../css/theme";
-
-function Stat({
-  icon,
-  label,
-  value,
-  unit,
-  hint,
-}: {
-  icon: IconName;
-  label: string;
-  value: string;
-  unit: string;
-  hint: string;
-}) {
-  return (
-    <View style={styles.stat}>
-      <View style={styles.statTop}>
-        <Icon name={icon} />
-        <Text style={styles.statLabel}>{label}</Text>
-      </View>
-      <Text style={styles.statValue}>
-        {value}
-        <Text style={styles.unit}> {unit}</Text>
-      </Text>
-      <Text style={styles.statHint}>{hint}</Text>
-    </View>
-  );
-}
 
 const Home = () => {
   const [data, setData] = useState<HomeData | null>(null);
@@ -169,16 +141,6 @@ const Home = () => {
           <Icon name="profile" />
         </Pressable>
       </View>
-      <View style={layout.heading}>
-        <Text style={layout.eyebrow}>YOUR DAILY OVERVIEW</Text>
-        <Text accessibilityRole="header" style={layout.title}>
-          Let's make today count.
-        </Text>
-        <Text style={layout.description}>
-          Your goals, your training, one day at a time.
-        </Text>
-      </View>
-
       {loading && !data ? (
         <View style={layout.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -216,11 +178,40 @@ const Home = () => {
       {data ? (
         <>
           <View style={styles.hero}>
-            <Text style={styles.heroEyebrow}>A LITTLE PROGRESS, EVERY DAY</Text>
-            <Text style={styles.heroTitle}>Build a stronger you.</Text>
-            <Text style={styles.heroText}>
-              Stay consistent with the plan made around your goals.
+            <View style={styles.heroTop}>
+              <Text style={styles.heroEyebrow}>
+                TODAY · {weekday.toUpperCase()}
+              </Text>
+              <Icon name="workout" color={colors.surface} />
+            </View>
+            <Text accessibilityRole="header" style={styles.heroTitle}>
+              {today
+                ? restDay
+                  ? "Rest & recharge"
+                  : readable(today.FocusArea)
+                : data.days === null
+                  ? "Schedule unavailable"
+                  : "No workout scheduled"}
             </Text>
+            <Text style={styles.heroText}>
+              {today
+                ? restDay
+                  ? "Recovery is part of your progress. Take today at your own pace."
+                  : `${data.profile.place === "gym" ? "Gym" : "Home"} training · ${completedToday ? "Completed today. Great work!" : "Your next step toward a stronger you."}`
+                : "Your training schedule will appear here when it's available."}
+            </Text>
+            {today && !restDay ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setShowWorkout(true)}
+                style={({ pressed }) => [
+                  styles.heroButton,
+                  pressed && layout.pressed,
+                ]}
+              >
+                <Text style={styles.heroButtonText}>View workout</Text>
+              </Pressable>
+            ) : null}
             <Text style={styles.heroBadge}>
               {data.profile.goal === "weight_loss"
                 ? "Lose weight"
@@ -230,34 +221,100 @@ const Home = () => {
             </Text>
           </View>
 
-          <View style={styles.stats}>
-            <Stat
-              icon="plan"
-              label="Daily calories"
-              value={data.plan ? data.plan.DailyCalories.toLocaleString() : "—"}
-              unit="kcal"
-              hint="Your daily nutrition target"
-            />
-            <Stat
-              icon="weight"
-              label="Current weight"
-              value={weight !== null ? weightLabel(weight) : "—"}
-              unit="kg"
-              hint={
-                data.weights === null
-                  ? "Weight unavailable"
-                  : data.weights[0]
-                    ? `Last check-in: ${data.weights[0].LogDate.slice(0, 10)}`
-                    : "Your starting profile weight"
-              }
-            />
-            <Stat
-              icon="workout"
-              label="Weekly workouts"
-              value={completed !== null ? String(completed) : "—"}
-              unit={`/ ${data.profile.training_days}`}
-              hint="Sessions completed this week"
-            />
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={layout.sectionTitle}>
+              Quick actions
+            </Text>
+            <View style={styles.quickActions}>
+              {[
+                {
+                  label: "Log weight",
+                  icon: "weight" as const,
+                  action: () => {
+                    setMessage("");
+                    setShowWeight(true);
+                  },
+                },
+                {
+                  label: "View plan",
+                  icon: "plan" as const,
+                  action: () => replacePage("Plan"),
+                },
+                {
+                  label: "Ask TIKO",
+                  icon: "coach" as const,
+                  action: () => replacePage("AICoach"),
+                },
+              ].map((action) => (
+                <Pressable
+                  key={action.label}
+                  accessibilityRole="button"
+                  onPress={action.action}
+                  style={({ pressed }) => [
+                    styles.quickAction,
+                    pressed && layout.pressed,
+                  ]}
+                >
+                  <Icon name={action.icon} />
+                  <Text style={styles.quickText}>{action.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
+          <View style={layout.card}>
+            <View style={layout.row}>
+              <Text accessibilityRole="header" style={layout.sectionTitle}>
+                This week
+              </Text>
+              <Text style={styles.statHint}>
+                {completed !== null
+                  ? `${completed} of ${data.profile.training_days} sessions completed`
+                  : "Logs unavailable"}
+              </Text>
+            </View>
+            <View style={styles.week}>
+              {weekDates(now).map((key, index) => {
+                const done =
+                  key <= todayKey &&
+                  data.workouts?.some(
+                    (log) => log.CompletedDate.slice(0, 10) === key,
+                  );
+                const dayName = [
+                  "Monday",
+                  "Tuesday",
+                  "Wednesday",
+                  "Thursday",
+                  "Friday",
+                  "Saturday",
+                  "Sunday",
+                ][index];
+                const isToday = key === todayKey;
+                return (
+                  <View
+                    key={key}
+                    accessibilityLabel={`${dayName}${isToday ? ", today" : ""}, ${done ? "workout completed" : data.workouts === null ? "logs unavailable" : "no completed workout"}`}
+                    style={[
+                      styles.weekDay,
+                      isToday && styles.today,
+                      done && styles.completed,
+                    ]}
+                  >
+                    <Text style={styles.dayLabel}>
+                      {["M", "T", "W", "T", "F", "S", "S"][index]}
+                    </Text>
+                    <Text
+                      style={[styles.dayStatus, done && styles.completeText]}
+                    >
+                      {done ? "✓" : key.slice(8)}
+                    </Text>
+                    <Text style={styles.dayCaption}>
+                      {isToday ? "Today" : done ? "Done" : " "}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
           </View>
 
           <View style={layout.card}>
@@ -270,20 +327,26 @@ const Home = () => {
               </View>
             </View>
             {data.plan ? (
-              <View style={styles.macroRow}>
-                {[
-                  { label: "Protein", value: data.plan.Protien },
-                  { label: "Carbs", value: data.plan.Carb },
-                  { label: "Fats", value: data.plan.Fat },
-                ].map((macro) => (
-                  <View key={macro.label} style={styles.macro}>
-                    <Text style={styles.statHint}>{macro.label}</Text>
-                    <Text style={styles.macroValue}>
-                      {Math.round(macro.value)} g
-                    </Text>
-                  </View>
-                ))}
-              </View>
+              <>
+                <Text style={styles.statValue}>
+                  {data.plan.DailyCalories.toLocaleString()}
+                  <Text style={styles.unit}> kcal / day</Text>
+                </Text>
+                <View style={styles.macroRow}>
+                  {[
+                    { label: "Protein", value: data.plan.Protien },
+                    { label: "Carbs", value: data.plan.Carb },
+                    { label: "Fats", value: data.plan.Fat },
+                  ].map((macro) => (
+                    <View key={macro.label} style={styles.macro}>
+                      <Text style={styles.statHint}>{macro.label}</Text>
+                      <Text style={styles.macroValue}>
+                        {Math.round(macro.value)} g
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </>
             ) : (
               <Text style={layout.description}>
                 Your nutrition targets are unavailable. Refresh to try again.
@@ -346,139 +409,25 @@ const Home = () => {
                 </View>
               ))}
             </View>
-          </View>
-
-          <View style={styles.section}>
-            <Text accessibilityRole="header" style={layout.sectionTitle}>
-              Quick actions
-            </Text>
-            <View style={styles.quickActions}>
-              {[
-                {
-                  label: "Log weight",
-                  icon: "weight" as const,
-                  action: () => {
-                    setMessage("");
-                    setShowWeight(true);
-                  },
-                },
-                {
-                  label: "View plan",
-                  icon: "plan" as const,
-                  action: () => replacePage("Plan"),
-                },
-                {
-                  label: "Ask TIKO",
-                  icon: "coach" as const,
-                  action: () => replacePage("AICoach"),
-                },
-              ].map((action) => (
-                <Pressable
-                  key={action.label}
-                  accessibilityRole="button"
-                  onPress={action.action}
-                  style={({ pressed }) => [
-                    styles.quickAction,
-                    pressed && layout.pressed,
-                  ]}
-                >
-                  <Icon name={action.icon} />
-                  <Text style={styles.quickText}>{action.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <Text accessibilityRole="header" style={layout.sectionTitle}>
-              Today's workout
-            </Text>
-            <View style={layout.card}>
-              <View style={layout.row}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{weekday.toUpperCase()}</Text>
-                </View>
-                <Icon name="workout" />
-              </View>
-              <Text style={styles.workoutTitle}>
-                {today
-                  ? restDay
-                    ? "Rest & recharge"
-                    : readable(today.FocusArea)
-                  : data.days === null
-                    ? "Schedule unavailable"
-                    : "No workout scheduled"}
-              </Text>
-              <Text style={layout.description}>
-                {today
-                  ? restDay
-                    ? "Recovery is part of your progress. Take today at your own pace."
-                    : `${data.profile.place === "gym" ? "Gym" : "Home"} training · ${completedToday ? "Completed today. Great work!" : "Your next step toward a stronger you."}`
-                  : "Your training schedule will appear here when it's available."}
-              </Text>
-              {today && !restDay ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setShowWorkout(true)}
-                  style={({ pressed }) => [
-                    layout.button,
-                    pressed && layout.pressed,
-                  ]}
-                >
-                  <Text style={layout.buttonText}>View workout</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
-
-          <View style={layout.card}>
-            <View style={layout.row}>
-              <Text accessibilityRole="header" style={layout.sectionTitle}>
-                This week
-              </Text>
-              <Text style={styles.statHint}>
-                {completed !== null
-                  ? `${completed} completed`
-                  : "Logs unavailable"}
-              </Text>
-            </View>
-            <View style={styles.week}>
-              {weekDates(now).map((key, index) => {
-                const done =
-                  key <= todayKey &&
-                  data.workouts?.some(
-                    (log) => log.CompletedDate.slice(0, 10) === key,
-                  );
-                return (
-                  <View
-                    key={key}
-                    accessibilityLabel={`${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][index]}${key === todayKey ? ", today" : ""}, ${done ? "workout completed" : data.workouts === null ? "logs unavailable" : "no completed workout"}`}
-                    style={[
-                      styles.weekDay,
-                      key === todayKey && styles.today,
-                      done && styles.completed,
-                    ]}
-                  >
-                    <Text style={styles.dayLabel}>
-                      {["M", "T", "W", "T", "F", "S", "S"][index]}
-                    </Text>
-                    <Text
-                      style={[styles.dayStatus, done && styles.completeText]}
-                    >
-                      {done ? "✓" : key.slice(8)}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
             <Text style={styles.statHint}>
-              One session at a time. Keep showing up for yourself.
+              {data.weights === null
+                ? "Weight unavailable"
+                : data.weights[0]
+                  ? `Last check-in: ${data.weights[0].LogDate.slice(0, 10)}`
+                  : "Current weight is your starting profile weight."}
             </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => replacePage("Progress")}
+              style={({ pressed }) => [
+                layout.secondaryButton,
+                pressed && layout.pressed,
+              ]}
+            >
+              <Text style={layout.link}>See weight trend</Text>
+            </Pressable>
           </View>
-          <Text style={styles.footer}>
-            Made for your pace. Built around your goals.{"\n"}Daily activity
-            follows UTC.
-          </Text>
+          <Text style={styles.footer}>Daily activity follows UTC.</Text>
         </>
       ) : null}
       {showWeight ? (

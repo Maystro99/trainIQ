@@ -178,6 +178,10 @@ export default function WeightTrend({
         ) : null}
       </View>
       <Text style={styles.caption}>
+        Values in kg.{" "}
+        {points.length === 1
+          ? "Only one check-in in this period, so no trend line is drawn. "
+          : ""}
         Tap the chart to inspect a check-in. The latest entry each day is shown.
       </Text>
     </>

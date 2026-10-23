@@ -9,6 +9,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 24,
   },
+  card: {
+    width: "100%",
+    maxWidth: 480,
+    padding: 18,
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+    backgroundColor: "#ffffff",
+  },
 });
 
 export default styles;

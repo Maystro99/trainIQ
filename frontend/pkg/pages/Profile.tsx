@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { API, APIError } from "../api/general";
 import { readable, weightLabel, type ProfileData } from "../global/home";
 import { replacePage, resetPage } from "../global/navigation";
@@ -7,6 +7,22 @@ import Screen from "../components/Screen";
 import ActionButton from "../components/ActionButton";
 import styles from "../css/Layout";
 import { colors } from "../css/theme";
+
+const profileStyles = StyleSheet.create({
+  overview: {
+    backgroundColor: colors.primary,
+    borderRadius: 18,
+    padding: 16,
+    gap: 6,
+  },
+  overviewLabel: {
+    color: "#dbeafe",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  overviewValue: { color: colors.surface, fontSize: 24, fontWeight: "700" },
+});
 
 function Details({
   title,
@@ -44,7 +60,9 @@ export default function Profile() {
     setLoading(true);
     setFailed(false);
     try {
-      const result = (await API("/profile", "QUERY")).Profile;
+      const result = (
+        await API("/profile", "QUERY", {}, { reportErrors: false })
+      ).Profile;
       if (!result) throw new Error("Profile unavailable");
       if (mounted.current) setProfile(result);
     } catch (error) {
@@ -92,12 +110,8 @@ export default function Profile() {
   return (
     <Screen active="Profile">
       <View style={styles.heading}>
-        <Text style={styles.eyebrow}>THE PLAN STARTS WITH YOU</Text>
         <Text accessibilityRole="header" style={styles.title}>
           Your profile
-        </Text>
-        <Text style={styles.description}>
-          The details that make your fitness plan personal.
         </Text>
       </View>
       {loading ? (
@@ -116,6 +130,19 @@ export default function Profile() {
       ) : null}
       {profile ? (
         <>
+          <View style={profileStyles.overview}>
+            <Text style={profileStyles.overviewLabel}>
+              {profile.goal === "weight_loss" ? "LOSE WEIGHT" : "GAIN WEIGHT"}
+            </Text>
+            <Text style={profileStyles.overviewValue}>
+              {weightLabel(profile.weight)} kg →{" "}
+              {weightLabel(profile.target_weight)} kg
+            </Text>
+            <Text style={profileStyles.overviewLabel}>
+              Starting weight to target · {profile.training_days} training{" "}
+              {profile.training_days === 1 ? "day" : "days"} / week
+            </Text>
+          </View>
           <Details
             title="About you"
             items={[

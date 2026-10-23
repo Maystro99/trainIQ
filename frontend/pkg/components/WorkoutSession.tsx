@@ -230,43 +230,11 @@ export default function WorkoutSession({
             ) : null}
           </View>
           <Text accessibilityRole="header" style={layout.sectionTitle}>
-            Recorded exercise sets
-          </Text>
-          {!sets.length ? (
-            <Text style={layout.description}>
-              No sets recorded for this session yet.
-            </Text>
-          ) : null}
-          {Array.from(new Set(sets.map((set) => set.ExerciseID))).map(
-            (exerciseId) => (
-              <View key={exerciseId} style={styles.section}>
-                <Text style={layout.value}>
-                  {exercises.find((exercise) => exercise.ID === exerciseId)
-                    ?.Name ?? `Exercise ${exerciseId}`}
-                </Text>
-                {sets
-                  .filter((set) => set.ExerciseID === exerciseId)
-                  .map((set) => (
-                    <View key={set.ID} style={styles.setRow}>
-                      <Text style={layout.description}>
-                        Set {set.SetNumber} · {set.Reps} reps
-                      </Text>
-                      <Text style={layout.value}>
-                        {set.Weight === 0
-                          ? "Bodyweight"
-                          : `${weightLabel(set.Weight)} kg`}
-                      </Text>
-                    </View>
-                  ))}
-              </View>
-            ),
-          )}
-          <Text accessibilityRole="header" style={layout.sectionTitle}>
             Add an exercise set
           </Text>
           <Text style={layout.description}>
             Choose an exercise and record what you completed. Use 0 kg for
-            bodyweight.
+            bodyweight. Saved sets cannot be edited or overwritten.
           </Text>
           <View style={[styles.chips, { flexWrap: "wrap" }]}>
             {exercises.map((exercise) => (
@@ -361,6 +329,38 @@ export default function WorkoutSession({
               />
             </>
           ) : null}
+          <Text accessibilityRole="header" style={layout.sectionTitle}>
+            Recorded exercise sets
+          </Text>
+          {!sets.length ? (
+            <Text style={layout.description}>
+              No sets recorded for this session yet.
+            </Text>
+          ) : null}
+          {Array.from(new Set(sets.map((set) => set.ExerciseID))).map(
+            (exerciseId) => (
+              <View key={exerciseId} style={styles.section}>
+                <Text style={layout.value}>
+                  {exercises.find((exercise) => exercise.ID === exerciseId)
+                    ?.Name ?? `Exercise ${exerciseId}`}
+                </Text>
+                {sets
+                  .filter((set) => set.ExerciseID === exerciseId)
+                  .map((set) => (
+                    <View key={set.ID} style={styles.setRow}>
+                      <Text style={layout.description}>
+                        Set {set.SetNumber} · {set.Reps} reps
+                      </Text>
+                      <Text style={layout.value}>
+                        {set.Weight === 0
+                          ? "Bodyweight"
+                          : `${weightLabel(set.Weight)} kg`}
+                      </Text>
+                    </View>
+                  ))}
+              </View>
+            ),
+          )}
         </>
       ) : null}
     </>

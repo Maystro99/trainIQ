@@ -42,7 +42,7 @@ function ErrorToast({
         >
           {message}
         </Text>
-        <Text style={styles.dismiss}>Tap to dismiss</Text>
+        <Text style={styles.dismiss}>Tap to close</Text>
       </Pressable>
     </View>
   );
@@ -60,7 +60,7 @@ export function ErrorProvider({ children }: { children: ReactNode }) {
     (next: string) => {
       if (timer.current) clearTimeout(timer.current);
       setMessage(next);
-      timer.current = setTimeout(dismiss, 3000);
+      timer.current = setTimeout(dismiss, 6000);
     },
     [dismiss],
   );

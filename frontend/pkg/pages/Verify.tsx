@@ -4,8 +4,10 @@ import type { RootStackParamList } from "../../App";
 import { useEffect, useRef, useState } from "react";
 import { API, APIError } from "../api/general";
 import styles from "../css/Verify";
-import { showError } from "../errors/errorService";
-import { replacePage } from "../global/navigation";
+import authStyles from "../css/Auth";
+import { messageOf } from "../errors/messageOf";
+import FormNotice from "../components/FormNotice";
+import { navigationRef, replacePage } from "../global/navigation";
 import AuthScreen from "../components/AuthScreen";
 import ActionButton from "../components/ActionButton";
 import { colors } from "../css/theme";
@@ -24,6 +26,7 @@ const Verify = ({ route }: Props) => {
   );
   const [cooldown, setCooldown] = useState(30);
   const [message, setMessage] = useState("");
+  const [formError, setFormError] = useState("");
   const [registerAgain, setRegisterAgain] = useState(false);
   const busy = pending !== null;
 
@@ -49,16 +52,17 @@ const Verify = ({ route }: Props) => {
   const sendData = async () => {
     if (action.current || !email || registerAgain) return;
     if (!/^\d{6}$/.test(token)) {
-      showError("Enter the 6-digit code from your email.");
+      setFormError("Enter the 6-digit code from your email.");
       return;
     }
     action.current = "verify";
     setPending("verify");
+    setFormError("");
     try {
-      await API("/verify", "POST", { email, token });
+      await API("/verify", "POST", { email, token }, { reportErrors: false });
       replacePage("Login");
     } catch (error) {
-      showError(error);
+      setFormError(messageOf(error));
     } finally {
       action.current = null;
       setPending(null);
@@ -71,8 +75,9 @@ const Verify = ({ route }: Props) => {
     action.current = "resend";
     setPending("resend");
     setMessage("");
+    setFormError("");
     try {
-      await API("/resend", "POST", { email });
+      await API("/resend", "POST", { email }, { reportErrors: false });
       setToken("");
       setMessage(
         "A new code has been sent to your email. Use the latest code to verify.",
@@ -83,7 +88,7 @@ const Verify = ({ route }: Props) => {
         if (error.status === 403) startCooldown();
         if (error.status === 400) setRegisterAgain(true);
       }
-      showError(error);
+      setFormError(messageOf(error));
     } finally {
       action.current = null;
       setPending(null);
@@ -92,14 +97,29 @@ const Verify = ({ route }: Props) => {
 
   return (
     <AuthScreen
+      onBack={() =>
+        navigationRef.canGoBack()
+          ? navigationRef.goBack()
+          : replacePage("Register")
+      }
       title="Check your inbox"
       description={`Enter the 6-digit code sent to ${email ?? "your email"}.`}
     >
+      {email ? (
+        <View style={authStyles.emailChip}>
+          <Text style={authStyles.emailChipText}>{email}</Text>
+        </View>
+      ) : null}
       <TextInput
         accessibilityLabel="Verification code"
-        placeholder="6-digit code"
+        placeholder="••••••"
+        maxLength={6}
+        returnKeyType="done"
         value={token}
-        onChangeText={(value) => setToken(value.replace(/\D/g, "").slice(0, 6))}
+        onChangeText={(value) => {
+          setToken(value.replace(/\D/g, "").slice(0, 6));
+          setFormError("");
+        }}
         keyboardType="number-pad"
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
@@ -107,6 +127,7 @@ const Verify = ({ route }: Props) => {
         style={styles.input}
         placeholderTextColor={colors.muted}
       />
+      <FormNotice message={formError} />
       <ActionButton
         title={pending === "verify" ? "Verifying…" : "Verify"}
         onPress={sendData}

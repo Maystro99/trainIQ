@@ -57,9 +57,11 @@ export default function App() {
               contentStyle: { backgroundColor: colors.background },
             }}
           >
-            <Stack.Screen name="Login" component={Login} />
-            <Stack.Screen name="Register" component={Register} />
-            <Stack.Screen name="Verify" component={Verify} />
+            <Stack.Group screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Login" component={Login} />
+              <Stack.Screen name="Register" component={Register} />
+              <Stack.Screen name="Verify" component={Verify} />
+            </Stack.Group>
             <Stack.Group
               screenOptions={{ headerShown: false, animation: "none" }}
             >

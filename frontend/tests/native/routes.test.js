@@ -99,7 +99,7 @@ test("Login handles invalid credentials and connection failure, then guards repe
   fill("Password", "wrong");
   api.state.rules.push({ route: "/login", status: 400 });
   press("Sign in");
-  await text(/The information you entered is invalid/);
+  await text("Incorrect username or password. Check them and try again.");
   api.state.rules.push({ route: "/login", network: true });
   press("Sign in");
   await text(/Couldn't connect to the server/);
@@ -118,13 +118,13 @@ test("Register normalizes credentials, rejects invalid fields and opens Verify w
   press("Create an account");
   await text("Start your journey");
   press("Create account");
-  await text(/^Username:/);
+  await text(/Your username needs 3–20 letters/);
   expect(api.calls("/register")).toHaveLength(0);
   fill("Username", " TestUser ");
   fill("Email", " User@Example.test ");
   fill("Password", "weak");
   press("Create account");
-  await text(/^Password:/);
+  await text(/Your password needs at least 8 characters/);
   expect(api.calls("/register")).toHaveLength(0);
   fill("Password", "StrongPass123!");
   press("Create account");
@@ -166,7 +166,7 @@ test("Verify cooldown, resend, rejected code, and expired-registration recovery"
   fill("Verification code", "123456");
   api.state.rules.push({ route: "/verify", status: 400 });
   press("Verify");
-  await text(/The information you entered is invalid/);
+  await text(/Some of the information you entered isn't valid/);
   const now = Date.now();
   jest.spyOn(Date, "now").mockImplementation(() => now + 31000);
   await screen.findByRole("button", { name: "Resend code" });
@@ -917,7 +917,7 @@ test("CreateProfile keeps entered values after a rejected save and allows retry"
   press("Next");
   api.state.rules.push({ route: "/profile", method: "POST", status: 400 });
   press("Create profile");
-  await text(/The information you entered is invalid/);
+  await text(/Some of the information you entered isn't valid/);
   expect(screen.getByText("Step 4 of 4")).toBeOnTheScreen();
   press("Create profile");
   await text("Quick actions");
@@ -1080,4 +1080,112 @@ test("All 20 user-facing backend operations are exercised by native route journe
       "QUERY /chat",
     ].sort(),
   );
+});
+
+test("Password visibility toggles without losing the typed password", async () => {
+  render(<App />);
+  fill("Password", "StrongPass123!");
+  expect(screen.getByLabelText("Password")).toHaveProp("secureTextEntry", true);
+  press("Show password");
+  expect(screen.getByLabelText("Password")).toHaveProp(
+    "secureTextEntry",
+    false,
+  );
+  expect(screen.getByLabelText("Password")).toHaveProp(
+    "value",
+    "StrongPass123!",
+  );
+  press("Hide password");
+  expect(screen.getByLabelText("Password")).toHaveProp("secureTextEntry", true);
+});
+
+test("Exercise filter only searches loaded exercises and keeps Load more reachable", async () => {
+  await login();
+  await tab("Plan");
+  await text("Upper / lower");
+  press("Explore the exercise library");
+  await screen.findByLabelText("View Press variation 45");
+  fill("Filter loaded exercises", "zzz-no-match");
+  await text(/No matches in loaded exercises/);
+  expect(screen.queryByLabelText("View Press variation 45")).toBeNull();
+  press("Load more exercises");
+  await waitFor(() =>
+    expect(
+      api.calls("/exercise", "QUERY").some((c) => c.data.lastId === 45),
+    ).toBe(true),
+  );
+  fill("Filter loaded exercises", "variation 45");
+  await screen.findByLabelText("View Press variation 45");
+  expect(screen.queryByLabelText("View Press variation 29")).toBeNull();
+});
+
+test("Register shows password requirements live as they are met", async () => {
+  render(<App />);
+  press("Create an account");
+  await text("Start your journey");
+  expect(screen.getByLabelText("A digit, not met")).toBeOnTheScreen();
+  fill("Password", "Abcdefg1");
+  expect(screen.getByLabelText("A digit, met")).toBeOnTheScreen();
+  expect(screen.getByLabelText("8–72 characters, met")).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText("A symbol or punctuation, not met"),
+  ).toBeOnTheScreen();
+  fill("Password", "Abcdefg1!");
+  expect(
+    screen.getByLabelText("A symbol or punctuation, met"),
+  ).toBeOnTheScreen();
+});
+
+test("Auth errors are plain-language and stay on the form", async () => {
+  render(<App />);
+  press("Create an account");
+  fill("Username", "testuser");
+  fill("Email", "user@example.test");
+  fill("Password", "StrongPass123!");
+  api.state.rules.push({
+    route: "/register",
+    status: 409,
+    body: { Register: "Username or email already registered" },
+  });
+  press("Create account");
+  await text(/already in use\. Try signing in/);
+  fill("Username", "testusers");
+  expect(screen.queryByText(/already in use/)).toBeNull();
+  press("Create account");
+  await text("Check your inbox");
+  fill("Verification code", "123456");
+  api.state.rules.push({
+    route: "/verify",
+    status: 400,
+    body: { Verify: "Invalid verification code" },
+  });
+  press("Verify");
+  await text("That code isn't right. Check your email and try again.");
+});
+
+test("Register fields only show an error for a value that is really invalid", async () => {
+  render(<App />);
+  press("Create an account");
+  await text("Start your journey");
+  fill("Email", "user@example.test");
+  fireEvent(screen.getByLabelText("Email"), "blur");
+  fireEvent(screen.getByLabelText("Username"), "blur");
+  fireEvent(screen.getByLabelText("Password"), "blur");
+  expect(screen.queryByText("Enter a valid email address.")).toBeNull();
+  fill("Email", "not-an-email");
+  fireEvent(screen.getByLabelText("Email"), "blur");
+  await text("Enter a valid email address.");
+  fill("Email", "user@example.test");
+  expect(screen.queryByText("Enter a valid email address.")).toBeNull();
+});
+
+test("A user without a profile goes to profile creation without an error alert", async () => {
+  api.state.profileExists = false;
+  render(<App />);
+  fill("Username", "testuser");
+  fill("Password", "StrongPass123!");
+  press("Sign in");
+  await text("Step 1 of 4");
+  expect(screen.queryByText(/couldn't find that/)).toBeNull();
+  expect(screen.queryByLabelText(/Dismiss error/)).toBeNull();
 });

@@ -1,6 +1,8 @@
 import { Component, type ReactNode, type ErrorInfo } from "react";
-import { Button, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { showError } from "../errors/errorService";
+import ActionButton from "../components/ActionButton";
+import layout from "../css/Layout";
 import styles from "../css/ErrorBoundary";
 
 export class ErrorBoundary extends Component<
@@ -19,11 +21,18 @@ export class ErrorBoundary extends Component<
     if (this.state.failed)
       return (
         <View style={styles.container}>
-          <Text>This screen couldn't load.</Text>
-          <Button
-            title="Try again"
-            onPress={() => this.setState({ failed: false })}
-          />
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={layout.sectionTitle}>
+              This screen couldn't load.
+            </Text>
+            <Text style={layout.description}>
+              Something went wrong on our side. You can try again.
+            </Text>
+            <ActionButton
+              title="Try again"
+              onPress={() => this.setState({ failed: false })}
+            />
+          </View>
         </View>
       );
     return this.props.children;

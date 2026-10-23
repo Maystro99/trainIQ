@@ -65,26 +65,34 @@ export default function WeightCheckIn({
   };
 
   return (
-    <Sheet title="Weight check-in" onClose={onClose} busy={saving}>
+    <Sheet title="Weight check-in" onClose={onClose} busy={saving} compact>
       <Text style={layout.description}>
         Small check-ins help you see the bigger picture.
       </Text>
       <View style={styles.field}>
         <Text style={layout.value}>Current weight (kg)</Text>
-        <TextInput
-          accessibilityLabel="Current weight in kilograms"
-          autoFocus
-          keyboardType="decimal-pad"
-          placeholder="e.g. 75.5"
-          placeholderTextColor={colors.muted}
-          value={weight}
-          onChangeText={(value) => {
-            setWeight(value);
-            setError("");
-          }}
-          editable={!saving}
-          style={styles.input}
-        />
+        <View style={styles.inputRow}>
+          <TextInput
+            accessibilityLabel="Current weight in kilograms"
+            autoFocus
+            keyboardType="decimal-pad"
+            placeholder="e.g. 75.5"
+            placeholderTextColor={colors.muted}
+            value={weight}
+            onChangeText={(value) => {
+              setWeight(value);
+              setError("");
+            }}
+            editable={!saving}
+            style={[styles.input, { flex: 1 }]}
+          />
+          <Text style={styles.inputUnit}>kg</Text>
+        </View>
+        {error ? (
+          <Text accessibilityRole="alert" style={layout.error}>
+            {error}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.field}>
         <Text style={layout.value}>Note (optional)</Text>
@@ -100,11 +108,6 @@ export default function WeightCheckIn({
           style={[styles.input, { minHeight: 84, textAlignVertical: "top" }]}
         />
       </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={layout.error}>
-          {error}
-        </Text>
-      ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ busy: saving, disabled: saving }}

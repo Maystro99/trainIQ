@@ -60,7 +60,7 @@ export default function WorkoutLogForm({
     <>
       <Text style={layout.description}>
         {day.DayName} · {readable(day.FocusArea)}. This records a completed
-        workout for today (UTC).
+        workout for today. The server assigns the date (UTC).
       </Text>
       <View style={styles.section}>
         <Text style={layout.value}>Duration (minutes)</Text>
@@ -73,6 +73,11 @@ export default function WorkoutLogForm({
           editable={!saving}
           style={styles.input}
         />
+        {error ? (
+          <Text accessibilityRole="alert" style={layout.error}>
+            {error}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.section}>
         <Text style={layout.value}>Note (optional)</Text>
@@ -87,11 +92,6 @@ export default function WorkoutLogForm({
           style={[styles.input, { minHeight: 84, textAlignVertical: "top" }]}
         />
       </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={layout.error}>
-          {error}
-        </Text>
-      ) : null}
       <ActionButton
         title="Save completed workout"
         onPress={save}

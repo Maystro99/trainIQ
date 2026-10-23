@@ -93,15 +93,11 @@ export default function Plan() {
           <Icon name="plan" />
         </View>
         <View style={styles.headerCopy}>
-          <Text style={layout.eyebrow}>BUILT AROUND YOU</Text>
           <Text accessibilityRole="header" style={layout.title}>
             Your plan
           </Text>
         </View>
       </View>
-      <Text style={layout.description}>
-        Your training. Your nutrition. A little direction for every day.
-      </Text>
 
       {loading && !data ? (
         <View style={layout.centered}>
@@ -132,7 +128,6 @@ export default function Plan() {
         <>
           {data.workout ? (
             <View style={styles.hero}>
-              <Text style={styles.heroEyebrow}>YOUR WEEK, WITH PURPOSE</Text>
               <View style={layout.heading}>
                 <Text accessibilityRole="header" style={styles.heroTitle}>
                   {splitLabel(data.workout.Type)}
@@ -166,11 +161,6 @@ export default function Plan() {
           ) : null}
 
           <View style={styles.section}>
-            <ActionButton
-              title="Explore the exercise library"
-              onPress={() => replacePage("Exercises")}
-              secondary
-            />
             <View style={styles.sectionHeader}>
               <Text accessibilityRole="header" style={layout.sectionTitle}>
                 Weekly training
@@ -296,6 +286,11 @@ export default function Plan() {
                 </Text>
               </View>
             )}
+            <ActionButton
+              title="Explore the exercise library"
+              onPress={() => replacePage("Exercises")}
+              secondary
+            />
           </View>
 
           <View style={styles.section}>

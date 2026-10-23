@@ -20,7 +20,9 @@ async function optionalPlan<T>(
 }
 
 export async function fetchPlans(): Promise<PlanData> {
-  const profile: ProfileData = (await API("/profile", "QUERY"))?.Profile;
+  const profile: ProfileData = (
+    await API("/profile", "QUERY", {}, { reportErrors: false })
+  )?.Profile;
   if (!profile)
     throw new Error("Your profile couldn't be loaded. Please try again.");
   const results = await Promise.allSettled([

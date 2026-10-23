@@ -13,14 +13,15 @@ export default function Exercises() {
   const [selected, setSelected] = useState<CatalogExercise | null>(null);
   return (
     <Screen active="Plan">
-      <View style={layout.heading}>
-        <Text style={layout.eyebrow}>GET TO KNOW YOUR MOVEMENTS</Text>
-        <Text accessibilityRole="header" style={layout.title}>
-          Exercise library
-        </Text>
-        <Text style={layout.description}>
-          Explore exercises, learn the technique, and watch a demonstration.
-        </Text>
+      <View style={[layout.row, { alignItems: "flex-start" }]}>
+        <View style={[layout.heading, { flex: 1 }]}>
+          <Text accessibilityRole="header" style={layout.title}>
+            Exercise library
+          </Text>
+          <Text style={layout.description}>
+            Learn the technique and watch a demonstration.
+          </Text>
+        </View>
       </View>
       <ActionButton
         title="Back to your plan"

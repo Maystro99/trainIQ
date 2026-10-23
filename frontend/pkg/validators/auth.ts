@@ -43,20 +43,20 @@ export const IsValidAuth = (
       value: NormalizeAuthField(username),
       validator: IsValidUsername,
       field: "Username",
-      message: "Use letters only, with a length of 3–20 UTF-8 bytes.",
+      message: "Use 3–20 letters only, with no numbers, spaces or symbols.",
     },
     {
       value: NormalizeAuthField(email),
       validator: IsValidEmail,
       field: "Email",
-      message: "Enter a valid email address of at most 150 bytes.",
+      message: "Enter a valid email address, like name@example.com.",
     },
     {
       value: password,
       validator: IsValidPassword,
       field: "Password",
       message:
-        "Use 8–72 UTF-8 bytes, including an uppercase letter, a lowercase letter, a digit, and punctuation or a symbol.",
+        "Use at least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.",
     },
   ];
   for (const check of checks) {

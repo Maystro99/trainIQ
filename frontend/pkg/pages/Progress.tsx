@@ -126,15 +126,11 @@ export default function Progress() {
           <Icon name="progress" />
         </View>
         <View style={styles.headerCopy}>
-          <Text style={layout.eyebrow}>ONE STEP AT A TIME</Text>
           <Text accessibilityRole="header" style={layout.title}>
             Your progress
           </Text>
         </View>
       </View>
-      <Text style={layout.description}>
-        Small steps add up. See how far you've come.
-      </Text>
 
       <View
         style={styles.range}
@@ -199,7 +195,6 @@ export default function Progress() {
       {current ? (
         <>
           <View style={styles.hero}>
-            <Text style={styles.heroEyebrow}>TOWARD YOUR WEIGHT GOAL</Text>
             <View style={layout.heading}>
               <Text style={styles.heroValue}>
                 {weight !== null ? weightLabel(weight) : "—"}
@@ -250,25 +245,6 @@ export default function Progress() {
             </View>
           </View>
 
-          <View style={styles.stats}>
-            <View style={styles.stat}>
-              <Icon name="workout" />
-              <Text style={styles.statValue}>
-                {current.workouts !== null ? workouts.length : "—"}
-              </Text>
-              <Text style={styles.statLabel}>Workouts · last {range} days</Text>
-            </View>
-            <View style={styles.stat}>
-              <Icon name="progress" />
-              <Text style={styles.statValue}>
-                {current.workouts !== null ? minutes.toLocaleString() : "—"}
-              </Text>
-              <Text style={styles.statLabel}>
-                Training minutes · last {range} days
-              </Text>
-            </View>
-          </View>
-
           <View style={styles.section}>
             <View style={layout.row}>
               <Text accessibilityRole="header" style={layout.sectionTitle}>
@@ -295,6 +271,25 @@ export default function Progress() {
                 title="Log weight"
                 onPress={() => setShowWeight(true)}
               />
+            </View>
+          </View>
+
+          <View style={styles.stats}>
+            <View style={styles.stat}>
+              <Icon name="workout" />
+              <Text style={styles.statValue}>
+                {current.workouts !== null ? workouts.length : "—"}
+              </Text>
+              <Text style={styles.statLabel}>Workouts · last {range} days</Text>
+            </View>
+            <View style={styles.stat}>
+              <Icon name="progress" />
+              <Text style={styles.statValue}>
+                {current.workouts !== null ? minutes.toLocaleString() : "—"}
+              </Text>
+              <Text style={styles.statLabel}>
+                Training minutes · last {range} days
+              </Text>
             </View>
           </View>
 

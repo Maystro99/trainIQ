@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +20,7 @@ export default function Sheet({
   busy = false,
   contentKey,
   headerContent,
+  compact = false,
 }: {
   title: string;
   children: ReactNode;
@@ -26,9 +28,12 @@ export default function Sheet({
   busy?: boolean;
   contentKey?: string | number;
   headerContent?: ReactNode;
+  compact?: boolean;
 }) {
+  const { width } = useWindowDimensions();
+  const bottom = compact && width < 600;
   const insets = useSafeAreaInsets();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, [contentKey]);
@@ -36,22 +41,30 @@ export default function Sheet({
     <Modal
       visible
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={() => {
         if (!busy) onClose();
       }}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={[
           styles.overlay,
+          bottom && styles.overlayBottom,
           {
             paddingTop: Math.max(insets.top, 20),
-            paddingBottom: Math.max(insets.bottom, 20),
+            paddingBottom: bottom
+              ? Math.max(insets.bottom, 12)
+              : Math.max(insets.bottom, 20),
           },
         ]}
       >
-        <View style={styles.sheet} accessibilityViewIsModal>
+        <View
+          style={[styles.sheet, bottom && styles.sheetBottom]}
+          accessibilityViewIsModal
+        >
           <View style={styles.sheetHeader}>
             <View style={layout.row}>
               <Text

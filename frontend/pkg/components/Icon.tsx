@@ -7,7 +7,9 @@ export type IconName =
   | "coach"
   | "profile"
   | "weight"
-  | "workout";
+  | "workout"
+  | "eye"
+  | "eyeOff";
 
 // Small native shapes keep navigation icons consistent on Android, iOS, and web.
 export default function Icon({
@@ -176,6 +178,37 @@ export default function Icon({
               }}
             />
           ))}
+        </>
+      ) : null}
+      {name === "eye" || name === "eyeOff" ? (
+        <>
+          {line({
+            width: 22,
+            height: 14,
+            top: 5,
+            left: 1,
+            borderRadius: 11,
+          })}
+          <View
+            style={{
+              position: "absolute",
+              width: 6,
+              height: 6,
+              top: 9,
+              left: 9,
+              borderRadius: 3,
+              backgroundColor: color,
+            }}
+          />
+          {name === "eyeOff"
+            ? line({
+                width: 26,
+                top: 11,
+                left: -1,
+                borderBottomWidth: 0,
+                transform: [{ rotate: "-40deg" }],
+              })
+            : null}
         </>
       ) : null}
     </View>

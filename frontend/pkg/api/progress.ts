@@ -51,7 +51,9 @@ export async function fetchProgress(
   range: ProgressRange,
   now = new Date(),
 ): Promise<ProgressData> {
-  const profile: ProfileData = (await API("/profile", "QUERY"))?.Profile;
+  const profile: ProfileData = (
+    await API("/profile", "QUERY", {}, { reportErrors: false })
+  )?.Profile;
   if (!profile) throw new Error("Your profile couldn't be loaded.");
   const since = periodStart(range, now);
   const results = await Promise.allSettled([

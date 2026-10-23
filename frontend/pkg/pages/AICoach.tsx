@@ -1,4 +1,11 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
 import {
   ActivityIndicator,
   Keyboard,
@@ -124,8 +131,8 @@ export default function AICoach() {
   const mounted = useRef(false);
   const initialized = useRef(false);
   const busy = useRef(false);
-  const scroll = useRef<ScrollView>(null);
-  const input = useRef<TextInput>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const followLatest = useRef(false);
   const keyboardOpening = useRef(false);
   const scrollY = useRef(0);
@@ -370,7 +377,7 @@ export default function AICoach() {
                   TIKO
                 </Text>
                 <Text style={styles.subtitle}>
-                  A little guidance. A stronger you.
+                  Your AI fitness coach
                 </Text>
               </View>
             </View>

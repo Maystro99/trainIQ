@@ -51,30 +51,22 @@ export default function ExerciseGuide({
         </View>
       ) : null}
 
-      {[
-        { label: "Muscle group", value: exercise.MuscleGroup },
-        { label: "Equipment", value: exercise.Equipment },
-        {
-          label: "Difficulty",
-          value: exercise.Difficulty ? readable(exercise.Difficulty) : "",
-        },
-      ]
-        .filter((item) => item.value)
-        .map((item) => (
-          <View key={item.label} style={styles.detail}>
-            <Text style={layout.label}>{item.label}</Text>
-            <Text style={layout.value}>{item.value}</Text>
-          </View>
-        ))}
-
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={layout.sectionTitle}>
-          How to do it
-        </Text>
-        <Text selectable style={layout.description}>
-          {exercise.Instructions.trim() ||
-            "Instructions aren't available for this exercise yet."}
-        </Text>
+      <View style={styles.metaGrid}>
+        {[
+          { label: "Muscle group", value: exercise.MuscleGroup },
+          { label: "Equipment", value: exercise.Equipment },
+          {
+            label: "Difficulty",
+            value: exercise.Difficulty ? readable(exercise.Difficulty) : "",
+          },
+        ]
+          .filter((item) => item.value)
+          .map((item) => (
+            <View key={item.label} style={styles.detail}>
+              <Text style={layout.label}>{item.label}</Text>
+              <Text style={layout.value}>{item.value}</Text>
+            </View>
+          ))}
       </View>
 
       <View style={styles.section}>
@@ -83,9 +75,6 @@ export default function ExerciseGuide({
         </Text>
         {videoURL ? (
           <>
-            <Text selectable style={styles.videoLink}>
-              {videoURL}
-            </Text>
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={`Watch ${exercise.Name} video`}
@@ -102,6 +91,10 @@ export default function ExerciseGuide({
                 {opening ? "Opening video…" : "Watch exercise video"}
               </Text>
             </Pressable>
+            <Text style={layout.label}>Or copy the link:</Text>
+            <Text selectable style={styles.videoLink}>
+              {videoURL}
+            </Text>
           </>
         ) : (
           <Text style={layout.description}>
@@ -110,10 +103,20 @@ export default function ExerciseGuide({
         )}
         {videoError ? (
           <Text accessibilityRole="alert" style={layout.error}>
-            The video couldn't be opened. You can copy the link above and try it
+            The video couldn't be opened. You can copy the link below and try it
             in your browser.
           </Text>
         ) : null}
+      </View>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={layout.sectionTitle}>
+          How to do it
+        </Text>
+        <Text selectable style={layout.description}>
+          {exercise.Instructions.trim() ||
+            "Instructions aren't available for this exercise yet."}
+        </Text>
       </View>
     </>
   );

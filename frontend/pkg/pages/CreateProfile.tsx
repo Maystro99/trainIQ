@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Keyboard,
@@ -213,7 +213,7 @@ const CreateProfile = () => {
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const submitting = useRef(false);
   const currentStep = steps[step];
   const lastStep = step === steps.length - 1;

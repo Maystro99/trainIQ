@@ -241,7 +241,7 @@ const Home = () => {
                   action: () => replacePage("Plan"),
                 },
                 {
-                  label: "Ask TIKO",
+                  label: "Ask KITO",
                   icon: "coach" as const,
                   action: () => replacePage("AICoach"),
                 },

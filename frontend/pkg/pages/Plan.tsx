@@ -392,14 +392,14 @@ export default function Plan() {
           <View style={styles.coach}>
             <View style={styles.coachHeader}>
               <Icon name="coach" />
-              <Text style={styles.coachTitle}>A little guidance from TIKO</Text>
+              <Text style={styles.coachTitle}>A little guidance from KITO</Text>
             </View>
             <Text style={layout.description}>
               Questions about your routine or nutrition? Talk it through with
               your coach.
             </Text>
             <ActionButton
-              title="Ask TIKO"
+              title="Ask KITO"
               onPress={() => replacePage("AICoach")}
               secondary
             />

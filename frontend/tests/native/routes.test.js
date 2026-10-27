@@ -253,7 +253,7 @@ test("Home shows loading, real summaries and all quick-navigation actions", asyn
   await text("Upper / lower");
   await tab("Home");
   await text("Quick actions");
-  press("Ask TIKO");
+  press("Ask KITO");
   await text("Saved message 25");
   await tab("Home");
   await text("Quick actions");
@@ -686,9 +686,9 @@ test("Activity history list, older-page and record read failures preserve data a
   await text("Your note");
 });
 
-test("TIKO loads ten at a time automatically at the top and stops when history is exhausted", async () => {
+test("KITO loads ten at a time automatically at the top and stops when history is exhausted", async () => {
   await login();
-  await tab("TIKO");
+  await tab("KITO");
   await text("Saved message 25");
   expect(screen.queryByText("Saved message 15")).toBeNull();
   const scroll = screen.UNSAFE_getByType(ScrollView);
@@ -717,23 +717,23 @@ test("TIKO loads ten at a time automatically at the top and stops when history i
   expect(screen.queryByText("Your conversation")).toBeNull();
 });
 
-test("TIKO suggestions, invalid drafts, formatted replies, and per-send timezone offset", async () => {
+test("KITO suggestions, invalid drafts, formatted replies, and per-send timezone offset", async () => {
   await login({ messages: [] });
-  await tab("TIKO");
+  await tab("KITO");
   await text("Where would you like to start?");
   fireEvent.press(
     screen.getByLabelText("What should I focus on in my next workout?"),
   );
-  expect(screen.getByLabelText("Message TIKO")).toHaveProp(
+  expect(screen.getByLabelText("Message KITO")).toHaveProp(
     "value",
     "What should I focus on in my next workout?",
   );
-  fill("Message TIKO", "x".repeat(2001));
+  fill("Message KITO", "x".repeat(2001));
   expect(screen.getByLabelText("Send message")).toBeDisabled();
-  fill("Message TIKO", "   ");
+  fill("Message KITO", "   ");
   expect(screen.getByLabelText("Send message")).toBeDisabled();
   jest.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(-180);
-  fill("Message TIKO", " What is my plan today? ");
+  fill("Message KITO", " What is my plan today? ");
   fireEvent.press(screen.getByLabelText("Send message"));
   await text("Stay consistent.");
   await waitFor(() => expect(api.calls("/chat", "QUERY")).toHaveLength(2));
@@ -745,27 +745,27 @@ test("TIKO suggestions, invalid drafts, formatted replies, and per-send timezone
   expect(screen.queryByText(/##|\*\*Move\*\*/)).toBeNull();
 });
 
-test("TIKO read failure retries and quota rejection restores the draft without retrying POST", async () => {
+test("KITO read failure retries and quota rejection restores the draft without retrying POST", async () => {
   await login();
   api.state.rules.push({ route: "/chat", method: "QUERY", status: 503 });
-  await tab("TIKO");
+  await tab("KITO");
   await text(/Your conversation couldn't be refreshed/);
   press("Refresh conversation");
   await text("Saved message 25");
   api.state.rules.push({ route: "/chat", method: "POST", status: 429 });
-  fill("Message TIKO", "How should I train?");
+  fill("Message KITO", "How should I train?");
   fireEvent.press(screen.getByLabelText("Send message"));
   await text(/Too many messages/);
-  expect(screen.getByLabelText("Message TIKO")).toHaveProp(
+  expect(screen.getByLabelText("Message KITO")).toHaveProp(
     "value",
     "How should I train?",
   );
   expect(api.calls("/chat")).toHaveLength(1);
 });
 
-test("TIKO reconciles uncertain send delivery without duplicating a saved message", async () => {
+test("KITO reconciles uncertain send delivery without duplicating a saved message", async () => {
   await login();
-  await tab("TIKO");
+  await tab("KITO");
   await text("Saved message 25");
   api.state.rules.push({
     route: "/chat",
@@ -773,7 +773,7 @@ test("TIKO reconciles uncertain send delivery without duplicating a saved messag
     after: true,
     network: true,
   });
-  fill("Message TIKO", "Recovery advice please");
+  fill("Message KITO", "Recovery advice please");
   fireEvent.press(screen.getByLabelText("Send message"));
   await text("Stay consistent.");
   await waitFor(() => expect(screen.queryByText("Sending…")).toBeNull());
@@ -783,15 +783,15 @@ test("TIKO reconciles uncertain send delivery without duplicating a saved messag
   ).toHaveLength(1);
 });
 
-test("TIKO sync failure blocks further sends until saved conversation is refreshed", async () => {
+test("KITO sync failure blocks further sends until saved conversation is refreshed", async () => {
   await login();
-  await tab("TIKO");
+  await tab("KITO");
   await text("Saved message 25");
   api.state.rules.push({ route: "/chat", method: "QUERY", status: 503 });
-  fill("Message TIKO", "Recovery advice please");
+  fill("Message KITO", "Recovery advice please");
   fireEvent.press(screen.getByLabelText("Send message"));
   await text(/We couldn't sync the saved conversation/);
-  fill("Message TIKO", "Another question");
+  fill("Message KITO", "Another question");
   expect(screen.getByLabelText("Send message")).toBeDisabled();
   press("Refresh conversation");
   await waitFor(() =>
@@ -800,14 +800,14 @@ test("TIKO sync failure blocks further sends until saved conversation is refresh
   expect(api.calls("/chat")).toHaveLength(1);
 });
 
-test("TIKO reacts to iPhone keyboard show/hide and keeps keyboard avoidance enabled", async () => {
+test("KITO reacts to iPhone keyboard show/hide and keeps keyboard avoidance enabled", async () => {
   const listeners = {};
   jest.spyOn(Keyboard, "addListener").mockImplementation((name, listener) => {
     (listeners[name] ??= []).push(listener);
     return { remove: jest.fn() };
   });
   await login();
-  await tab("TIKO");
+  await tab("KITO");
   await text("Saved message 25");
   expect(screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior).toBe(
     "padding",
@@ -847,7 +847,7 @@ test("Profile failure retries, all details render, failed logout retries and suc
   expect(screen.queryByRole("tab", { name: "Profile" })).toBeNull();
 });
 
-test.each(["Plan", "Progress", "Profile", "TIKO"])(
+test.each(["Plan", "Progress", "Profile", "KITO"])(
   "%s sends expired sessions back to Login",
   async (route) => {
     await login();
@@ -1003,9 +1003,9 @@ test.each([
     press("Save exercise set");
   }
   if (action === "chat send") {
-    await tab("TIKO");
+    await tab("KITO");
     await text("Saved message 25");
-    fill("Message TIKO", "Advice please");
+    fill("Message KITO", "Advice please");
     api.state.loggedIn = false;
     fireEvent.press(screen.getByLabelText("Send message"));
   }

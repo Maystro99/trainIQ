@@ -85,7 +85,7 @@ function Message({
   return (
     <View style={[styles.message, user && styles.userMessage]}>
       <Text style={[styles.sender, user && styles.userSender]}>
-        {user ? "YOU" : "TIKO"}
+        {user ? "YOU" : "KITO"}
       </Text>
       <View style={[styles.bubble, user && styles.userBubble]}>
         {user ? (
@@ -278,13 +278,13 @@ export default function AICoach() {
         setDraft(message);
         setError(
           status === 429
-            ? "Too many messages. Please wait before sending again. TIKO allows up to 30 messages per hour."
+            ? "Too many messages. Please wait before sending again. KITO allows up to 30 messages per hour."
             : "Your message wasn't accepted. Check the text and try again.",
         );
       } else {
         setError(
           status === 502 || status === 504
-            ? "Your message was saved, but TIKO couldn't reply. You can ask again later; sending again counts as another message."
+            ? "Your message was saved, but KITO couldn't reply. You can ask again later; sending again counts as another message."
             : "We couldn't confirm a reply. Check the conversation before sending again, as your message may already be saved.",
         );
       }
@@ -374,7 +374,7 @@ export default function AICoach() {
               </View>
               <View style={styles.headerCopy}>
                 <Text accessibilityRole="header" style={styles.title}>
-                  TIKO
+                  KITO
                 </Text>
                 <Text style={styles.subtitle}>
                   Your AI fitness coach
@@ -404,7 +404,7 @@ export default function AICoach() {
                     Your goals. Your pace.{"\n"}Let's figure it out together.
                   </Text>
                   <Text style={styles.heroText}>
-                    Ask about your workouts, nutrition, or progress. TIKO
+                    Ask about your workouts, nutrition, or progress. KITO
                     uses your profile, plan, and recent logs to help you take
                     the next step.
                   </Text>
@@ -503,7 +503,7 @@ export default function AICoach() {
                     accessibilityLiveRegion="polite"
                     style={styles.subtitle}
                   >
-                    TIKO is thinking…
+                    KITO is thinking…
                   </Text>
                 </View>
               ) : null}
@@ -541,9 +541,9 @@ export default function AICoach() {
             <View style={[styles.composer, focused && styles.composerFocused]}>
               <TextInput
                 ref={input}
-                accessibilityLabel="Message TIKO"
+                accessibilityLabel="Message KITO"
                 accessibilityHint="Ask about your training, nutrition, or progress. Use the send button to submit."
-                placeholder="Ask TIKO anything…"
+                placeholder="Ask KITO anything…"
                 placeholderTextColor={colors.muted}
                 value={draft}
                 onChangeText={setDraft}

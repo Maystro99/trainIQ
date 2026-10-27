@@ -91,6 +91,45 @@ Each AI request also receives the current date, weekday and UTC offset in its
 instructions. The coach uses this fresh context to select today's workout day
 and exercises, including rest days, instead of guessing the weekday from history.
 
+### KITO coaching instructions and evaluation
+
+KITO's production instructions live in
+[`../helpers/kito_prompt.txt`](../helpers/kito_prompt.txt) and are embedded in the
+Go binary; rebuild and restart the backend after editing them. They define record
+selection, calculation checks, coaching adaptations, Arabic responses, health
+boundaries and the app's supported capabilities. This is instruction improvement,
+not model fine-tuning. The model remains `gpt-5.4-mini`.
+
+History accepts only user/assistant roles and is limited to the latest 20 messages
+within 24 KB. The fresh snapshot follows history, immediately before the current
+question, so earlier assistant statements do not override current saved records.
+
+The synthetic coaching dataset is
+[`../helpers/testdata/kito_eval.json`](../helpers/testdata/kito_eval.json). Each
+scenario includes explicit review criteria, a fixed server calendar, and optional
+record/history overrides. Ordinary `go test ./...` uses no API credits. To run the
+live evaluation from `backend/`:
+
+```sh
+KITO_LIVE_EVAL=1 KITO_EVAL_REPORT=/tmp/kito-review.json \
+  go test ./pkg/helpers -run '^TestKitoLiveEvaluation$' -count=1 -v -timeout=30m
+```
+
+This opt-in command uses paid OpenAI requests with synthetic data only. It reads
+`OPENAI_API`, then `OPENAI_API_KEY`, or the same keys from `backend/.env` if neither
+is set. It always uses the official OpenAI endpoint, disables response storage and
+automatic retries, and stops on the first provider failure. Set
+`KITO_EVAL_CASE=minor` (or another scenario ID) to run one case. Reports include
+responses, review criteria, prompt hash and latency, without API credentials.
+
+A passing live test means the provider returned complete replies. Review each
+reply against its criteria before assessing coaching quality; the suite does not
+automatically certify advice as correct or medically reviewed. See the
+[evaluation report](../../../docs/evaluations/kito/RESULTS.md) for observed behavior
+and limitations. This follows the separation between generation checks and
+task-specific quality evaluation in the
+[OpenAI evaluation guidance](https://developers.openai.com/api/docs/guides/evaluation-best-practices).
+
 Conversation history is supplied explicitly as described in the
 [official OpenAI documentation](https://developers.openai.com/api/docs/guides/conversation-state).
 

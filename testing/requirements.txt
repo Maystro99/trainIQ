@@ -1,0 +1,3 @@
+-r ../blackbox-tests/requirements.txt
+# Persistent Android UIAutomator instrumentation avoids transient legacy CLI dumps.
+uiautomator2==3.4.2

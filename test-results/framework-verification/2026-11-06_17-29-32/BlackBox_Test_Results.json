@@ -1,0 +1,58 @@
+{
+  "project": "TrainIQ",
+  "report_generated": "2026-11-06T17:29:32+03:00",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+    "timezone": "Asia/Bahrain",
+    "database": "Disposable MySQL 8.0 Docker container with tmpfs storage",
+    "sqlite": "Disabled; optional startup snapshot is not used by API reads/writes",
+    "smtp_boundary": "SIMULATED local SMTP sink with HTTP mailbox; no internet email delivery",
+    "ai": "LIVE OpenAI API",
+    "scope": "HTTP API black-box; mobile UI excluded",
+    "source_revision": "75c8965f68ed22dc942aeea1fc8fc44763594333",
+    "application_source_sha256": "1900cea24f78fecfcab916c211b0c128671c4a1eb1f0be0a254381d7eebf69af",
+    "go": "go version go1.26.1 linux/amd64",
+    "cleanup": "Disposable backend, SMTP/AI services, MySQL container and tmpfs data removed",
+    "source_unchanged_during_run": true,
+    "environment_error": "Live mode requires TRAINIQ_BLACKBOX_OPENAI_KEY; production .env is never loaded by the harness",
+    "diagnostics": {
+      "simulated_provider_requests": 0
+    },
+    "selection": "AUTH-001",
+    "slow_cases": "enabled",
+    "pytest_exit_code": 0,
+    "collection_errors": []
+  },
+  "summary": {
+    "total": 1,
+    "Pass": 0,
+    "Fail": 0,
+    "Skip": 0,
+    "Blocked": 1,
+    "actually_executed": 0,
+    "pass_rate_percent": null,
+    "pass_rate_calculation": "0 / (0 + 0) × 100; Skip and Blocked excluded",
+    "cases_with_http_evidence": 0
+  },
+  "duration_seconds": 0.252966,
+  "tests": [
+    {
+      "id": "AUTH-001",
+      "feature": "Authentication",
+      "objective": "Successful username login issues a protected session",
+      "input_data": {
+        "username": "[REDACTED]",
+        "password": "[REDACTED]"
+      },
+      "expected_output": "200 Login; HttpOnly SameSite=Lax session; protected QUERY accepted",
+      "technique": "Positive / end-to-end",
+      "mode": "API",
+      "status": "Blocked",
+      "duration_seconds": 0.000512,
+      "failure_explanation": "BLOCKED: Live mode requires TRAINIQ_BLACKBOX_OPENAI_KEY; production .env is never loaded by the harness",
+      "actual_output": [],
+      "nodeid": "tests/test_auth.py::test_auth[AUTH-001]"
+    }
+  ]
+}

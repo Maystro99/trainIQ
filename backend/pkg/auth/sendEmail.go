@@ -3,7 +3,6 @@ package auth
 import (
 	"crypto/tls"
 	"fmt"
-	"log"
 	"net"
 	"net/smtp"
 	"os"
@@ -13,7 +12,7 @@ import (
 var verificationEmailSender = SendVerificationEmail
 
 func SendVerificationEmail(email, token string) error {
-	log.Println("token:", token)
+	// log.Println("token:", token)
 	from, password := os.Getenv("SMTP_FROM"), os.Getenv("SMTP_PASSWORD")
 	if from == "" || password == "" {
 		return fmt.Errorf("SMTP_FROM and SMTP_PASSWORD must be configured")

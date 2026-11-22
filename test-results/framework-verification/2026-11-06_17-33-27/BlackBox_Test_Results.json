@@ -1,0 +1,364 @@
+{
+  "project": "TrainIQ",
+  "report_generated": "2026-11-06T17:33:42+03:00",
+  "environment": {
+    "execution_started": "2026-11-06T17:33:27+03:00",
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+    "timezone": "Asia/Bahrain",
+    "database": "Disposable MySQL 8.0 Docker container with tmpfs storage",
+    "sqlite": "Disabled; optional startup snapshot is not used by API reads/writes",
+    "smtp_boundary": "SIMULATED local SMTP sink with HTTP mailbox; no internet email delivery",
+    "ai": "SIMULATED local Responses API boundary service",
+    "scope": "HTTP API black-box; mobile UI excluded",
+    "source_revision": "75c8965f68ed22dc942aeea1fc8fc44763594333",
+    "application_source_sha256": "1900cea24f78fecfcab916c211b0c128671c4a1eb1f0be0a254381d7eebf69af",
+    "go": "go version go1.26.1 linux/amd64",
+    "mysql_image": "sha256:a123df39bc7c56bb6e40f8e5ef90469cc191dd7afcbf6e0d618c61a12e225dde",
+    "backend_binary_sha256": "1d37b0105e0936179941bbfee8e94527d44b32cb6a5425f14d94e44fce0621a3",
+    "backend_url": "http://127.0.0.1:34251",
+    "preflight": "OPTIONS /api/login returned 204; database readiness confirmed separately",
+    "cleanup": "Disposable backend, SMTP/AI services, MySQL container and tmpfs data removed",
+    "source_unchanged_during_run": true,
+    "environment_error": null,
+    "diagnostics": {
+      "verification_code_logged": true,
+      "simulated_provider_requests": 0
+    },
+    "selection": "AUTH-001 or NUT-003",
+    "slow_cases": "enabled",
+    "pytest_exit_code": 0,
+    "collection_errors": [],
+    "testing_libraries": {
+      "pytest": "8.4.2",
+      "requests": "2.32.5",
+      "aiosmtpd": "1.4.6"
+    },
+    "route_coverage": {
+      "declared_business_operations": 20,
+      "business_operations_observed_with_2xx": 7,
+      "successful_operations": [
+        "POST /api/login",
+        "POST /api/profile",
+        "POST /api/register",
+        "POST /api/verify",
+        "QUERY /api/logs/weight",
+        "QUERY /api/plan",
+        "QUERY /api/profile"
+      ],
+      "missing_successful_operations": [
+        "POST /api/chat",
+        "POST /api/logout",
+        "POST /api/logs/exercise",
+        "POST /api/logs/weight",
+        "POST /api/logs/workout",
+        "POST /api/resend",
+        "QUERY /api/chat",
+        "QUERY /api/exercise",
+        "QUERY /api/logs/exercise",
+        "QUERY /api/logs/workout",
+        "QUERY /api/workout/day/exercises",
+        "QUERY /api/workout/days",
+        "QUERY /api/workout/plan"
+      ],
+      "options_paths_observed_with_204": []
+    }
+  },
+  "summary": {
+    "total": 2,
+    "Pass": 2,
+    "Fail": 0,
+    "Skip": 0,
+    "Blocked": 0,
+    "actually_executed": 2,
+    "pass_rate_percent": 100.0,
+    "pass_rate_calculation": "2 / (2 + 0) × 100; Skip and Blocked excluded",
+    "cases_with_http_evidence": 2
+  },
+  "duration_seconds": 15.724762,
+  "tests": [
+    {
+      "id": "AUTH-001",
+      "feature": "Authentication",
+      "objective": "Successful username login issues a protected session",
+      "input_data": {
+        "username": "[REDACTED]",
+        "password": "[REDACTED]"
+      },
+      "expected_output": "200 Login; HttpOnly SameSite=Lax session; protected QUERY accepted",
+      "technique": "Positive / end-to-end",
+      "mode": "API",
+      "status": "Pass",
+      "duration_seconds": 1.917616,
+      "failure_explanation": "",
+      "actual_output": [
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/register",
+          "input": {
+            "username": "[REDACTED]",
+            "email": "[REDACTED]",
+            "password": "[REDACTED]"
+          },
+          "status": 200,
+          "duration_seconds": 0.095295,
+          "body": {
+            "Register": "Operation Completed Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        },
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/verify",
+          "input": {
+            "email": "[REDACTED]",
+            "token": "[REDACTED]"
+          },
+          "status": 201,
+          "duration_seconds": 0.003822,
+          "body": {
+            "Verify": "Created Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        },
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/login",
+          "input": {
+            "username": "[REDACTED]",
+            "password": "[REDACTED]"
+          },
+          "status": 200,
+          "duration_seconds": 0.096996,
+          "body": {
+            "Login": "Operation Completed Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          },
+          "response_session_attributes": {
+            "present": true,
+            "httponly": true,
+            "samesite_lax": true
+          }
+        },
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/login",
+          "input": {
+            "username": "[REDACTED]",
+            "password": "[REDACTED]"
+          },
+          "status": 200,
+          "duration_seconds": 0.095704,
+          "body": {
+            "Login": "Operation Completed Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          },
+          "response_session_attributes": {
+            "present": true,
+            "httponly": true,
+            "samesite_lax": true
+          }
+        },
+        {
+          "phase": "call",
+          "method": "QUERY",
+          "path": "/api/logs/weight",
+          "input": null,
+          "status": 200,
+          "duration_seconds": 0.005778,
+          "body": {
+            "WeightLogs": []
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        }
+      ],
+      "nodeid": "tests/test_auth.py::test_auth[AUTH-001]"
+    },
+    {
+      "id": "NUT-003",
+      "feature": "Nutrition",
+      "objective": "Verify independent calorie/macro oracle: male-moderate-loss",
+      "input_data": {},
+      "expected_output": "DailyCalories=2359; Protien=160; Carb=272; Fat=70; macro energy deficit 0..3 kcal",
+      "technique": "Equivalence partitioning / independent arithmetic",
+      "mode": "API",
+      "status": "Pass",
+      "duration_seconds": 2.369747,
+      "failure_explanation": "",
+      "actual_output": [
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/register",
+          "input": {
+            "username": "[REDACTED]",
+            "email": "[REDACTED]",
+            "password": "[REDACTED]"
+          },
+          "status": 200,
+          "duration_seconds": 0.103045,
+          "body": {
+            "Register": "Operation Completed Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        },
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/verify",
+          "input": {
+            "email": "[REDACTED]",
+            "token": "[REDACTED]"
+          },
+          "status": 201,
+          "duration_seconds": 0.004472,
+          "body": {
+            "Verify": "Created Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        },
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/login",
+          "input": {
+            "username": "[REDACTED]",
+            "password": "[REDACTED]"
+          },
+          "status": 200,
+          "duration_seconds": 0.094208,
+          "body": {
+            "Login": "Operation Completed Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          },
+          "response_session_attributes": {
+            "present": true,
+            "httponly": true,
+            "samesite_lax": true
+          }
+        },
+        {
+          "phase": "call",
+          "method": "POST",
+          "path": "/api/profile",
+          "input": {
+            "age": 30,
+            "gender": "male",
+            "height": 180,
+            "weight": 80,
+            "body_fat": "0",
+            "target_weight": 75,
+            "goal": "weight_loss",
+            "activity_level": "moderate",
+            "training_days": 3,
+            "place": "gym"
+          },
+          "status": 201,
+          "duration_seconds": 0.034002,
+          "body": {
+            "Profile": "Created Successfully"
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        },
+        {
+          "phase": "call",
+          "method": "QUERY",
+          "path": "/api/profile",
+          "input": null,
+          "status": 200,
+          "duration_seconds": 0.005769,
+          "body": {
+            "Profile": {
+              "ID": 1,
+              "UserID": 2,
+              "age": 30,
+              "gender": "male",
+              "height": 180,
+              "weight": 80,
+              "body_fat": "0",
+              "target_weight": 75,
+              "goal": "weight_loss",
+              "activity_level": "moderate",
+              "training_days": 3,
+              "place": "gym",
+              "TimeStamp": "2026-11-06T14:33:41Z",
+              "Updated": "2026-11-06T14:33:41Z"
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        },
+        {
+          "phase": "call",
+          "method": "QUERY",
+          "path": "/api/plan",
+          "input": null,
+          "status": 200,
+          "duration_seconds": 0.005735,
+          "body": {
+            "Plan": {
+              "ID": 1,
+              "UserID": 2,
+              "DailyCalories": 2359,
+              "Protien": 160,
+              "Carb": 272,
+              "Fat": 70,
+              "Status": "active",
+              "TimeStamp": "2026-11-06T14:33:41Z",
+              "Updated": "2026-11-06T14:33:41Z"
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        }
+      ],
+      "nodeid": "tests/test_nutrition.py::test_nutrition[NUT-003]"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+# TrainIQ Automated Black-Box Test Summary
+
+Generated: 2026-11-06T17:24:39+03:00 (Asia/Bahrain).
+
+Declared cases: **232**. Actually executed to a Pass/Fail outcome: **8**. Pass: **8**; Fail: **0**; Skip: **0**; Blocked: **224**.
+
+Pass rate: **100.00%** = 8 / (8 + 0) × 100; Skip and Blocked excluded. Total wall time: **33.704 s**, including provisioning, waits and cleanup. Per-case durations include setup/call/teardown and intentional pacing; these are not server performance benchmarks.
+
+## Environment
+
+- **python**: "3.14.4"
+- **platform**: "Linux-7.0.0-42-generic-x86_64-with-glibc2.43"
+- **timezone**: "Asia/Bahrain"
+- **database**: "Disposable MySQL 8.0 Docker container with tmpfs storage"
+- **sqlite**: "Disabled; optional startup snapshot is not used by API reads/writes"
+- **smtp_boundary**: "SIMULATED local SMTP sink with HTTP mailbox; no internet email delivery"
+- **ai**: "SIMULATED local Responses API boundary service"
+- **scope**: "HTTP API black-box; mobile UI excluded"
+- **source_revision**: "75c8965f68ed22dc942aeea1fc8fc44763594333"
+- **application_source_sha256**: "1900cea24f78fecfcab916c211b0c128671c4a1eb1f0be0a254381d7eebf69af"
+- **go**: "go version go1.26.1 linux/amd64"
+- **mysql_image**: "sha256:[TOKEN]"
+- **backend_binary_sha256**: "1d37b0105e0936179941bbfee8e94527d44b32cb6a5425f14d94e44fce0621a3"
+- **backend_url**: "http://127.0.0.1:37485"
+- **preflight**: "OPTIONS /api/login returned 204; database readiness confirmed separately"
+- **cleanup**: "Disposable backend, SMTP/AI services, MySQL container and tmpfs data removed"
+- **source_unchanged_during_run**: true
+- **environment_error**: null
+- **diagnostics**: {"verification_code_logged": true, "simulated_provider_requests": 1}
+- **selection**: "AUTH-001 or REG-104 or PRO-101 or WOR-001 or NUT-003 or PRG-001 or AI-001 or SEC-X001"
+- **slow_cases**: "enabled"
+- **pytest_exit_code**: 0
+- **collection_errors**: []
+
+## Findings and evidence
+
+- **DIAG-001 — Verification code exposed in backend logs (High).** A separate runtime log diagnostic detected the pattern `token: [REDACTED]` during SMTP verification. This is not an API test outcome. Reproduce by registering a synthetic account against the local SMTP sink and inspecting the isolated process log; `backend/pkg/auth/sendEmail.go:23` logs the raw code. Code values and raw logs are not retained. Remove the code logging in a separately reviewed application fix and restrict log access.
+
+## Skipped and blocked cases
+
+- AI-002: Collected but not executed
+- AI-003: Collected but not executed
+- AI-004: Collected but not executed
+- AI-005: Collected but not executed
+- AI-006: Collected but not executed
+- AI-007: Collected but not executed
+- AI-008: Collected but not executed
+- AI-101: Collected but not executed
+- AI-102: Collected but not executed
+- AI-103: Collected but not executed
+- AI-104: Collected but not executed
+- AI-105: Collected but not executed
+- AI-106: Collected but not executed
+- AI-107: Collected but not executed
+- AI-108: Collected but not executed
+- AI-109: Collected but not executed
+- AI-110: Collected but not executed
+- AI-201: Collected but not executed
+- AI-202: Collected but not executed
+- AI-203: Collected but not executed
+- AUTH-002: Collected but not executed
+- AUTH-003: Collected but not executed
+- AUTH-004: Collected but not executed
+- AUTH-005: Collected but not executed
+- AUTH-006: Collected but not executed
+- AUTH-007: Collected but not executed
+- AUTH-008: Collected but not executed
+- AUTH-009: Collected but not executed
+- AUTH-010: Collected but not executed
+- AUTH-011: Collected but not executed
+- AUTH-012: Collected but not executed
+- AUTH-013: Collected but not executed
+- NUT-001: Collected but not executed
+- NUT-002: Collected but not executed
+- NUT-004: Collected but not executed
+- NUT-005: Collected but not executed
+- NUT-006: Collected but not executed
+- NUT-007: Collected but not executed
+- NUT-008: Collected but not executed
+- NUT-009: Collected but not executed
+- NUT-101: Collected but not executed
+- PRO-001: Collected but not executed
+- PRO-002: Collected but not executed
+- PRO-003: Collected but not executed
+- PRO-004: Collected but not executed
+- PRO-005: Collected but not executed
+- PRO-006: Collected but not executed
+- PRO-007: Collected but not executed
+- PRO-008: Collected but not executed
+- PRO-009: Collected but not executed
+- PRO-010: Collected but not executed
+- PRO-011: Collected but not executed
+- PRO-012: Collected but not executed
+- PRO-013: Collected but not executed
+- PRO-014: Collected but not executed
+- PRO-015: Collected but not executed
+- PRO-016: Collected but not executed
+- PRO-017: Collected but not executed
+- PRO-018: Collected but not executed
+- PRO-019: Collected but not executed
+- PRO-020: Collected but not executed
+- PRO-021: Collected but not executed
+- PRO-102: Collected but not executed
+- PRO-103: Collected but not executed
+- PRO-104: Collected but not executed
+- PRO-105: Collected but not executed
+- PRO-106: Collected but not executed
+- PRO-107: Collected but not executed
+- PRG-002: Collected but not executed
+- PRG-003: Collected but not executed
+- PRG-004: Collected but not executed
+- PRG-005: Collected but not executed
+- PRG-006: Collected but not executed
+- PRG-007: Collected but not executed
+- PRG-101: Collected but not executed
+- PRG-102: Collected but not executed
+- PRG-103: Collected but not executed
+- PRG-104: Collected but not executed
+- PRG-105: Collected but not executed
+- PRG-106: Collected but not executed
+- PRG-107: Collected but not executed
+- PRG-108: Collected but not executed
+- PRG-109: Collected but not executed
+- PRG-201: Collected but not executed
+- PRG-202: Collected but not executed
+- PRG-301: Collected but not executed
+- PRG-302: Collected but not executed
+- PRG-303: Collected but not executed
+- PRG-304: Collected but not executed
+- PRG-401: Collected but not executed
+- PRG-402: Collected but not executed
+- PRG-403: Collected but not executed
+- PRG-404: Collected but not executed
+- PRG-405: Collected but not executed
+- PRG-406: Collected but not executed
+- PRG-407: Collected but not executed
+- REG-001: Collected but not executed
+- REG-002: Collected but not executed
+- REG-003: Collected but not executed
+- REG-004: Collected but not executed
+- REG-005: Collected but not executed
+- REG-006: Collected but not executed
+- REG-007: Collected but not executed
+- REG-008: Collected but not executed
+- REG-009: Collected but not executed
+- REG-010: Collected but not executed
+- REG-011: Collected but not executed
+- REG-012: Collected but not executed
+- REG-013: Collected but not executed
+- REG-014: Collected but not executed
+- REG-015: Collected but not executed
+- REG-016: Collected but not executed
+- REG-017: Collected but not executed
+- REG-101: Collected but not executed
+- REG-102: Collected but not executed
+- REG-103: Collected but not executed
+- REG-105: Collected but not executed
+- REG-106: Collected but not executed
+- REG-107: Collected but not executed
+- REG-108: Collected but not executed
+- REG-109: Collected but not executed
+- REG-110: Collected but not executed
+- REG-111: Collected but not executed
+- REG-112: Collected but not executed
+- REG-113: Collected but not executed
+- SEC-U001: Collected but not executed
+- SEC-U002: Collected but not executed
+- SEC-U003: Collected but not executed
+- SEC-U004: Collected but not executed
+- SEC-U005: Collected but not executed
+- SEC-U006: Collected but not executed
+- SEC-U007: Collected but not executed
+- SEC-U008: Collected but not executed
+- SEC-U009: Collected but not executed
+- SEC-U010: Collected but not executed
+- SEC-U011: Collected but not executed
+- SEC-U012: Collected but not executed
+- SEC-U013: Collected but not executed
+- SEC-U014: Collected but not executed
+- SEC-U015: Collected but not executed
+- SEC-U016: Collected but not executed
+- SEC-O001: Collected but not executed
+- SEC-M001: Collected but not executed
+- SEC-O002: Collected but not executed
+- SEC-M002: Collected but not executed
+- SEC-O003: Collected but not executed
+- SEC-M003: Collected but not executed
+- SEC-O004: Collected but not executed
+- SEC-M004: Collected but not executed
+- SEC-O005: Collected but not executed
+- SEC-M005: Collected but not executed
+- SEC-O006: Collected but not executed
+- SEC-M006: Collected but not executed
+- SEC-O007: Collected but not executed
+- SEC-M007: Collected but not executed
+- SEC-O008: Collected but not executed
+- SEC-M008: Collected but not executed
+- SEC-O009: Collected but not executed
+- SEC-M009: Collected but not executed
+- SEC-O010: Collected but not executed
+- SEC-M010: Collected but not executed
+- SEC-O011: Collected but not executed
+- SEC-M011: Collected but not executed
+- SEC-O012: Collected but not executed
+- SEC-M012: Collected but not executed
+- SEC-O013: Collected but not executed
+- SEC-M013: Collected but not executed
+- SEC-O014: Collected but not executed
+- SEC-M014: Collected but not executed
+- SEC-O015: Collected but not executed
+- SEC-M015: Collected but not executed
+- SEC-T001: Collected but not executed
+- SEC-T002: Collected but not executed
+- SEC-T003: Collected but not executed
+- SEC-T004: Collected but not executed
+- SEC-T005: Collected but not executed
+- SEC-J001: Collected but not executed
+- SEC-J002: Collected but not executed
+- SEC-J003: Collected but not executed
+- SEC-J004: Collected but not executed
+- SEC-J005: Collected but not executed
+- SEC-J006: Collected but not executed
+- SEC-J007: Collected but not executed
+- SEC-J008: Collected but not executed
+- SEC-X002: Collected but not executed
+- SEC-X003: Collected but not executed
+- SEC-X004: Collected but not executed
+- SEC-X005: Collected but not executed
+- SEC-X006: Collected but not executed
+- SEC-X007: Collected but not executed
+- SEC-X008: Collected but not executed
+- SEC-X009: Collected but not executed
+- SEC-101: Collected but not executed
+- SEC-102: Collected but not executed
+- SEC-103: Collected but not executed
+- SEC-104: Collected but not executed
+- SEC-105: Collected but not executed
+- SEC-106: Collected but not executed
+- WOR-002: Collected but not executed
+- WOR-003: Collected but not executed
+- WOR-004: Collected but not executed
+- WOR-005: Collected but not executed
+- WOR-006: Collected but not executed
+- WOR-007: Collected but not executed
+- WOR-008: Collected but not executed
+- WOR-009: Collected but not executed
+- WOR-101: Collected but not executed
+- WOR-102: Collected but not executed
+- WOR-103: Collected but not executed
+- WOR-104: Collected but not executed
+- WOR-105: Collected but not executed
+- WOR-106: Collected but not executed
+- WOR-201: Collected but not executed
+- WOR-202: Collected but not executed
+- WOR-203: Collected but not executed
+- WOR-204: Collected but not executed
+- WOR-205: Collected but not executed
+- WOR-206: Collected but not executed
+- WOR-207: Collected but not executed
+- WOR-301: Collected but not executed
+- WOR-302: Collected but not executed
+- WOR-303: Collected but not executed
+- WOR-304: Collected but not executed
+- WOR-305: Collected but not executed
+
+## Limitations
+
+This run tests HTTP interfaces of the actual Go backend against an isolated MySQL database. API outcomes are checked through HTTP, never SQL table assertions. SELECT 1 is used solely for database startup readiness. Verification codes come from the local SMTP sink's HTTP mailbox. Email delivery to real providers, physical-device behavior, 24-hour session expiry, SQLite startup snapshots, and database failover are outside this automated evidence. The application has no profile update or log update/delete operations. Simulated AI results establish boundary handling, not live OpenAI integration or response quality. Existing native tests use controlled responses and are separate from this run.

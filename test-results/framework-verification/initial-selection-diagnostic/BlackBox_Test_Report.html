@@ -1,0 +1,1441 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrainIQ Black-Box Test Report</title><style>
+body{font:14px/1.5 system-ui,sans-serif;color:#182537;background:#f1f4f8;margin:0} main{max-width:1440px;margin:28px auto;padding:32px;background:white} h1{font-size:32px;margin-bottom:4px} h2{margin-top:28px} .subtitle,small{color:#56667b} .cards{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0} .card{background:#edf2f8;padding:16px 24px;border-radius:8px} .card b{display:block;font-size:26px} table{border-collapse:collapse;width:100%;table-layout:fixed} th,td{padding:12px;border:1px solid #d5dfeb;text-align:left;vertical-align:top;overflow-wrap:anywhere} th{background:#eaf0f7} th:first-child{width:24%} pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;margin:0} .status{font-weight:700} .bar-row{display:flex;align-items:center;gap:12px;margin:8px 0} .bar-row span{width:70px} .bar{height:22px;min-width:0} details{margin-top:8px} .notice{padding:16px;background:#fff7df;border-left:4px solid #a67a11} @media print{body{background:white} main{margin:0;padding:0} details>pre{display:block} details{display:block} thead{display:table-header-group} tr{break-inside:avoid} section{break-before:auto} h2{break-after:avoid} .cards{gap:6px} .card{padding:8px} @page{size:A4 landscape;margin:12mm} }</style></head><body><main><header><p class="subtitle">Arab Open University · TM471B · Chapter 4, Section 4.11</p><h1>TrainIQ Automated Black-Box Test Report</h1><p>2026-11-06T17:24:39+03:00 · HTTP API · SIMULATED local Responses API boundary service</p></header><div class="cards"><div class="card">Total<b>232</b></div><div class="card">Executed<b>8</b></div><div class="card">Pass<b>8</b></div><div class="card">Fail<b>0</b></div><div class="card">Skip<b>0</b></div><div class="card">Blocked<b>224</b></div><div class="card">Pass rate<b>100.00%</b></div><div class="card">Wall time<b>33.704 s</b></div></div><p>8 / (8 + 0) × 100; Skip and Blocked excluded</p><div class="notice">This run tests HTTP interfaces of the actual Go backend against an isolated MySQL database. API outcomes are checked through HTTP, never SQL table assertions. SELECT 1 is used solely for database startup readiness. Verification codes come from the local SMTP sink&#x27;s HTTP mailbox. Email delivery to real providers, physical-device behavior, 24-hour session expiry, SQLite startup snapshots, and database failover are outside this automated evidence. The application has no profile update or log update/delete operations. Simulated AI results establish boundary handling, not live OpenAI integration or response quality. Existing native tests use controlled responses and are separate from this run.</div><h2>Results chart</h2><div class="bar-row"><span>Pass</span><div class="bar" style="width:3.448%;background:#16845b"></div><b>8</b></div><div class="bar-row"><span>Fail</span><div class="bar" style="width:0.000%;background:#c03440"></div><b>0</b></div><div class="bar-row"><span>Skip</span><div class="bar" style="width:0.000%;background:#946200"></div><b>0</b></div><div class="bar-row"><span>Blocked</span><div class="bar" style="width:96.552%;background:#606c85"></div><b>224</b></div><h2>Actual environment</h2><pre>{
+  &quot;python&quot;: &quot;3.14.4&quot;,
+  &quot;platform&quot;: &quot;Linux-7.0.0-42-generic-x86_64-with-glibc2.43&quot;,
+  &quot;timezone&quot;: &quot;Asia/Bahrain&quot;,
+  &quot;database&quot;: &quot;Disposable MySQL 8.0 Docker container with tmpfs storage&quot;,
+  &quot;sqlite&quot;: &quot;Disabled; optional startup snapshot is not used by API reads/writes&quot;,
+  &quot;smtp_boundary&quot;: &quot;SIMULATED local SMTP sink with HTTP mailbox; no internet email delivery&quot;,
+  &quot;ai&quot;: &quot;SIMULATED local Responses API boundary service&quot;,
+  &quot;scope&quot;: &quot;HTTP API black-box; mobile UI excluded&quot;,
+  &quot;source_revision&quot;: &quot;75c8965f68ed22dc942aeea1fc8fc44763594333&quot;,
+  &quot;application_source_sha256&quot;: &quot;1900cea24f78fecfcab916c211b0c128671c4a1eb1f0be0a254381d7eebf69af&quot;,
+  &quot;go&quot;: &quot;go version go1.26.1 linux/amd64&quot;,
+  &quot;mysql_image&quot;: &quot;sha256:[TOKEN]&quot;,
+  &quot;backend_binary_sha256&quot;: &quot;1d37b0105e0936179941bbfee8e94527d44b32cb6a5425f14d94e44fce0621a3&quot;,
+  &quot;backend_url&quot;: &quot;http://127.0.0.1:37485&quot;,
+  &quot;preflight&quot;: &quot;OPTIONS /api/login returned 204; database readiness confirmed separately&quot;,
+  &quot;cleanup&quot;: &quot;Disposable backend, SMTP/AI services, MySQL container and tmpfs data removed&quot;,
+  &quot;source_unchanged_during_run&quot;: true,
+  &quot;environment_error&quot;: null,
+  &quot;diagnostics&quot;: {
+    &quot;verification_code_logged&quot;: true,
+    &quot;simulated_provider_requests&quot;: 1
+  },
+  &quot;selection&quot;: &quot;AUTH-001 or REG-104 or PRO-101 or WOR-001 or NUT-003 or PRG-001 or AI-001 or SEC-X001&quot;,
+  &quot;slow_cases&quot;: &quot;enabled&quot;,
+  &quot;pytest_exit_code&quot;: 0,
+  &quot;collection_errors&quot;: []
+}</pre><h2>Findings and limitations</h2><pre>- **DIAG-001 — Verification code exposed in backend logs (High).** A separate runtime log diagnostic detected the pattern `token: [REDACTED]` during SMTP verification. This is not an API test outcome. Reproduce by registering a synthetic account against the local SMTP sink and inspecting the isolated process log; `backend/pkg/auth/sendEmail.go:23` logs the raw code. Code values and raw logs are not retained. Remove the code logging in a separately reviewed application fix and restrict log access.</pre><section><h2>KITO AI</h2><p>1 pass · 0 fail · 0 skip · 20 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>AI-001</b><br>Valid fitness question yields nonempty reply<br><small>Positive / end-to-end<br>API + simulated AI or explicit live mode</small></td><td><pre>{&quot;message&quot;: &quot;How can I warm up before my workout?&quot;, &quot;utc_offset_minutes&quot;: 180}</pre></td><td>200 Chatbot nonempty string; user and assistant history persisted</td><td><span class="status" style="color:#16845b">Pass</span><br>2.047 s<br><details><summary>Sanitized HTTP evidence (7 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.093818,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004862,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.098308,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: {
+      &quot;age&quot;: 30,
+      &quot;gender&quot;: &quot;male&quot;,
+      &quot;height&quot;: 180,
+      &quot;weight&quot;: 80,
+      &quot;body_fat&quot;: &quot;0&quot;,
+      &quot;target_weight&quot;: 75,
+      &quot;goal&quot;: &quot;weight_loss&quot;,
+      &quot;activity_level&quot;: &quot;moderate&quot;,
+      &quot;training_days&quot;: 3,
+      &quot;place&quot;: &quot;gym&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.052358,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005868,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 1,
+        &quot;UserID&quot;: 1,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;moderate&quot;,
+        &quot;training_days&quot;: 3,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:17Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:17Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/chat&quot;,
+    &quot;input&quot;: {
+      &quot;message&quot;: &quot;How can I warm up before my workout?&quot;,
+      &quot;utc_offset_minutes&quot;: 180
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.023983,
+    &quot;body&quot;: {
+      &quot;Chatbot&quot;: &quot;Simulated fitness guidance: follow your scheduled workout and record your progress.&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/chat&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005122,
+    &quot;body&quot;: {
+      &quot;Chatbot&quot;: [
+        {
+          &quot;id&quot;: 1,
+          &quot;sender&quot;: &quot;user&quot;,
+          &quot;message&quot;: &quot;How can I warm up before my workout?&quot;,
+          &quot;created_at&quot;: &quot;2026-11-06T14:24:18Z&quot;
+        },
+        {
+          &quot;id&quot;: 2,
+          &quot;sender&quot;: &quot;assistant&quot;,
+          &quot;message&quot;: &quot;Simulated fitness guidance: follow your scheduled workout and record your progress.&quot;,
+          &quot;created_at&quot;: &quot;2026-11-06T14:24:18Z&quot;
+        }
+      ]
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>AI-002</b><br>External provider outage preserves input<br><small>Fault injection<br>SIMULATED AI</small></td><td><pre>{&quot;message&quot;: &quot;[bb:upstream-error] How should I warm up?&quot;}</pre></td><td>502 generic error; user message remains in history; no assistant reply</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-003</b><br>Empty provider output is handled<br><small>Fault injection<br>SIMULATED AI</small></td><td><pre>{&quot;message&quot;: &quot;[bb:empty-reply] Give a fitness tip&quot;}</pre></td><td>502; no empty assistant message saved</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-004</b><br>Incomplete provider output is handled<br><small>Fault injection<br>SIMULATED AI</small></td><td><pre>{&quot;message&quot;: &quot;[bb:incomplete] Give a fitness tip&quot;}</pre></td><td>502; no incomplete assistant message saved</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-005</b><br>Live OpenAI integration<br><small>Positive<br>LIVE OpenAI only</small></td><td><pre>{&quot;message&quot;: &quot;Suggest one general warm-up habit.&quot;}</pre></td><td>200 nonempty Chatbot reply from live provider</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-006</b><br>History uses exclusive cursor and chronological output<br><small>Boundary value<br>SIMULATED AI</small></td><td><pre>{&quot;limit&quot;: 2}</pre></td><td>Two chronological latest messages; older non-overlapping page</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-007</b><br>Hourly quota rejects the 31st message<br><small>Boundary value<br>SIMULATED AI</small></td><td><pre>{&quot;message_count&quot;: 31}</pre></td><td>First 30 accepted, 31st returns 429 and Retry-After=3600</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-008</b><br>Accept 2000 Unicode characters<br><small>Boundary value<br>SIMULATED AI</small></td><td><pre>{&quot;message&quot;: &quot;健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健健… [full value in JSON]</pre></td><td>200 with nonempty structured reply</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-101</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-102</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;&quot;}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-103</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot; \n\t &quot;}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-104</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: 42}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-105</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… [full value in JSON]</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-106</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;​&quot;}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-107</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;bad\u0001control&quot;}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-108</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;hello&quot;, &quot;unexpected&quot;: 1}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-109</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;hello&quot;, &quot;utc_offset_minutes&quot;: -721}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-110</b><br>Reject invalid chat message/payload<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;message&quot;: &quot;hello&quot;, &quot;utc_offset_minutes&quot;: 841}</pre></td><td>400; no message persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-201</b><br>Reject invalid chat history pagination<br><small>Boundary value<br>API</small></td><td><pre>{&quot;limit&quot;: 0}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-202</b><br>Reject invalid chat history pagination<br><small>Boundary value<br>API</small></td><td><pre>{&quot;limit&quot;: 101}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AI-203</b><br>Reject invalid chat history pagination<br><small>Boundary value<br>API</small></td><td><pre>{&quot;before&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Authentication</h2><p>1 pass · 0 fail · 0 skip · 12 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>AUTH-001</b><br>Successful username login issues a protected session<br><small>Positive / end-to-end<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>200 Login; HttpOnly SameSite=Lax session; protected QUERY accepted</td><td><span class="status" style="color:#16845b">Pass</span><br>2.470 s<br><details><summary>Sanitized HTTP evidence (5 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.097461,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.003262,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.099672,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.10578,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005313,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: []
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>AUTH-002</b><br>Incorrect password is rejected<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400; no session</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-003</b><br>Nonexistent account is rejected<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400; no session</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-004</b><br>Missing credentials are rejected<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{}</pre></td><td>400; no session</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-005</b><br>Empty credential strings are rejected<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400; no session</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-006</b><br>Missing password is rejected<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400; no session</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-007</b><br>Missing username is rejected<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400; no session</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-008</b><br>Email is not a supported login field<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 unknown field; login accepts username</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-009</b><br>Logout invalidates a previously issued cookie<br><small>End-to-end / positive<br>API</small></td><td><pre>{&quot;userId&quot;: &quot;&lt;own ID&gt;&quot;}</pre></td><td>200 Logout; replayed cookie returns 401</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-010</b><br>Second login replaces the first session<br><small>State transition<br>API</small></td><td><pre>{}</pre></td><td>new cookie works; old cookie returns 401</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-011</b><br>Changing User-Agent invalidates the session<br><small>State transition<br>API</small></td><td><pre>{&quot;User-Agent&quot;: &quot;different-agent&quot;}</pre></td><td>401 for changed agent and replay with original agent</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-012</b><br>Cookie advertises a 24-hour expiry<br><small>Boundary value analysis<br>API</small></td><td><pre>{}</pre></td><td>Max-Age=86400; expiry present</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>AUTH-013</b><br>Wall-clock session expiry<br><small>Equivalence partitioning / negative testing<br>Manual / long-running</small></td><td><pre>{&quot;wait&quot;: &quot;24 hours&quot;}</pre></td><td>401 after 24-hour session lifetime</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Nutrition</h2><p>1 pass · 0 fail · 0 skip · 9 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>NUT-001</b><br>Verify independent calorie/macro oracle: male-sedentary-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;sedentary&quot;, &quot;training_days&quot;: 0}</pre></td><td>DailyCalories=1736; Protien=160; Carb=116; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-002</b><br>Verify independent calorie/macro oracle: male-light-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;light&quot;, &quot;training_days&quot;: 2}</pre></td><td>DailyCalories=2047; Protien=160; Carb=194; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-003</b><br>Verify independent calorie/macro oracle: male-moderate-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{}</pre></td><td>DailyCalories=2359; Protien=160; Carb=272; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#16845b">Pass</span><br>2.371 s<br><details><summary>Sanitized HTTP evidence (6 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.099487,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004628,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.096878,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: {
+      &quot;age&quot;: 30,
+      &quot;gender&quot;: &quot;male&quot;,
+      &quot;height&quot;: 180,
+      &quot;weight&quot;: 80,
+      &quot;body_fat&quot;: &quot;0&quot;,
+      &quot;target_weight&quot;: 75,
+      &quot;goal&quot;: &quot;weight_loss&quot;,
+      &quot;activity_level&quot;: &quot;moderate&quot;,
+      &quot;training_days&quot;: 3,
+      &quot;place&quot;: &quot;gym&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.06803,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005135,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 2,
+        &quot;UserID&quot;: 3,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;moderate&quot;,
+        &quot;training_days&quot;: 3,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:22Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:22Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/plan&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.006089,
+    &quot;body&quot;: {
+      &quot;Plan&quot;: {
+        &quot;ID&quot;: 2,
+        &quot;UserID&quot;: 3,
+        &quot;DailyCalories&quot;: 2359,
+        &quot;Protien&quot;: 160,
+        &quot;Carb&quot;: 272,
+        &quot;Fat&quot;: 70,
+        &quot;Status&quot;: &quot;active&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:22Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:22Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>NUT-004</b><br>Verify independent calorie/macro oracle: male-heavy-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;heavy&quot;, &quot;training_days&quot;: 6}</pre></td><td>DailyCalories=2670; Protien=160; Carb=350; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-005</b><br>Verify independent calorie/macro oracle: male-athlete-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;athlete&quot;, &quot;training_days&quot;: 7}</pre></td><td>DailyCalories=2982; Protien=160; Carb=428; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-006</b><br>Verify independent calorie/macro oracle: male-moderate-gain<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;goal&quot;: &quot;weight_gain&quot;}</pre></td><td>DailyCalories=3159; Protien=160; Carb=472; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-007</b><br>Verify independent calorie/macro oracle: female-moderate-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;gender&quot;: &quot;female&quot;}</pre></td><td>DailyCalories=2101; Protien=160; Carb=207; Fat=70; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-008</b><br>Verify independent calorie/macro oracle: bodyfat-moderate-loss<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;body_fat&quot;: &quot;20%&quot;}</pre></td><td>DailyCalories=2316; Protien=128; Carb=325; Fat=56; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-009</b><br>Verify independent calorie/macro oracle: bodyfat-moderate-gain<br><small>Equivalence partitioning / independent arithmetic<br>API</small></td><td><pre>{&quot;body_fat&quot;: &quot;20&quot;, &quot;goal&quot;: &quot;weight_gain&quot;}</pre></td><td>DailyCalories=3116; Protien=128; Carb=525; Fat=56; macro energy deficit 0..3 kcal</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>NUT-101</b><br>Repeated reads preserve saved nutrition plan<br><small>End-to-end<br>API</small></td><td><pre>{}</pre></td><td>Identical plan before and after reauthentication</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Profile</h2><p>1 pass · 0 fail · 0 skip · 27 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>PRO-001</b><br>Reject missing fields<br><small>Boundary value / decision table<br>API</small></td><td><pre>{}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-002</b><br>Reject negative weight<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: -1, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-003</b><br>Reject zero height<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 0, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-004</b><br>Reject age 12<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 12, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-005</b><br>Reject age 101<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 101, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-006</b><br>Reject invalid goal<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;maintenance&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-007</b><br>Reject invalid gender<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;unknown&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-008</b><br>Reject invalid place<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;park&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-009</b><br>Reject unknown activity<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;unknown&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-010</b><br>Reject sedentary with training<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;sedentary&quot;, &quot;training_days&quot;: 1, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-011</b><br>Reject moderate with two days<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 2, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-012</b><br>Reject negative days<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: -1, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-013</b><br>Reject eight days<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 8, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-014</b><br>Reject negative target<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: -1, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-015</b><br>Reject body fat 100<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;100&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-016</b><br>Reject body fat NaN<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;NaN&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-017</b><br>Reject negative body fat<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;-1&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-018</b><br>Reject precision over two decimals<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80.001, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-019</b><br>Reject weight 1000<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 1000, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-020</b><br>Reject height 1000<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 1000, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-021</b><br>Reject derived macro energy exceeding calories<br><small>Boundary value / decision table<br>API</small></td><td><pre>{&quot;age&quot;: 100, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 100, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;sedentary&quot;, &quot;training_days&quot;: 0, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>400; no profile or plans persisted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-101</b><br>Create and retrieve all profile fields<br><small>End-to-end / positive<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>201 then 200 matching profile; generated plans accessible</td><td><span class="status" style="color:#16845b">Pass</span><br>2.829 s<br><details><summary>Sanitized HTTP evidence (8 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.104896,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004519,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.09718,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: {
+      &quot;age&quot;: 30,
+      &quot;gender&quot;: &quot;male&quot;,
+      &quot;height&quot;: 180,
+      &quot;weight&quot;: 80,
+      &quot;body_fat&quot;: &quot;0&quot;,
+      &quot;target_weight&quot;: 75,
+      &quot;goal&quot;: &quot;weight_loss&quot;,
+      &quot;activity_level&quot;: &quot;moderate&quot;,
+      &quot;training_days&quot;: 3,
+      &quot;place&quot;: &quot;gym&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.046939,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004765,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 3,
+        &quot;UserID&quot;: 4,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;moderate&quot;,
+        &quot;training_days&quot;: 3,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:25Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:25Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004791,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 3,
+        &quot;UserID&quot;: 4,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;moderate&quot;,
+        &quot;training_days&quot;: 3,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:25Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:25Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/plan&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004688,
+    &quot;body&quot;: {
+      &quot;Plan&quot;: {
+        &quot;ID&quot;: 3,
+        &quot;UserID&quot;: 4,
+        &quot;DailyCalories&quot;: 2359,
+        &quot;Protien&quot;: 160,
+        &quot;Carb&quot;: 272,
+        &quot;Fat&quot;: 70,
+        &quot;Status&quot;: &quot;active&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:25Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:25Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/workout/plan&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004829,
+    &quot;body&quot;: {
+      &quot;WorkoutPlans&quot;: {
+        &quot;ID&quot;: 3,
+        &quot;UserID&quot;: 4,
+        &quot;Type&quot;: &quot;full_body&quot;,
+        &quot;Goal&quot;: &quot;weight_loss&quot;,
+        &quot;Days&quot;: 3,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:25Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:25Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>PRO-102</b><br>Repeated creation preserves original profile<br><small>State transition<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>409; original measurements unchanged</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-103</b><br>Profile persists after reauthentication<br><small>End-to-end<br>API</small></td><td><pre>{&quot;age&quot;: 30, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>200 with same persisted values after login</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-104</b><br>Read before profile creation<br><small>Negative<br>API</small></td><td><pre>{}</pre></td><td>404 resource absent</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-105</b><br>Profile editing workflow<br><small>Equivalence partitioning / negative testing<br>Unsupported feature</small></td><td><pre>{}</pre></td><td>No profile update operation is implemented</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-106</b><br>Accept lower age boundary<br><small>Boundary value<br>API</small></td><td><pre>{&quot;age&quot;: 13, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_loss&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>201; age 13 returned</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRO-107</b><br>Accept upper age boundary<br><small>Boundary value<br>API</small></td><td><pre>{&quot;age&quot;: 100, &quot;gender&quot;: &quot;male&quot;, &quot;height&quot;: 180, &quot;weight&quot;: 80, &quot;body_fat&quot;: &quot;0&quot;, &quot;target_weight&quot;: 75, &quot;goal&quot;: &quot;weight_gain&quot;, &quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3, &quot;place&quot;: &quot;gym&quot;}</pre></td><td>201; age 100 returned</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Progress</h2><p>1 pass · 0 fail · 0 skip · 28 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>PRG-001</b><br>Add and retrieve weight record<br><small>End-to-end<br>API</small></td><td><pre>{&quot;weight&quot;: 79.25, &quot;note&quot;: &quot;TM471B check-in&quot;}</pre></td><td>200; record returned by list and ID</td><td><span class="status" style="color:#16845b">Pass</span><br>2.372 s<br><details><summary>Sanitized HTTP evidence (6 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.101949,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.00409,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.100268,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: {
+      &quot;weight&quot;: 79.25,
+      &quot;note&quot;: &quot;TM471B check-in&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005482,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005053,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: [
+        {
+          &quot;ID&quot;: 1,
+          &quot;UserID&quot;: 5,
+          &quot;Weight&quot;: 79.25,
+          &quot;LogDate&quot;: &quot;2026-11-06T00:00:00Z&quot;,
+          &quot;Note&quot;: &quot;TM471B check-in&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:28Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:28Z&quot;
+        }
+      ]
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: {
+      &quot;id&quot;: 1
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005868,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: {
+        &quot;ID&quot;: 1,
+        &quot;UserID&quot;: 5,
+        &quot;Weight&quot;: 79.25,
+        &quot;LogDate&quot;: &quot;2026-11-06T00:00:00Z&quot;,
+        &quot;Note&quot;: &quot;TM471B check-in&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:28Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:28Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>PRG-002</b><br>Weight history persists after reauthentication<br><small>End-to-end<br>API</small></td><td><pre>{&quot;weight&quot;: 79.25, &quot;note&quot;: &quot;TM471B persistence&quot;}</pre></td><td>Same record after new login</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-003</b><br>Descending exclusive weight pagination<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weights&quot;: [80, 79, 78], &quot;limit&quot;: 2}</pre></td><td>Newest two then older page without duplicates</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-004</b><br>Empty histories return arrays<br><small>Positive<br>API</small></td><td><pre>{}</pre></td><td>Weight/workout/exercise/chat histories return []</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-005</b><br>Workout and exercise history persists<br><small>End-to-end<br>API</small></td><td><pre>{}</pre></td><td>Saved workout and set returned after reauthentication</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-006</b><br>Update weight record<br><small>Equivalence partitioning / negative testing<br>Unsupported feature</small></td><td><pre>{}</pre></td><td>No update operation is implemented</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-007</b><br>Delete weight record<br><small>Equivalence partitioning / negative testing<br>Unsupported feature</small></td><td><pre>{}</pre></td><td>No delete operation is implemented</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-101</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-102</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: -1, &quot;note&quot;: &quot;test&quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-103</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 0, &quot;note&quot;: &quot;test&quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-104</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 1000, &quot;note&quot;: &quot;test&quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-105</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 80.001, &quot;note&quot;: &quot;test&quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-106</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 80, &quot;note&quot;: &quot;&quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-107</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 80, &quot;note&quot;: &quot;   &quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-108</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 80, &quot;note&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… [full value in JSON]</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-109</b><br>Reject invalid weight log<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: &quot;eighty&quot;, &quot;note&quot;: &quot;test&quot;}</pre></td><td>400; history remains empty</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-201</b><br>Accept weight storage boundary<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 0.01, &quot;note&quot;: &quot;TM471B boundary&quot;}</pre></td><td>200; value persists to two decimals</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-202</b><br>Accept weight storage boundary<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 999.99, &quot;note&quot;: &quot;TM471B boundary&quot;}</pre></td><td>200; value persists to two decimals</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-301</b><br>Reject invalid history cursor/limit<br><small>Boundary value<br>API</small></td><td><pre>{&quot;limit&quot;: 101}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-302</b><br>Reject invalid history cursor/limit<br><small>Boundary value<br>API</small></td><td><pre>{&quot;limit&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-303</b><br>Reject invalid history cursor/limit<br><small>Boundary value<br>API</small></td><td><pre>{&quot;before&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-304</b><br>Reject invalid history cursor/limit<br><small>Boundary value<br>API</small></td><td><pre>{&quot;id&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-401</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;set_number&quot;: 0}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-402</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;reps&quot;: 0}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-403</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: -1}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-404</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 10000}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-405</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;weight&quot;: 1.001}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-406</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;exercise_id&quot;: 0}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>PRG-407</b><br>Reject invalid exercise record<br><small>Boundary value<br>API</small></td><td><pre>{&quot;workout_log_id&quot;: 0}</pre></td><td>400; no set inserted</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Registration</h2><p>1 pass · 0 fail · 0 skip · 29 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>REG-001</b><br>Reject missing-all<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-002</b><br>Reject username-missing<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-003</b><br>Reject email-missing<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-004</b><br>Reject password-missing<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-005</b><br>Reject email-format<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-006</b><br>Reject email-151-bytes<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-007</b><br>Reject weak-password<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-008</b><br>Reject password-7<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-009</b><br>Reject password-73<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-010</b><br>Reject no-uppercase<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-011</b><br>Reject no-lowercase<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-012</b><br>Reject no-number<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-013</b><br>Reject no-symbol<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-014</b><br>Reject username-2<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-015</b><br>Reject username-21<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-016</b><br>Reject username-digit<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-017</b><br>Reject username-space<br><small>Boundary value / equivalence partitioning<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;email&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 Register; no account created</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-101</b><br>Register a valid dedicated account<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;valid&quot;}</pre></td><td>200 Register; mail captured in local SMTP sink</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-102</b><br>Reject an existing verified email<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;duplicate-email&quot;}</pre></td><td>409</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-103</b><br>Reject an existing verified username<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;duplicate-username&quot;}</pre></td><td>409</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-104</b><br>Accept correct six-digit verification code<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;correct&quot;}</pre></td><td>201 Verify; credentials permit login</td><td><span class="status" style="color:#16845b">Pass</span><br>1.774 s<br><details><summary>Sanitized HTTP evidence (3 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.102843,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004107,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.100411,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  }
+]</pre></details></td></tr><tr><td><b>REG-105</b><br>Reject an incorrect verification code<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;incorrect&quot;}</pre></td><td>400 Invalid verification code; correct code remains usable</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-106</b><br>Reject verification without a pending registration<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;unknown&quot;}</pre></td><td>400 No pending verification</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-107</b><br>Reject an expired verification code after real elapsed time<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;expired&quot;}</pre></td><td>400 expiry/no pending; login still rejected</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-108</b><br>Reject immediate resend<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;cooldown&quot;}</pre></td><td>403 Wait 30 seconds</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-109</b><br>Send replacement after cooldown<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;resend&quot;}</pre></td><td>200 Resend; new verification code permits account creation</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-110</b><br>Limit incorrect verification attempts<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;attempts&quot;}</pre></td><td>400 after five failures; correct code cannot bypass limit</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-111</b><br>Resend requires pending registration<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;resend-unknown&quot;}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-112</b><br>Accept minimum eight-byte password<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;password-8&quot;}</pre></td><td>200 registration and 201 verification</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>REG-113</b><br>Accept maximum 72-byte password<br><small>State transition / boundary value<br>API + simulated SMTP</small></td><td><pre>{&quot;workflow&quot;: &quot;password-72&quot;}</pre></td><td>200 registration and 201 verification</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Security</h2><p>1 pass · 0 fail · 0 skip · 73 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>SEC-U001</b><br>Anonymous POST /api/logout<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/logout&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U002</b><br>Anonymous POST /api/profile<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/profile&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U003</b><br>Anonymous QUERY /api/profile<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/profile&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U004</b><br>Anonymous QUERY /api/plan<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/plan&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U005</b><br>Anonymous QUERY /api/workout/plan<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/workout/plan&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U006</b><br>Anonymous QUERY /api/workout/days<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/workout/days&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U007</b><br>Anonymous QUERY /api/workout/day/exercises<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/workout/day/exercises&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U008</b><br>Anonymous QUERY /api/exercise<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/exercise&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U009</b><br>Anonymous POST /api/logs/weight<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/logs/weight&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U010</b><br>Anonymous QUERY /api/logs/weight<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/logs/weight&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U011</b><br>Anonymous POST /api/logs/workout<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/logs/workout&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U012</b><br>Anonymous QUERY /api/logs/workout<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/logs/workout&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U013</b><br>Anonymous POST /api/logs/exercise<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/logs/exercise&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U014</b><br>Anonymous QUERY /api/logs/exercise<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/logs/exercise&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U015</b><br>Anonymous POST /api/chat<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/chat&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-U016</b><br>Anonymous QUERY /api/chat<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;QUERY&quot;, &quot;path&quot;: &quot;/api/chat&quot;}</pre></td><td>401; no protected data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O001</b><br>Preflight /api/login<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/login&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M001</b><br>Unsupported DELETE /api/login<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/login&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O002</b><br>Preflight /api/register<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/register&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M002</b><br>Unsupported DELETE /api/register<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/register&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O003</b><br>Preflight /api/verify<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/verify&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M003</b><br>Unsupported DELETE /api/verify<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/verify&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O004</b><br>Preflight /api/resend<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/resend&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M004</b><br>Unsupported DELETE /api/resend<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/resend&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O005</b><br>Preflight /api/logout<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/logout&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M005</b><br>Unsupported DELETE /api/logout<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/logout&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O006</b><br>Preflight /api/profile<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/profile&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M006</b><br>Unsupported DELETE /api/profile<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/profile&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O007</b><br>Preflight /api/plan<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/plan&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M007</b><br>Unsupported DELETE /api/plan<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/plan&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O008</b><br>Preflight /api/workout/plan<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/workout/plan&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M008</b><br>Unsupported DELETE /api/workout/plan<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/workout/plan&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O009</b><br>Preflight /api/workout/days<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/workout/days&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M009</b><br>Unsupported DELETE /api/workout/days<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/workout/days&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O010</b><br>Preflight /api/workout/day/exercises<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/workout/day/exercises&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M010</b><br>Unsupported DELETE /api/workout/day/exercises<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/workout/day/exercises&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O011</b><br>Preflight /api/exercise<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/exercise&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M011</b><br>Unsupported DELETE /api/exercise<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/exercise&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O012</b><br>Preflight /api/logs/weight<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/logs/weight&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M012</b><br>Unsupported DELETE /api/logs/weight<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/logs/weight&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O013</b><br>Preflight /api/logs/workout<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/logs/workout&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M013</b><br>Unsupported DELETE /api/logs/workout<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/logs/workout&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O014</b><br>Preflight /api/logs/exercise<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/logs/exercise&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M014</b><br>Unsupported DELETE /api/logs/exercise<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/logs/exercise&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-O015</b><br>Preflight /api/chat<br><small>Positive<br>API</small></td><td><pre>{&quot;method&quot;: &quot;OPTIONS&quot;, &quot;path&quot;: &quot;/api/chat&quot;}</pre></td><td>204 empty body; credentials and origin allowed</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-M015</b><br>Unsupported DELETE /api/chat<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/chat&quot;}</pre></td><td>405; Allow names implemented methods and OPTIONS</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-T001</b><br>Invalid session cookie<br><small>Boundary value<br>API</small></td><td><pre>{&quot;token&quot;: &quot;[REDACTED]&quot;}</pre></td><td>401; no profile</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-T002</b><br>Invalid session cookie<br><small>Boundary value<br>API</small></td><td><pre>{&quot;token&quot;: &quot;[REDACTED]&quot;}</pre></td><td>401; no profile</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-T003</b><br>Invalid session cookie<br><small>Boundary value<br>API</small></td><td><pre>{&quot;token&quot;: &quot;[REDACTED]&quot;}</pre></td><td>401; no profile</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-T004</b><br>Invalid session cookie<br><small>Boundary value<br>API</small></td><td><pre>{&quot;token&quot;: &quot;[REDACTED]&quot;}</pre></td><td>401; no profile</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-T005</b><br>Invalid session cookie<br><small>Boundary value<br>API</small></td><td><pre>{&quot;token&quot;: &quot;[REDACTED]&quot;}</pre></td><td>401; no profile</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J001</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;{\&quot;weight\&quot;:&quot;, &quot;content_type&quot;: &quot;application/json&quot;}</pre></td><td>400; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J002</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;null&quot;, &quot;content_type&quot;: &quot;application/json&quot;}</pre></td><td>400; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J003</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;[]&quot;, &quot;content_type&quot;: &quot;application/json&quot;}</pre></td><td>400; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J004</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;{} {}&quot;, &quot;content_type&quot;: &quot;application/json&quot;}</pre></td><td>400; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J005</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;{\&quot;unknown\&quot;:1}&quot;, &quot;content_type&quot;: &quot;application/json&quot;}</pre></td><td>400; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J006</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;{}&quot;, &quot;content_type&quot;: &quot;text/plain&quot;}</pre></td><td>415; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J007</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;&quot;, &quot;content_type&quot;: &quot;application/json&quot;}</pre></td><td>400; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-J008</b><br>Reject malformed/unsupported JSON<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;raw&quot;: &quot;{\&quot;weight\&quot;:1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111… [full value in JSON]</pre></td><td>413; no record written</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X001</b><br>Deny cross-user weight access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;weight&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#16845b">Pass</span><br>5.107 s<br><details><summary>Sanitized HTTP evidence (14 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.101708,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004294,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.095601,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: {
+      &quot;age&quot;: 30,
+      &quot;gender&quot;: &quot;male&quot;,
+      &quot;height&quot;: 180,
+      &quot;weight&quot;: 80,
+      &quot;body_fat&quot;: &quot;0&quot;,
+      &quot;target_weight&quot;: 75,
+      &quot;goal&quot;: &quot;weight_loss&quot;,
+      &quot;activity_level&quot;: &quot;moderate&quot;,
+      &quot;training_days&quot;: 3,
+      &quot;place&quot;: &quot;gym&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.054094,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005774,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 4,
+        &quot;UserID&quot;: 7,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;moderate&quot;,
+        &quot;training_days&quot;: 3,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.100254,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004185,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.097167,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: {
+      &quot;age&quot;: 30,
+      &quot;gender&quot;: &quot;male&quot;,
+      &quot;height&quot;: 180,
+      &quot;weight&quot;: 80,
+      &quot;body_fat&quot;: &quot;0&quot;,
+      &quot;target_weight&quot;: 75,
+      &quot;goal&quot;: &quot;weight_loss&quot;,
+      &quot;activity_level&quot;: &quot;moderate&quot;,
+      &quot;training_days&quot;: 3,
+      &quot;place&quot;: &quot;gym&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.064047,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004735,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 5,
+        &quot;UserID&quot;: 8,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;moderate&quot;,
+        &quot;training_days&quot;: 3,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:34Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:34Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/workout/days&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.005863,
+    &quot;body&quot;: {
+      &quot;WorkoutDays&quot;: [
+        {
+          &quot;ID&quot;: 22,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Monday&quot;,
+          &quot;FocusArea&quot;: &quot;full_body&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        },
+        {
+          &quot;ID&quot;: 23,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Tuesday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        },
+        {
+          &quot;ID&quot;: 24,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Wednesday&quot;,
+          &quot;FocusArea&quot;: &quot;full_body&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        },
+        {
+          &quot;ID&quot;: 25,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Thursday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        },
+        {
+          &quot;ID&quot;: 26,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Friday&quot;,
+          &quot;FocusArea&quot;: &quot;full_body&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        },
+        {
+          &quot;ID&quot;: 27,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Saturday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        },
+        {
+          &quot;ID&quot;: 28,
+          &quot;UserID&quot;: 7,
+          &quot;WorkoutPlanID&quot;: 4,
+          &quot;DayName&quot;: &quot;Sunday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:32Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:32Z&quot;
+        }
+      ]
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: {
+      &quot;weight&quot;: 80,
+      &quot;note&quot;: &quot;TM471B private&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.00655,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.015682,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: [
+        {
+          &quot;ID&quot;: 2,
+          &quot;UserID&quot;: 7,
+          &quot;Weight&quot;: 80,
+          &quot;LogDate&quot;: &quot;2026-11-06T00:00:00Z&quot;,
+          &quot;Note&quot;: &quot;TM471B private&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:35Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:35Z&quot;
+        }
+      ]
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/logs/weight&quot;,
+    &quot;input&quot;: {
+      &quot;id&quot;: 2
+    },
+    &quot;status&quot;: 403,
+    &quot;duration_seconds&quot;: 0.005651,
+    &quot;body&quot;: {
+      &quot;WeightLogs&quot;: &quot;Forbidden Operation&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>SEC-X002</b><br>Deny cross-user day access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;day&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X003</b><br>Deny cross-user scheduled access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;scheduled&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X004</b><br>Deny cross-user workout access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;workout&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X005</b><br>Deny cross-user set access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;set&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X006</b><br>Deny cross-user write-workout access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;write-workout&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X007</b><br>Deny cross-user write-set access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;write-set&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X008</b><br>Deny cross-user logout access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;logout&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-X009</b><br>Deny cross-user lists access<br><small>Decision table / authorization<br>API</small></td><td><pre>{&quot;owner&quot;: &quot;account A&quot;, &quot;caller&quot;: &quot;account B&quot;, &quot;resource&quot;: &quot;lists&quot;}</pre></td><td>403 for explicit resource access; caller lists exclude owner data</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-101</b><br>Reject untrusted browser origin<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;Origin&quot;: &quot;https://untrusted.example.test&quot;}</pre></td><td>403 without Access-Control-Allow-Origin</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-102</b><br>Bearer authentication is unsupported<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;Authorization&quot;: &quot;[REDACTED]&quot;}</pre></td><td>401 without session cookie</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-103</b><br>Sanitize rejected credential response<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;username&quot;: &quot;[REDACTED]&quot;, &quot;password&quot;: &quot;[REDACTED]&quot;}</pre></td><td>400 without SQL, stack traces, secrets or session cookie</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-104</b><br>Missing resource returns a bounded error<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;id&quot;: 2147483647}</pre></td><td>404 JSON without internal error detail</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-105</b><br>Authenticated profile cannot target another user<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;UserID&quot;: &quot;&lt;other account&gt;&quot;}</pre></td><td>Profile remains scoped to caller regardless of ignored QUERY body</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>SEC-106</b><br>Responses prohibit caching and content sniffing<br><small>Positive<br>API</small></td><td><pre>{}</pre></td><td>Cache-Control=no-store; X-Content-Type-Options=nosniff</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><section><h2>Workouts</h2><p>1 pass · 0 fail · 0 skip · 26 blocked</p><table><thead><tr><th>Case / objective</th><th>Input</th><th>Expected output</th><th>Actual result and evidence</th></tr></thead><tbody><tr><td><b>WOR-001</b><br>Generate 0-day sedentary schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;sedentary&quot;, &quot;training_days&quot;: 0}</pre></td><td>201; seven schedule entries with 0 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#16845b">Pass</span><br>2.829 s<br><details><summary>Sanitized HTTP evidence (8 observations)</summary><pre>[
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/register&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.097709,
+    &quot;body&quot;: {
+      &quot;Register&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/verify&quot;,
+    &quot;input&quot;: {
+      &quot;email&quot;: &quot;[REDACTED]&quot;,
+      &quot;token&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.004219,
+    &quot;body&quot;: {
+      &quot;Verify&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/login&quot;,
+    &quot;input&quot;: {
+      &quot;username&quot;: &quot;[REDACTED]&quot;,
+      &quot;password&quot;: &quot;[REDACTED]&quot;
+    },
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.09745,
+    &quot;body&quot;: {
+      &quot;Login&quot;: &quot;Operation Completed Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    },
+    &quot;session_cookie&quot;: &quot;[REDACTED]&quot;
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: {
+      &quot;age&quot;: 30,
+      &quot;gender&quot;: &quot;male&quot;,
+      &quot;height&quot;: 180,
+      &quot;weight&quot;: 80,
+      &quot;body_fat&quot;: &quot;0&quot;,
+      &quot;target_weight&quot;: 75,
+      &quot;goal&quot;: &quot;weight_loss&quot;,
+      &quot;activity_level&quot;: &quot;sedentary&quot;,
+      &quot;training_days&quot;: 0,
+      &quot;place&quot;: &quot;gym&quot;
+    },
+    &quot;status&quot;: 201,
+    &quot;duration_seconds&quot;: 0.026307,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: &quot;Created Successfully&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/profile&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004956,
+    &quot;body&quot;: {
+      &quot;Profile&quot;: {
+        &quot;ID&quot;: 6,
+        &quot;UserID&quot;: 9,
+        &quot;age&quot;: 30,
+        &quot;gender&quot;: &quot;male&quot;,
+        &quot;height&quot;: 180,
+        &quot;weight&quot;: 80,
+        &quot;body_fat&quot;: &quot;0&quot;,
+        &quot;target_weight&quot;: 75,
+        &quot;goal&quot;: &quot;weight_loss&quot;,
+        &quot;activity_level&quot;: &quot;sedentary&quot;,
+        &quot;training_days&quot;: 0,
+        &quot;place&quot;: &quot;gym&quot;,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/workout/plan&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004619,
+    &quot;body&quot;: {
+      &quot;WorkoutPlans&quot;: {
+        &quot;ID&quot;: 6,
+        &quot;UserID&quot;: 9,
+        &quot;Type&quot;: &quot;cardio&quot;,
+        &quot;Goal&quot;: &quot;weight_loss&quot;,
+        &quot;Days&quot;: 0,
+        &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+        &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+      }
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/workout/days&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.004767,
+    &quot;body&quot;: {
+      &quot;WorkoutDays&quot;: [
+        {
+          &quot;ID&quot;: 36,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Monday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        },
+        {
+          &quot;ID&quot;: 37,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Tuesday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        },
+        {
+          &quot;ID&quot;: 38,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Wednesday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        },
+        {
+          &quot;ID&quot;: 39,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Thursday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        },
+        {
+          &quot;ID&quot;: 40,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Friday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        },
+        {
+          &quot;ID&quot;: 41,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Saturday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        },
+        {
+          &quot;ID&quot;: 42,
+          &quot;UserID&quot;: 9,
+          &quot;WorkoutPlanID&quot;: 6,
+          &quot;DayName&quot;: &quot;Sunday&quot;,
+          &quot;FocusArea&quot;: &quot;rest&quot;,
+          &quot;TimeStamp&quot;: &quot;2026-11-06T14:24:37Z&quot;,
+          &quot;Updated&quot;: &quot;2026-11-06T14:24:37Z&quot;
+        }
+      ]
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  },
+  {
+    &quot;phase&quot;: &quot;call&quot;,
+    &quot;method&quot;: &quot;QUERY&quot;,
+    &quot;path&quot;: &quot;/api/workout/day/exercises&quot;,
+    &quot;input&quot;: null,
+    &quot;status&quot;: 200,
+    &quot;duration_seconds&quot;: 0.00479,
+    &quot;body&quot;: {
+      &quot;WorkoutDayExercises&quot;: []
+    },
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Cache-Control&quot;: &quot;no-store&quot;,
+      &quot;X-Content-Type-Options&quot;: &quot;nosniff&quot;
+    }
+  }
+]</pre></details></td></tr><tr><td><b>WOR-002</b><br>Generate 1-day light schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;light&quot;, &quot;training_days&quot;: 1}</pre></td><td>201; seven schedule entries with 1 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-003</b><br>Generate 2-day light schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;light&quot;, &quot;training_days&quot;: 2}</pre></td><td>201; seven schedule entries with 2 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-004</b><br>Generate 3-day moderate schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 3}</pre></td><td>201; seven schedule entries with 3 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-005</b><br>Generate 4-day moderate schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 4}</pre></td><td>201; seven schedule entries with 4 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-006</b><br>Generate 5-day moderate schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;moderate&quot;, &quot;training_days&quot;: 5}</pre></td><td>201; seven schedule entries with 5 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-007</b><br>Generate 6-day heavy schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;heavy&quot;, &quot;training_days&quot;: 6}</pre></td><td>201; seven schedule entries with 6 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-008</b><br>Generate 7-day heavy schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;heavy&quot;, &quot;training_days&quot;: 7}</pre></td><td>201; seven schedule entries with 7 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-009</b><br>Generate 7-day athlete schedule<br><small>Decision table / positive<br>API</small></td><td><pre>{&quot;activity_level&quot;: &quot;athlete&quot;, &quot;training_days&quot;: 7}</pre></td><td>201; seven schedule entries with 7 active days; valid split; exercise references resolve</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-101</b><br>Generate weight-gain home plan<br><small>Equivalence partitioning<br>API</small></td><td><pre>{&quot;goal&quot;: &quot;weight_gain&quot;, &quot;place&quot;: &quot;home&quot;}</pre></td><td>Workout plan retains goal; scheduled catalog exercise type is home</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-102</b><br>Retrieve individual schedule and exercise details<br><small>Positive<br>API</small></td><td><pre>{}</pre></td><td>200 with matching IDs and exercise metadata</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-103</b><br>Catalog uses exclusive ascending cursor<br><small>Boundary value<br>API</small></td><td><pre>{&quot;muscle_group&quot;: &quot;Chest&quot;, &quot;steps&quot;: 2}</pre></td><td>Non-overlapping pages, ascending IDs, matching muscle group</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-104</b><br>Record completed workout and retrieve by ID<br><small>End-to-end<br>API</small></td><td><pre>{&quot;duration_minutes&quot;: 45}</pre></td><td>200; saved parent/day/duration accessible</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-105</b><br>Exercise set identical retry is idempotent<br><small>State transition<br>API</small></td><td><pre>{&quot;set_number&quot;: 1, &quot;reps&quot;: 12, &quot;weight&quot;: 0}</pre></td><td>Both writes return 200; one stored set</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-106</b><br>Conflicting retry preserves original set<br><small>State transition<br>API</small></td><td><pre>{&quot;reps&quot;: &quot;12 then 13&quot;}</pre></td><td>409 conflict; original reps stay 12</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-201</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{}</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-202</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{&quot;workout_day_id&quot;: 0, &quot;duration_minutes&quot;: 45}</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-203</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{&quot;workout_day_id&quot;: -1, &quot;duration_minutes&quot;: 45}</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-204</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{&quot;duration_minutes&quot;: 0}</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-205</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{&quot;duration_minutes&quot;: -1}</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-206</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{&quot;duration_minutes&quot;: 2147483648}</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-207</b><br>Reject invalid completed workout<br><small>Boundary value<br>API</small></td><td><pre>{&quot;note&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… [full value in JSON]</pre></td><td>400; no workout added</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-301</b><br>Reject invalid catalog filter<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-302</b><br>Reject invalid catalog filter<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;muscle_group&quot;: &quot;Chest&quot;, &quot;steps&quot;: 101}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-303</b><br>Reject invalid catalog filter<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;muscle_group&quot;: &quot;Chest&quot;, &quot;steps&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-304</b><br>Reject invalid catalog filter<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;muscle_group&quot;: &quot;Chest&quot;, &quot;lastId&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr><tr><td><b>WOR-305</b><br>Reject invalid catalog filter<br><small>Equivalence partitioning / negative testing<br>API</small></td><td><pre>{&quot;id&quot;: -1}</pre></td><td>400</td><td><span class="status" style="color:#606c85">Blocked</span><br>0.000 s<br>Collected but not executed<details><summary>Sanitized HTTP evidence (0 observations)</summary><pre>[]</pre></details></td></tr></tbody></table></section><footer><p>Generated from actual pytest outcomes and sanitized HTTP observations. Complete JSON and CSV accompany this report. Expand evidence for screen review; evidence is included when printing.</p></footer></main></body></html>

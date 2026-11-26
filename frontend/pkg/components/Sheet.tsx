@@ -22,6 +22,8 @@ export default function Sheet({
   headerContent,
   compact = false,
   fixedHeight = false,
+  onBack,
+  backLabel = "Back",
 }: {
   title: string;
   children: ReactNode;
@@ -31,6 +33,8 @@ export default function Sheet({
   headerContent?: ReactNode;
   compact?: boolean;
   fixedHeight?: boolean;
+  onBack?: () => void;
+  backLabel?: string;
 }) {
   const { width } = useWindowDimensions();
   const bottom = compact && width < 600;
@@ -73,6 +77,18 @@ export default function Sheet({
         >
           <View style={styles.sheetHeader}>
             <View style={layout.row}>
+              {onBack ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={backLabel}
+                  disabled={busy}
+                  accessibilityState={{ disabled: busy }}
+                  onPress={onBack}
+                  style={styles.close}
+                >
+                  <Text style={styles.closeText}>‹</Text>
+                </Pressable>
+              ) : null}
               <Text
                 accessibilityRole="header"
                 style={[layout.sectionTitle, { flex: 1 }]}

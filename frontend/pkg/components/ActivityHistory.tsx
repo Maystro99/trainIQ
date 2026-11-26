@@ -144,6 +144,8 @@ export default function ActivityHistory({
   return (
     <Sheet
       fixedHeight
+      onBack={selected ? () => setSelected(null) : undefined}
+      backLabel="Back to history"
       title={
         selected
           ? selected.kind === "workouts"
@@ -159,14 +161,7 @@ export default function ActivityHistory({
       }
       onClose={onClose}
       headerContent={
-        selected ? (
-          <ActionButton
-            title="Back to history"
-            onPress={() => setSelected(null)}
-            disabled={busy}
-            secondary
-          />
-        ) : (
+        selected ? null : (
           <View style={[styles.chips, { flexWrap: "wrap" }]}>
             {(["weights", "workouts", "sets"] as const).map((tab) => (
               <Pressable

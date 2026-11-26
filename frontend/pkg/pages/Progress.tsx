@@ -341,10 +341,20 @@ export default function Progress() {
             </Text>
           </View>
 
-          <View style={styles.section}>
-            <Text accessibilityRole="header" style={layout.sectionTitle}>
-              Your recent history
-            </Text>
+          <View style={layout.card}>
+            <View style={layout.row}>
+              <Text accessibilityRole="header" style={layout.sectionTitle}>
+                Your recent history
+              </Text>
+              {historyCount > 0 ? (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>
+                    {historyCount}{" "}
+                    {history === "weights" ? "CHECK-INS" : "WORKOUTS"}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <View
               style={styles.historyTabs}
               accessibilityRole="tablist"
@@ -385,7 +395,7 @@ export default function Progress() {
                 This history couldn't be loaded. Pull down to try again.
               </Text>
             ) : historyCount === 0 ? (
-              <View style={layout.card}>
+              <View style={styles.historyEmpty}>
                 <Text style={layout.value}>
                   {history === "weights"
                     ? "A little check-in goes a long way."
@@ -413,7 +423,7 @@ export default function Progress() {
                 />
               </View>
             ) : (
-              <View style={layout.card}>
+              <View style={styles.historyList}>
                 {history === "weights"
                   ? weights.slice(0, visibleRows).map((log) => (
                       <Pressable
@@ -490,12 +500,12 @@ export default function Progress() {
                 ) : null}
               </View>
             )}
+            <ActionButton
+              title="View all activity history"
+              onPress={() => setActivity({ kind: history })}
+              secondary
+            />
           </View>
-          <ActionButton
-            title="View all activity history"
-            onPress={() => setActivity({ kind: history })}
-            secondary
-          />
           <Text style={styles.footer}>
             Your progress, at your pace. Dates follow UTC to match your activity
             logs.

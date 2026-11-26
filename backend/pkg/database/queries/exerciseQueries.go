@@ -26,13 +26,15 @@ func GetExercise(ctx context.Context, id int) (global.Exercise, error) {
 	return exercise, nil
 }
 
-func GetExercises(ctx context.Context, muscleGroup string, lastId, steps int) ([]global.Exercise, error) {
+// GetExercises pages a muscle group's exercises. A non-empty place ("gym" or
+// "home") narrows the list to that exercise_type.
+func GetExercises(ctx context.Context, muscleGroup, place string, lastId, steps int) ([]global.Exercise, error) {
 	query := `SELECT ` + exerciseColumns + `
 		FROM exercises
-		WHERE muscle_group = ? AND id > ? AND is_deleted = 0
+		WHERE muscle_group = ? AND (? = '' OR exercise_type = ?) AND id > ? AND is_deleted = 0
 		ORDER BY id ASC
 		LIMIT ?`
-	rows, err := database.MySQL.QueryContext(ctx, query, muscleGroup, lastId, steps)
+	rows, err := database.MySQL.QueryContext(ctx, query, muscleGroup, place, place, lastId, steps)
 	if err != nil {
 		return nil, err
 	}

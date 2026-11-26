@@ -12,6 +12,8 @@ import {
   catalogPageSize,
   fetchCatalogPage,
   muscleGroups,
+  places,
+  type Place,
 } from "../api/exercises";
 import { readable, type CatalogExercise } from "../global/home";
 import { replacePage } from "../global/navigation";
@@ -27,6 +29,7 @@ export default function ExerciseBrowser({
   onSelect: (exercise: CatalogExercise) => void;
 }) {
   const [muscle, setMuscle] = useState("Chest");
+  const [place, setPlace] = useState<Place>("");
   const [items, setItems] = useState<CatalogExercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -44,7 +47,7 @@ export default function ExerciseBrowser({
     setLoading(true);
     setError(false);
     setMore(false);
-    fetchCatalogPage(muscle)
+    fetchCatalogPage(muscle, 0, place)
       .then((page) => {
         if (generation.current !== current) return;
         setItems(page);
@@ -65,7 +68,7 @@ export default function ExerciseBrowser({
     return () => {
       generation.current++;
     };
-  }, [muscle, attempt]);
+  }, [muscle, place, attempt]);
 
   const needle = query.trim().toLowerCase();
   const visible = needle
@@ -80,7 +83,7 @@ export default function ExerciseBrowser({
     const current = generation.current;
     const after = items[items.length - 1].ID;
     try {
-      const page = await fetchCatalogPage(muscle, after);
+      const page = await fetchCatalogPage(muscle, after, place);
       if (generation.current !== current) return;
       if (page.some((item) => item.ID <= after))
         throw new Error("Invalid exercise page");
@@ -108,6 +111,38 @@ export default function ExerciseBrowser({
 
   return (
     <>
+      <Text style={lib.count}>Where do you train?</Text>
+      <View
+        accessibilityRole="tablist"
+        accessibilityLabel="Training place"
+        style={lib.segment}
+      >
+        {places.map((option) => (
+          <Pressable
+            key={option.value || "all"}
+            accessibilityRole="tab"
+            accessibilityLabel={`${option.label} exercises`}
+            accessibilityState={{ selected: option.value === place }}
+            onPress={() => {
+              setPlace(option.value);
+              setQuery("");
+            }}
+            style={[
+              lib.segmentItem,
+              option.value === place && lib.segmentActive,
+            ]}
+          >
+            <Text
+              style={[
+                lib.segmentText,
+                option.value === place && lib.segmentActiveText,
+              ]}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       <View style={[lib.searchWrap, searching && lib.searchFocused]}>
         <Text style={lib.searchIcon}>⌕</Text>
         <TextInput
@@ -164,7 +199,7 @@ export default function ExerciseBrowser({
         <Text style={lib.count}>
           {needle
             ? `${visible.length} of ${items.length} loaded`
-            : `${items.length}${more ? "+" : ""} ${muscle.toLowerCase()} exercises`}
+            : `${items.length}${more ? "+" : ""} ${place ? `${place} ` : ""}${muscle.toLowerCase()} exercises`}
         </Text>
       ) : null}
       {loading && !items.length ? (

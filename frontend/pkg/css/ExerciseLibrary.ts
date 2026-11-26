@@ -9,6 +9,22 @@ export default StyleSheet.create({
     paddingRight: 12,
   },
   backText: { color: colors.primary, fontSize: 15, fontWeight: "600" },
+  segment: {
+    flexDirection: "row",
+    padding: 4,
+    borderRadius: 14,
+    backgroundColor: colors.primarySoft,
+  },
+  segmentItem: {
+    flex: 1,
+    minHeight: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 11,
+  },
+  segmentActive: { backgroundColor: colors.primary },
+  segmentText: { color: colors.secondary, fontSize: 14, fontWeight: "700" },
+  segmentActiveText: { color: colors.surface },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",

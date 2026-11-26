@@ -13,6 +13,7 @@ import {
   readable,
 } from "../global/home";
 import styles from "../css/WorkoutDetails";
+import guide from "../css/ExerciseGuide";
 import layout from "../css/Layout";
 import { colors } from "../css/theme";
 
@@ -40,6 +41,12 @@ export default function ExerciseGuide({
     }
   }
 
+  const tags = [
+    exercise.MuscleGroup,
+    exercise.ExerciseType ? readable(exercise.ExerciseType) : "",
+    exercise.Difficulty ? readable(exercise.Difficulty) : "",
+  ].filter(Boolean);
+
   return (
     <>
       {prescription ? (
@@ -51,72 +58,101 @@ export default function ExerciseGuide({
         </View>
       ) : null}
 
-      <View style={styles.metaGrid}>
-        {[
-          { label: "Muscle group", value: exercise.MuscleGroup },
-          { label: "Equipment", value: exercise.Equipment },
-          {
-            label: "Difficulty",
-            value: exercise.Difficulty ? readable(exercise.Difficulty) : "",
-          },
-        ]
-          .filter((item) => item.value)
-          .map((item) => (
-            <View key={item.label} style={styles.detail}>
-              <Text style={layout.label}>{item.label}</Text>
-              <Text style={layout.value}>{item.value}</Text>
+      {videoURL ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`Watch ${exercise.Name} video`}
+          accessibilityState={{ disabled: opening, busy: opening }}
+          disabled={opening}
+          onPress={watchVideo}
+          style={({ pressed }) => [
+            guide.banner,
+            (pressed || opening) && layout.pressed,
+          ]}
+        >
+          <Text accessibilityRole="header" style={guide.bannerLabel}>
+            Video demonstration
+          </Text>
+          <View style={guide.playWrap}>
+            <View style={guide.playCircle}>
+              {opening ? (
+                <ActivityIndicator color="#1e3a8a" />
+              ) : (
+                <Text style={guide.playMark}>▶</Text>
+              )}
             </View>
-          ))}
-      </View>
-
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={layout.sectionTitle}>
-          Video demonstration
-        </Text>
-        {videoURL ? (
-          <>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`Watch ${exercise.Name} video`}
-              accessibilityState={{ disabled: opening, busy: opening }}
-              disabled={opening}
-              onPress={watchVideo}
-              style={({ pressed }) => [
-                layout.button,
-                (pressed || opening) && layout.pressed,
-              ]}
-            >
-              {opening ? <ActivityIndicator color={colors.surface} /> : null}
-              <Text style={layout.buttonText}>
-                {opening ? "Opening video…" : "Watch exercise video"}
-              </Text>
-            </Pressable>
-            <Text style={layout.label}>Or copy the link:</Text>
-            <Text selectable style={styles.videoLink}>
-              {videoURL}
+            <Text style={guide.playText}>
+              {opening ? "Opening video…" : "Watch exercise video"}
             </Text>
-          </>
-        ) : (
-          <Text style={layout.description}>
+          </View>
+          <View />
+        </Pressable>
+      ) : (
+        <View style={[guide.banner, guide.bannerOff]}>
+          <Text
+            accessibilityRole="header"
+            style={[guide.bannerLabel, guide.bannerLabelOff]}
+          >
+            Video demonstration
+          </Text>
+          <Text style={guide.offText}>
             A video isn't available for this exercise yet.
           </Text>
-        )}
-        {videoError ? (
-          <Text accessibilityRole="alert" style={layout.error}>
-            The video couldn't be opened. You can copy the link below and try it
-            in your browser.
+        </View>
+      )}
+      {videoURL ? (
+        <View style={guide.section}>
+          <Text style={guide.link}>Or copy the link:</Text>
+          <Text selectable style={[styles.videoLink, guide.link]}>
+            {videoURL}
           </Text>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
+      {videoError ? (
+        <Text accessibilityRole="alert" style={layout.error}>
+          The video couldn't be opened. You can copy the link below and try it
+          in your browser.
+        </Text>
+      ) : null}
 
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={layout.sectionTitle}>
-          How to do it
-        </Text>
-        <Text selectable style={layout.description}>
-          {exercise.Instructions.trim() ||
-            "Instructions aren't available for this exercise yet."}
-        </Text>
+      {tags.length ? (
+        <View style={guide.tags}>
+          {tags.map((tag) => (
+            <View key={tag} style={guide.tag}>
+              <Text style={guide.tagText}>{tag}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      <View style={guide.card}>
+        {exercise.Equipment ? (
+          <>
+            <View style={guide.equipmentRow}>
+              <View accessibilityElementsHidden style={guide.dumbbell}>
+                <View style={guide.dbPlateSmall} />
+                <View style={guide.dbPlateBig} />
+                <View style={guide.dbBar} />
+                <View style={guide.dbPlateBig} />
+                <View style={guide.dbPlateSmall} />
+              </View>
+              <View style={guide.equipmentCopy}>
+                <Text style={guide.sectionLabel}>Equipment</Text>
+                <Text style={guide.fact}>{exercise.Equipment}</Text>
+              </View>
+            </View>
+            <View style={guide.hairline} />
+          </>
+        ) : null}
+        <View style={guide.section}>
+          <Text accessibilityRole="header" style={guide.sectionLabel}>
+            How to do it
+          </Text>
+          <Text selectable style={guide.instructions}>
+            {exercise.Instructions.trim() ||
+              "Instructions aren't available for this exercise yet."}
+          </Text>
+        </View>
       </View>
     </>
   );

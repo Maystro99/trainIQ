@@ -24,6 +24,13 @@ export const muscleGroups = [
   "Cardio",
 ];
 export const catalogPageSize = 20;
+// Where the exercise is done; "" means any place.
+export type Place = "" | "gym" | "home";
+export const places: { value: Place; label: string }[] = [
+  { value: "", label: "All" },
+  { value: "gym", label: "Gym" },
+  { value: "home", label: "Home" },
+];
 const cache = new Map<
   number,
   { expires: number; promise: Promise<CatalogExercise> }
@@ -52,10 +59,15 @@ function catalogRecord(value: unknown): CatalogExercise {
   };
 }
 
-export async function fetchCatalogPage(muscle: string, after = 0) {
+export async function fetchCatalogPage(
+  muscle: string,
+  after = 0,
+  place: Place = "",
+) {
   const result = (
     await request({
       muscle_group: muscle,
+      ...(place ? { place } : {}),
       lastId: after,
       steps: catalogPageSize,
     })

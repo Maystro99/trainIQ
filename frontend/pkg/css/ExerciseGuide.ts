@@ -5,7 +5,7 @@ export default StyleSheet.create({
   banner: {
     minHeight: 190,
     borderRadius: 18,
-    backgroundColor: "#1e3a8a",
+    backgroundColor: colors.primary,
     padding: 18,
     justifyContent: "space-between",
     overflow: "hidden",
@@ -29,7 +29,7 @@ export default StyleSheet.create({
     justifyContent: "center",
     paddingLeft: 4,
   },
-  playMark: { color: "#1e3a8a", fontSize: 26 },
+  playMark: { color: colors.primary, fontSize: 26 },
   playText: { color: colors.surface, fontSize: 15, fontWeight: "700" },
   offText: { color: colors.secondary, fontSize: 14, lineHeight: 20 },
   link: { color: colors.muted, fontSize: 12, lineHeight: 18 },

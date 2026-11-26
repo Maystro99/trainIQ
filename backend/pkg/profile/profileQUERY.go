@@ -2,6 +2,7 @@ package profile
 
 import (
 	"TrainIQ/pkg/database/queries"
+	"TrainIQ/pkg/global"
 	"TrainIQ/pkg/middleware"
 	"TrainIQ/pkg/responses"
 	"net/http"
@@ -21,6 +22,11 @@ func handleQuery(w http.ResponseWriter, r *http.Request) {
 		responses.DBError(w, err, path)
 		return
 	}
-	responses.SuccussFetch(w, profile, path)
+	// The username lives on the users table; a failed lookup must not hide the profile.
+	username, _ := queries.GetUsername(r.Context(), userId)
+	responses.SuccussFetch(w, struct {
+		global.Profile
+		Username string `json:"username"`
+	}{profile, username}, path)
 
 }

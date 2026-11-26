@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { colors } from "./theme";
 
 export default StyleSheet.create({
-  hero: { gap: 6, padding: 18, borderRadius: 18, backgroundColor: "#1e3a8a" },
+  hero: { gap: 6, padding: 18, borderRadius: 18, backgroundColor: colors.primary },
   heroLabel: {
     color: "#bfdbfe",
     fontSize: 11,

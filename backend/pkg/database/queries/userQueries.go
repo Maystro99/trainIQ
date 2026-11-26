@@ -124,3 +124,10 @@ func GetProfile(ctx context.Context, userID int) (global.Profile, error) {
 
 	return profile, nil
 }
+
+// GetUsername returns the display name stored for a user.
+func GetUsername(ctx context.Context, userID int) (string, error) {
+	var username string
+	err := database.MySQL.QueryRowContext(ctx, `SELECT username FROM users WHERE id = ?`, userID).Scan(&username)
+	return username, err
+}

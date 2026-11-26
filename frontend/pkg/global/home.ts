@@ -1,5 +1,6 @@
 export type ProfileData = {
   UserID?: number;
+  username?: string;
   age: number;
   gender: string;
   height: number;

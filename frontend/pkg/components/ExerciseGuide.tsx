@@ -76,7 +76,7 @@ export default function ExerciseGuide({
           <View style={guide.playWrap}>
             <View style={guide.playCircle}>
               {opening ? (
-                <ActivityIndicator color="#1e3a8a" />
+                <ActivityIndicator color={colors.primary} />
               ) : (
                 <Text style={guide.playMark}>▶</Text>
               )}

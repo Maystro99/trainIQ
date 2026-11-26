@@ -7,7 +7,7 @@ import styles from "../css/Verify";
 import authStyles from "../css/Auth";
 import { messageOf } from "../errors/messageOf";
 import FormNotice from "../components/FormNotice";
-import { navigationRef, replacePage } from "../global/navigation";
+import { navigationRef, replacePage, resetPage } from "../global/navigation";
 import AuthScreen from "../components/AuthScreen";
 import ActionButton from "../components/ActionButton";
 import { colors } from "../css/theme";
@@ -60,7 +60,7 @@ const Verify = ({ route }: Props) => {
     setFormError("");
     try {
       await API("/verify", "POST", { email, token }, { reportErrors: false });
-      replacePage("Login");
+      resetPage("Login");
     } catch (error) {
       setFormError(messageOf(error));
     } finally {

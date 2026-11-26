@@ -56,8 +56,11 @@ func SendVerificationEmail(email, token string) error {
 	if err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(writer, "From: %s\r\nTo: %s\r\nSubject: Email Verification\r\n\r\nYour verification code is: %s\r\n", from, email, token)
+	message, err := buildVerificationMessage(from, email, token)
 	if err != nil {
+		return err
+	}
+	if _, err = writer.Write(message); err != nil {
 		return err
 	}
 	if err = writer.Close(); err != nil {

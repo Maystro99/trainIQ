@@ -143,6 +143,7 @@ export default function ActivityHistory({
   );
   return (
     <Sheet
+      fixedHeight
       title={
         selected
           ? selected.kind === "workouts"

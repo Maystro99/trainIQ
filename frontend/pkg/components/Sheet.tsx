@@ -21,6 +21,7 @@ export default function Sheet({
   contentKey,
   headerContent,
   compact = false,
+  fixedHeight = false,
 }: {
   title: string;
   children: ReactNode;
@@ -29,6 +30,7 @@ export default function Sheet({
   contentKey?: string | number;
   headerContent?: ReactNode;
   compact?: boolean;
+  fixedHeight?: boolean;
 }) {
   const { width } = useWindowDimensions();
   const bottom = compact && width < 600;
@@ -62,7 +64,11 @@ export default function Sheet({
         ]}
       >
         <View
-          style={[styles.sheet, bottom && styles.sheetBottom]}
+          style={[
+            styles.sheet,
+            bottom && styles.sheetBottom,
+            fixedHeight && styles.sheetFixed,
+          ]}
           accessibilityViewIsModal
         >
           <View style={styles.sheetHeader}>
@@ -88,7 +94,7 @@ export default function Sheet({
           </View>
           <ScrollView
             ref={scroll}
-            style={styles.sheetScroll}
+            style={fixedHeight ? styles.sheetScrollFixed : styles.sheetScroll}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.sheetContent}
           >

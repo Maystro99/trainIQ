@@ -433,7 +433,9 @@ export default function Progress() {
                             {progressDate(log.LogDate)}
                           </Text>
                           {log.Note ? (
-                            <Text style={styles.caption}>{log.Note}</Text>
+                            <Text numberOfLines={1} style={styles.caption}>
+                              {log.Note}
+                            </Text>
                           ) : null}
                         </View>
                         <Text style={styles.historyValue}>
@@ -468,7 +470,9 @@ export default function Progress() {
                               {progressDate(log.CompletedDate)}
                             </Text>
                             {log.Note ? (
-                              <Text style={styles.caption}>{log.Note}</Text>
+                              <Text numberOfLines={1} style={styles.caption}>
+                                {log.Note}
+                              </Text>
                             ) : null}
                           </View>
                           <Text style={styles.historyValue}>

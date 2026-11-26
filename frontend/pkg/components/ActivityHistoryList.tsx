@@ -14,6 +14,7 @@ import { activityDate, activityTime } from "../global/activity";
 import { replacePage } from "../global/navigation";
 import ActionButton from "./ActionButton";
 import styles from "../css/WorkoutDetails";
+import timeline from "../css/ActivityTimeline";
 import layout from "../css/Layout";
 import { colors } from "../css/theme";
 
@@ -122,15 +123,6 @@ function HistoryRecords({ kind, dayId, onSelect }: ActivityHistoryListProps) {
 
   return (
     <>
-      <Text style={layout.description}>
-        Your saved{" "}
-        {kind === "weights"
-          ? "weight check-ins"
-          : kind === "workouts"
-            ? "workout sessions"
-            : "exercise sets"}
-        , newest first. Dates follow UTC.
-      </Text>
       {!rows.length && loading ? (
         <ActivityIndicator
           accessibilityLabel="Loading activity history"
@@ -157,47 +149,72 @@ function HistoryRecords({ kind, dayId, onSelect }: ActivityHistoryListProps) {
           No records yet. Your completed activity will appear here.
         </Text>
       ) : null}
-      {rows.map((row) => {
-        let title: string, detail: string, value: string;
-        if (kind === "weights") {
-          const log = row as WeightLog;
-          title = `${weightLabel(log.Weight)} kg`;
-          detail = activityDate(log.LogDate);
-          value = log.Note ?? "";
-        } else if (kind === "workouts") {
-          const log = row as WorkoutLog;
-          title = `${log.DurationMinutes} minute workout`;
-          detail =
-            activityDate(log.CompletedDate) + activityTime(log.TimeStamp);
-          value = log.Note ?? "";
-        } else {
-          const log = row as ExerciseSet;
-          title = names[log.ExerciseID] ?? `Exercise ${log.ExerciseID}`;
-          detail = `Set ${log.SetNumber} · ${log.Reps} reps · ${log.Weight === 0 ? "Bodyweight" : `${weightLabel(log.Weight)} kg`}`;
-          value = log.TimeStamp ? activityDate(log.TimeStamp) : "";
-        }
-        return (
-          <Pressable
-            key={row.ID}
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${title}, ${detail}`}
-            onPress={() => onSelect(row.ID)}
-            style={({ pressed }) => [
-              styles.exercise,
-              pressed && layout.pressed,
-            ]}
-          >
-            <View style={styles.exerciseHeader}>
-              <View style={styles.exerciseCopy}>
-                <Text style={layout.value}>{title}</Text>
-                <Text style={layout.description}>{detail}</Text>
-                {value ? <Text style={layout.label}>{value}</Text> : null}
+      {groupByDay(kind, rows).map((group) => (
+        <View key={group.key} style={timeline.group}>
+          <Text accessibilityRole="header" style={timeline.dayHeading}>
+            {group.label}
+          </Text>
+          {group.items.map((row, index) => {
+            let title: string,
+              detail: string,
+              value = "";
+            if (kind === "weights") {
+              const log = row as WeightLog;
+              title = `${weightLabel(log.Weight)} kg`;
+              detail = "Weight check-in";
+              value = (row as WeightLog).Note ?? "";
+            } else if (kind === "workouts") {
+              const log = row as WorkoutLog;
+              title = `${log.DurationMinutes} minute workout`;
+              detail =
+                activityTime(log.TimeStamp).replace(/^ · /, "") ||
+                "Workout session";
+              value = log.Note ?? "";
+            } else {
+              const log = row as ExerciseSet;
+              title = names[log.ExerciseID] ?? `Exercise ${log.ExerciseID}`;
+              detail = `Set ${log.SetNumber} · ${log.Reps} reps · ${log.Weight === 0 ? "Bodyweight" : `${weightLabel(log.Weight)} kg`}`;
+            }
+            const first = index === 0;
+            const last = index === group.items.length - 1;
+            return (
+              <View key={row.ID} style={timeline.entry}>
+                <View style={timeline.rail}>
+                  <View
+                    style={[
+                      timeline.line,
+                      first && timeline.lineFirst,
+                      last && timeline.lineLast,
+                      first && last && timeline.lineSingle,
+                    ]}
+                  />
+                  <View style={timeline.dot} />
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${title}, ${group.label}, ${detail}`}
+                  onPress={() => onSelect(row.ID)}
+                  style={({ pressed }) => [
+                    timeline.card,
+                    pressed && layout.pressed,
+                  ]}
+                >
+                  <View style={timeline.cardCopy}>
+                    <Text style={timeline.title}>{title}</Text>
+                    <Text style={timeline.detail}>{detail}</Text>
+                    {value ? (
+                      <Text numberOfLines={1} style={timeline.note}>
+                        {value}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Text style={timeline.chevron}>›</Text>
+                </Pressable>
               </View>
-              <Text style={styles.arrow}>›</Text>
-            </View>
-          </Pressable>
-        );
-      })}
+            );
+          })}
+        </View>
+      ))}
       {more ? (
         <ActionButton
           title="Load earlier records"
@@ -208,4 +225,32 @@ function HistoryRecords({ kind, dayId, onSelect }: ActivityHistoryListProps) {
       ) : null}
     </>
   );
+}
+
+// Group newest-first records under a UTC day heading (dates follow UTC).
+function groupByDay(kind: ActivityKind, rows: ActivityRecord[]) {
+  const groups: { key: string; label: string; items: ActivityRecord[] }[] = [];
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  for (const row of rows) {
+    const raw =
+      kind === "weights"
+        ? (row as WeightLog).LogDate
+        : kind === "workouts"
+          ? (row as WorkoutLog).CompletedDate
+          : (row as ExerciseSet).TimeStamp;
+    const key = raw ? raw.slice(0, 10) : "earlier";
+    const label =
+      key === "earlier"
+        ? "Earlier"
+        : key === today
+          ? "Today"
+          : key === yesterday
+            ? "Yesterday"
+            : activityDate(raw);
+    const last = groups[groups.length - 1];
+    if (last?.key === key) last.items.push(row);
+    else groups.push({ key, label, items: [row] });
+  }
+  return groups;
 }

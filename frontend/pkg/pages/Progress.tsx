@@ -41,7 +41,6 @@ export default function Progress() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [history, setHistory] = useState<"weights" | "workouts">("weights");
-  const [visibleRows, setVisibleRows] = useState(5);
   const [showWeight, setShowWeight] = useState(false);
   const [message, setMessage] = useState("");
   const [activity, setActivity] = useState<{
@@ -104,6 +103,7 @@ export default function Progress() {
   const minutes = workouts.reduce((sum, log) => sum + log.DurationMinutes, 0);
   const historyCount =
     history === "weights" ? weights.length : savedWorkouts.length;
+  const historyRows = 3;
   const historyUnavailable = current?.[history] === null;
   const reload = () => {
     if (!loading) setAttempt((value) => value + 1);
@@ -145,7 +145,6 @@ export default function Progress() {
             accessibilityState={{ selected: range === days }}
             onPress={() => {
               setRange(days);
-              setVisibleRows(5);
               setMessage("");
             }}
             style={({ pressed }) => [
@@ -372,7 +371,6 @@ export default function Progress() {
                   accessibilityState={{ selected: history === tab }}
                   onPress={() => {
                     setHistory(tab);
-                    setVisibleRows(5);
                   }}
                   style={[
                     styles.historyTab,
@@ -425,35 +423,52 @@ export default function Progress() {
             ) : (
               <View style={styles.historyList}>
                 {history === "weights"
-                  ? weights.slice(0, visibleRows).map((log) => (
-                      <Pressable
-                        key={log.ID}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Open weight check-in from ${progressDate(log.LogDate)}`}
-                        onPress={() =>
-                          setActivity({ kind: "weights", id: log.ID })
-                        }
-                        style={styles.historyRow}
-                      >
-                        <View style={styles.historyIcon}>
-                          <Icon name="weight" />
-                        </View>
-                        <View style={styles.historyCopy}>
-                          <Text style={layout.value}>
-                            {progressDate(log.LogDate)}
-                          </Text>
-                          {log.Note ? (
-                            <Text numberOfLines={1} style={styles.caption}>
-                              {log.Note}
+                  ? weights.slice(0, historyRows).map((log, index) => {
+                      const change = weightChange(
+                        log.Weight,
+                        weights[index + 1]?.Weight,
+                        current.profile.target_weight,
+                      );
+                      return (
+                        <Pressable
+                          key={log.ID}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Open weight check-in from ${progressDate(log.LogDate)}`}
+                          onPress={() =>
+                            setActivity({ kind: "weights", id: log.ID })
+                          }
+                          style={styles.historyRow}
+                        >
+                          <View style={styles.historyIcon}>
+                            <Icon name="weight" />
+                          </View>
+                          <View style={styles.historyCopy}>
+                            <Text style={layout.value}>
+                              {progressDate(log.LogDate)}
                             </Text>
-                          ) : null}
-                        </View>
-                        <Text style={styles.historyValue}>
-                          {weightLabel(log.Weight)} kg
-                        </Text>
-                      </Pressable>
-                    ))
-                  : savedWorkouts.slice(0, visibleRows).map((log) => {
+                            {log.Note ? (
+                              <Text numberOfLines={1} style={styles.caption}>
+                                {log.Note}
+                              </Text>
+                            ) : null}
+                          </View>
+                          <View style={styles.historyEnd}>
+                            <Text style={styles.historyValue}>
+                              {weightLabel(log.Weight)} kg
+                            </Text>
+                            {change ? (
+                              <Text
+                                accessibilityLabel={change.label}
+                                style={[styles.delta, { color: change.color }]}
+                              >
+                                {change.text}
+                              </Text>
+                            ) : null}
+                          </View>
+                        </Pressable>
+                      );
+                    })
+                  : savedWorkouts.slice(0, historyRows).map((log) => {
                       const day = current.days?.find(
                         (day) => day.ID === log.WorkoutDayID,
                       );
@@ -491,13 +506,6 @@ export default function Progress() {
                         </Pressable>
                       );
                     })}
-                {historyCount > visibleRows ? (
-                  <ActionButton
-                    title={`Show ${Math.min(5, historyCount - visibleRows)} more`}
-                    onPress={() => setVisibleRows((value) => value + 5)}
-                    secondary
-                  />
-                ) : null}
               </View>
             )}
             <ActionButton
@@ -532,4 +540,31 @@ export default function Progress() {
       ) : null}
     </Screen>
   );
+}
+
+// Arrow + change since the previous check-in. Green means moving toward the
+// target weight, amber away from it, grey when there is no target to compare.
+function weightChange(
+  now: number,
+  before: number | undefined,
+  target?: number,
+) {
+  if (before === undefined) return null;
+  const diff = Math.round((now - before) * 100) / 100;
+  if (diff === 0)
+    return {
+      text: "— no change",
+      label: "No change since the previous check-in",
+      color: colors.muted,
+    };
+  const toward =
+    typeof target === "number" && target > 0
+      ? Math.abs(now - target) < Math.abs(before - target)
+      : null;
+  const amount = `${weightLabel(Math.abs(diff))} kg`;
+  return {
+    text: `${diff < 0 ? "▼" : "▲"} ${amount}`,
+    label: `${diff < 0 ? "Down" : "Up"} ${amount} since the previous check-in`,
+    color: toward === null ? colors.muted : toward ? colors.success : "#b45309",
+  };
 }

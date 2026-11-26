@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   Text,
   TextInput,
   View,
@@ -31,6 +32,7 @@ import ActionButton from "./ActionButton";
 import ExerciseBrowser from "./ExerciseBrowser";
 import layout from "../css/Layout";
 import styles from "../css/WorkoutDetails";
+import ws from "../css/WorkoutSession";
 import { colors } from "../css/theme";
 
 export default function WorkoutSession({
@@ -218,140 +220,63 @@ export default function WorkoutSession({
       ) : null}
       {workout && !loading && !failed ? (
         <>
-          <View style={styles.prescription}>
-            <Text style={styles.prescriptionLabel}>COMPLETED WORKOUT</Text>
-            <Text style={styles.prescriptionValue}>
-              {activityDate(workout.CompletedDate)}
-              {activityTime(workout.TimeStamp)} · {workout.DurationMinutes}{" "}
-              minutes
+          <View style={ws.hero}>
+            <Text style={ws.heroLabel}>COMPLETED WORKOUT</Text>
+            <Text style={ws.heroValue}>
+              {workout.DurationMinutes}
+              <Text style={ws.heroUnit}> minutes</Text>
             </Text>
+            <Text style={ws.heroDate}>
+              {activityDate(workout.CompletedDate)}
+              {activityTime(workout.TimeStamp)}
+            </Text>
+            {sets.length ? (
+              <View style={ws.statRow}>
+                <View style={ws.stat}>
+                  <Text style={ws.statText}>
+                    {new Set(sets.map((set) => set.ExerciseID)).size} exercises
+                  </Text>
+                </View>
+                <View style={ws.stat}>
+                  <Text style={ws.statText}>{sets.length} sets</Text>
+                </View>
+              </View>
+            ) : null}
             {workout.Note ? (
-              <Text style={layout.description}>{workout.Note}</Text>
+              <Text style={ws.heroNote}>{workout.Note}</Text>
             ) : null}
           </View>
-          <Text accessibilityRole="header" style={layout.sectionTitle}>
-            Add an exercise set
-          </Text>
-          <Text style={layout.description}>
-            Choose an exercise and record what you completed. Use 0 kg for
-            bodyweight. Saved sets cannot be edited or overwritten.
-          </Text>
-          <View style={[styles.chips, { flexWrap: "wrap" }]}>
-            {exercises.map((exercise) => (
-              <Pressable
-                key={exercise.ID}
-                accessibilityRole="button"
-                accessibilityState={{
-                  selected: selected?.ID === exercise.ID,
-                  disabled: saving,
-                }}
-                disabled={saving}
-                onPress={() => choose(exercise)}
-                style={[
-                  styles.chip,
-                  selected?.ID === exercise.ID && styles.chipSelected,
-                  { flexShrink: 1 },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    selected?.ID === exercise.ID && styles.chipSelectedText,
-                  ]}
-                >
-                  {exercise.Name}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <ActionButton
-            title="Choose from the exercise library"
-            onPress={() => setBrowse(true)}
-            disabled={saving}
-            secondary
-          />
-          {selected ? (
-            <>
-              <Text style={layout.value}>{selected.Name}</Text>
-              <View style={styles.fields}>
-                {[
-                  {
-                    label: "Set number",
-                    value: setNumber,
-                    set: setSetNumber,
-                    decimal: false,
-                  },
-                  { label: "Reps", value: reps, set: setReps, decimal: false },
-                  {
-                    label: "Weight (kg)",
-                    value: weight,
-                    set: setWeight,
-                    decimal: true,
-                  },
-                ].map((field) => (
-                  <View key={field.label} style={styles.field}>
-                    <Text style={layout.label}>{field.label}</Text>
-                    <TextInput
-                      accessibilityLabel={field.label}
-                      value={field.value}
-                      onChangeText={field.set}
-                      keyboardType={
-                        field.decimal ? "decimal-pad" : "number-pad"
-                      }
-                      editable={!saving}
-                      style={styles.input}
-                    />
-                  </View>
-                ))}
-              </View>
-              <ActionButton
-                title="Save exercise set"
-                onPress={save}
-                busy={saving}
-              />
-            </>
-          ) : null}
-          {message ? (
-            <Text accessibilityLiveRegion="polite" style={styles.success}>
-              {message}
-            </Text>
-          ) : null}
-          {error ? (
-            <>
-              <Text accessibilityRole="alert" style={layout.error}>
-                {error}
-              </Text>
-              <ActionButton
-                title="Reload session"
-                onPress={() => setAttempt((value) => value + 1)}
-                disabled={saving}
-                secondary
-              />
-            </>
-          ) : null}
-          <Text accessibilityRole="header" style={layout.sectionTitle}>
+
+          <Text accessibilityRole="header" style={ws.heading}>
             Recorded exercise sets
           </Text>
           {!sets.length ? (
-            <Text style={layout.description}>
-              No sets recorded for this session yet.
-            </Text>
+            <View style={ws.empty}>
+              <Text style={layout.description}>
+                No sets recorded for this session yet.
+              </Text>
+            </View>
           ) : null}
           {Array.from(new Set(sets.map((set) => set.ExerciseID))).map(
             (exerciseId) => (
-              <View key={exerciseId} style={styles.section}>
-                <Text style={layout.value}>
+              <View key={exerciseId} style={ws.exerciseCard}>
+                <Text style={ws.exerciseName}>
                   {exercises.find((exercise) => exercise.ID === exerciseId)
                     ?.Name ?? `Exercise ${exerciseId}`}
                 </Text>
                 {sets
                   .filter((set) => set.ExerciseID === exerciseId)
                   .map((set) => (
-                    <View key={set.ID} style={styles.setRow}>
-                      <Text style={layout.description}>
-                        Set {set.SetNumber} · {set.Reps} reps
-                      </Text>
-                      <Text style={layout.value}>
+                    <View key={set.ID} style={ws.setRow}>
+                      <View style={ws.setCopy}>
+                        <View style={ws.setNum}>
+                          <Text style={ws.setNumText}>{set.SetNumber}</Text>
+                        </View>
+                        <Text style={ws.setText}>
+                          Set {set.SetNumber} · {set.Reps} reps
+                        </Text>
+                      </View>
+                      <Text style={ws.weightPill}>
                         {set.Weight === 0
                           ? "Bodyweight"
                           : `${weightLabel(set.Weight)} kg`}
@@ -361,6 +286,123 @@ export default function WorkoutSession({
               </View>
             ),
           )}
+
+          <View style={ws.form}>
+            <Text accessibilityRole="header" style={ws.heading}>
+              Add an exercise set
+            </Text>
+            <Text style={ws.hint}>
+              Pick an exercise and log what you did. Use 0 kg for bodyweight.
+              Saved sets can't be edited.
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={ws.chipsContent}
+            >
+              {exercises.map((exercise) => (
+                <Pressable
+                  key={exercise.ID}
+                  accessibilityRole="button"
+                  accessibilityState={{
+                    selected: selected?.ID === exercise.ID,
+                    disabled: saving,
+                  }}
+                  disabled={saving}
+                  onPress={() => choose(exercise)}
+                  style={[
+                    ws.chip,
+                    selected?.ID === exercise.ID && ws.chipSelected,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      ws.chipText,
+                      selected?.ID === exercise.ID && ws.chipSelectedText,
+                    ]}
+                  >
+                    {exercise.Name}
+                  </Text>
+                </Pressable>
+              ))}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Choose from the exercise library"
+                disabled={saving}
+                onPress={() => setBrowse(true)}
+                style={[ws.chip, ws.chipLibrary]}
+              >
+                <Text style={ws.chipLibraryText}>
+                  + Choose from the exercise library
+                </Text>
+              </Pressable>
+            </ScrollView>
+            {selected ? (
+              <>
+                <Text style={ws.selectedName}>{selected.Name}</Text>
+                <View style={styles.fields}>
+                  {[
+                    {
+                      label: "Set number",
+                      value: setNumber,
+                      set: setSetNumber,
+                      decimal: false,
+                    },
+                    {
+                      label: "Reps",
+                      value: reps,
+                      set: setReps,
+                      decimal: false,
+                    },
+                    {
+                      label: "Weight (kg)",
+                      value: weight,
+                      set: setWeight,
+                      decimal: true,
+                    },
+                  ].map((field) => (
+                    <View key={field.label} style={styles.field}>
+                      <Text style={layout.label}>{field.label}</Text>
+                      <TextInput
+                        accessibilityLabel={field.label}
+                        value={field.value}
+                        onChangeText={field.set}
+                        keyboardType={
+                          field.decimal ? "decimal-pad" : "number-pad"
+                        }
+                        editable={!saving}
+                        style={styles.input}
+                      />
+                    </View>
+                  ))}
+                </View>
+                <ActionButton
+                  title="Save exercise set"
+                  onPress={save}
+                  busy={saving}
+                />
+              </>
+            ) : null}
+            {message ? (
+              <Text accessibilityLiveRegion="polite" style={styles.success}>
+                {message}
+              </Text>
+            ) : null}
+            {error ? (
+              <>
+                <Text accessibilityRole="alert" style={layout.error}>
+                  {error}
+                </Text>
+                <ActionButton
+                  title="Reload session"
+                  onPress={() => setAttempt((value) => value + 1)}
+                  disabled={saving}
+                  secondary
+                />
+              </>
+            ) : null}
+          </View>
         </>
       ) : null}
     </>

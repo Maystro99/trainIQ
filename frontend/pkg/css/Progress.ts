@@ -54,6 +54,8 @@ export default StyleSheet.create({
   historyRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.background },
   historyIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
   historyCopy: { flex: 1, gap: 3 },
+  historyEnd: { alignItems: "flex-end", gap: 4 },
+  delta: { fontSize: 12, fontWeight: "700" },
   historyValue: { color: colors.primary, fontSize: 15, fontWeight: "800", flexShrink: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: colors.surface, overflow: "hidden" },
   badge: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.primarySoft },
   badgeText: { color: colors.primary, fontSize: 11, fontWeight: "700" },

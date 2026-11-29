@@ -2,8 +2,8 @@ import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Login from "./pkg/pages/Login";
 import Register from "./pkg/pages/Register";
-import { ActivityIndicator, View } from "react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import SplashScreen from "./pkg/components/SplashScreen";
 import { navigationRef, setSignedIn } from "./pkg/global/navigation";
 import { API, APIError } from "./pkg/api/general";
 import Verify from "./pkg/pages/Verify";
@@ -37,6 +37,8 @@ export default function App() {
   const [initial, setInitial] = useState<keyof RootStackParamList | null>(
     null,
   );
+  const [splashDone, setSplashDone] = useState(false);
+  const onSplashDone = useCallback(() => setSplashDone(true), []);
   useEffect(() => {
     API("/profile", "QUERY", {}, { reportErrors: false })
       .then(() => "Home" as const)
@@ -50,19 +52,8 @@ export default function App() {
         setInitial(route);
       });
   }, []);
-  if (!initial)
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.background,
-        }}
-      >
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
+  if (!initial || !splashDone)
+    return <SplashScreen onDone={onSplashDone} />;
   return (
     <ErrorProvider>
       <ErrorBoundary>

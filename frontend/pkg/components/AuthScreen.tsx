@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styles from "../css/Auth";
+import BrandMark from "./BrandMark";
 
 export default function AuthScreen({
   title,
@@ -48,9 +49,7 @@ export default function AuthScreen({
               </Pressable>
             ) : null}
             <View style={styles.brand}>
-              <View style={styles.brandMark}>
-                <Text style={styles.brandLetter}>T</Text>
-              </View>
+              <BrandMark size={40} light />
               <Text style={styles.brandName}>TrainIQ</Text>
             </View>
             <Text style={styles.tagline}>

@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Login from "./pkg/pages/Login";
 import Register from "./pkg/pages/Register";
 import { useCallback, useEffect, useState } from "react";
+import { View } from "react-native";
+import { setBrandHidden } from "./pkg/global/brand";
 import SplashScreen from "./pkg/components/SplashScreen";
 import { navigationRef, setSignedIn } from "./pkg/global/navigation";
 import { API, APIError } from "./pkg/api/general";
@@ -34,11 +36,12 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
-  const [initial, setInitial] = useState<keyof RootStackParamList | null>(
-    null,
-  );
+  const [initial, setInitial] = useState<keyof RootStackParamList | null>(null);
   const [splashDone, setSplashDone] = useState(false);
-  const onSplashDone = useCallback(() => setSplashDone(true), []);
+  const onSplashDone = useCallback(() => {
+    setBrandHidden(false);
+    setSplashDone(true);
+  }, []);
   useEffect(() => {
     API("/profile", "QUERY", {}, { reportErrors: false })
       .then(() => "Home" as const)
@@ -52,57 +55,62 @@ export default function App() {
         setInitial(route);
       });
   }, []);
-  if (!initial || !splashDone)
-    return <SplashScreen onDone={onSplashDone} />;
   return (
-    <ErrorProvider>
-      <ErrorBoundary>
-        <NavigationContainer
-          ref={navigationRef}
-          theme={{
-            ...DefaultTheme,
-            colors: {
-              ...DefaultTheme.colors,
-              primary: colors.primary,
-              background: colors.background,
-              card: colors.surface,
-              text: colors.text,
-              border: colors.border,
-            },
-          }}
-        >
-          <Stack.Navigator
-            initialRouteName={initial}
-            screenOptions={{
-              headerShadowVisible: false,
-              headerTintColor: colors.primary,
-              headerTitleStyle: { color: colors.text },
-              contentStyle: { backgroundColor: colors.background },
-            }}
-          >
-            <Stack.Group screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="Login" component={Login} />
-              <Stack.Screen name="Register" component={Register} />
-              <Stack.Screen name="Verify" component={Verify} />
-            </Stack.Group>
-            <Stack.Group
-              screenOptions={{ headerShown: false, animation: "none" }}
+    <View style={{ flex: 1 }}>
+      {initial ? (
+        <ErrorProvider>
+          <ErrorBoundary>
+            <NavigationContainer
+              ref={navigationRef}
+              theme={{
+                ...DefaultTheme,
+                colors: {
+                  ...DefaultTheme.colors,
+                  primary: colors.primary,
+                  background: colors.background,
+                  card: colors.surface,
+                  text: colors.text,
+                  border: colors.border,
+                },
+              }}
             >
-              <Stack.Screen name="Home" component={Home} />
-              <Stack.Screen name="Plan" component={Plan} />
-              <Stack.Screen name="Progress" component={Progress} />
-              <Stack.Screen name="AICoach" component={AICoach} />
-              <Stack.Screen name="Exercises" component={Exercises} />
-              <Stack.Screen name="Profile" component={Profile} />
-            </Stack.Group>
-            <Stack.Screen
-              name="CreateProfile"
-              component={CreateProfile}
-              options={{ title: "Create your profile" }}
-            />
-          </Stack.Navigator>
-        </NavigationContainer>
-      </ErrorBoundary>
-    </ErrorProvider>
+              <Stack.Navigator
+                initialRouteName={initial}
+                screenOptions={{
+                  headerShadowVisible: false,
+                  headerTintColor: colors.primary,
+                  headerTitleStyle: { color: colors.text },
+                  contentStyle: { backgroundColor: colors.background },
+                }}
+              >
+                <Stack.Group screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="Login" component={Login} />
+                  <Stack.Screen name="Register" component={Register} />
+                  <Stack.Screen name="Verify" component={Verify} />
+                </Stack.Group>
+                <Stack.Group
+                  screenOptions={{ headerShown: false, animation: "none" }}
+                >
+                  <Stack.Screen name="Home" component={Home} />
+                  <Stack.Screen name="Plan" component={Plan} />
+                  <Stack.Screen name="Progress" component={Progress} />
+                  <Stack.Screen name="AICoach" component={AICoach} />
+                  <Stack.Screen name="Exercises" component={Exercises} />
+                  <Stack.Screen name="Profile" component={Profile} />
+                </Stack.Group>
+                <Stack.Screen
+                  name="CreateProfile"
+                  component={CreateProfile}
+                  options={{ title: "Create your profile" }}
+                />
+              </Stack.Navigator>
+            </NavigationContainer>
+          </ErrorBoundary>
+        </ErrorProvider>
+      ) : null}
+      {splashDone ? null : (
+        <SplashScreen ready={!!initial} onDone={onSplashDone} />
+      )}
+    </View>
   );
 }

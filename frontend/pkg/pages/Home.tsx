@@ -9,6 +9,7 @@ import {
 import { APIError } from "../api/general";
 import { fetchHome, type HomeData } from "../api/home";
 import { replacePage } from "../global/navigation";
+import BrandMark from "../components/BrandMark";
 import {
   dateKey,
   goalProgress,
@@ -114,9 +115,7 @@ const Home = () => {
     >
       <View style={layout.row}>
         <View style={styles.brand}>
-          <View style={styles.brandMark}>
-            <Text style={styles.brandLetter}>T</Text>
-          </View>
+          <BrandMark size={36} />
           <View>
             <Text style={styles.brandName}>TrainIQ</Text>
             <Text style={styles.date}>

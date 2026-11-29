@@ -2,7 +2,10 @@ import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Login from "./pkg/pages/Login";
 import Register from "./pkg/pages/Register";
-import { navigationRef } from "./pkg/global/navigation";
+import { ActivityIndicator, View } from "react-native";
+import { useEffect, useState } from "react";
+import { navigationRef, setSignedIn } from "./pkg/global/navigation";
+import { API, APIError } from "./pkg/api/general";
 import Verify from "./pkg/pages/Verify";
 import { ErrorProvider } from "./pkg/context/ErrorContext";
 import { ErrorBoundary } from "./pkg/context/ErrorBoundary";
@@ -31,6 +34,35 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
+  const [initial, setInitial] = useState<keyof RootStackParamList | null>(
+    null,
+  );
+  useEffect(() => {
+    API("/profile", "QUERY", {}, { reportErrors: false })
+      .then(() => "Home" as const)
+      .catch((error) =>
+        error instanceof APIError && error.status === 404
+          ? ("CreateProfile" as const)
+          : ("Login" as const),
+      )
+      .then((route) => {
+        setSignedIn(route !== "Login");
+        setInitial(route);
+      });
+  }, []);
+  if (!initial)
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: colors.background,
+        }}
+      >
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
   return (
     <ErrorProvider>
       <ErrorBoundary>
@@ -49,7 +81,7 @@ export default function App() {
           }}
         >
           <Stack.Navigator
-            initialRouteName="Login"
+            initialRouteName={initial}
             screenOptions={{
               headerShadowVisible: false,
               headerTintColor: colors.primary,

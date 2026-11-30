@@ -20,6 +20,7 @@ export default function Sheet({
   busy = false,
   contentKey,
   headerContent,
+  footer,
   compact = false,
   fixedHeight = false,
   onBack,
@@ -31,6 +32,7 @@ export default function Sheet({
   busy?: boolean;
   contentKey?: string | number;
   headerContent?: ReactNode;
+  footer?: ReactNode;
   compact?: boolean;
   fixedHeight?: boolean;
   onBack?: () => void;
@@ -116,6 +118,7 @@ export default function Sheet({
           >
             {children}
           </ScrollView>
+          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>

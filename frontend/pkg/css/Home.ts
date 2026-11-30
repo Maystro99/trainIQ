@@ -190,6 +190,13 @@ export default StyleSheet.create({
   // Constant height: the header stays put and only the content scrolls.
   sheetFixed: { height: "72%", maxHeight: 620, minHeight: 360 },
   sheetScrollFixed: { flex: 1 },
+  sheetFooter: {
+    padding: 14,
+    flexShrink: 0,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
+  },
   sheetContent: { padding: 18, gap: 16 },
   close: {
     minHeight: 44,

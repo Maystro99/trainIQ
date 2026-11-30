@@ -68,6 +68,14 @@ export default function WorkoutDetails({
       }
       busy={busy}
       onClose={onClose}
+      footer={
+        !selected && !activity && !session ? (
+          <ActionButton
+            title="Log completed workout"
+            onPress={() => setActivity("record")}
+          />
+        ) : undefined
+      }
       headerContent={
         selected || activity ? (
           <Pressable
@@ -91,9 +99,22 @@ export default function WorkoutDetails({
             </Text>
           </Pressable>
         ) : (
-          <Text style={layout.description}>
-            {day.DayName} · Your scheduled exercises
-          </Text>
+          <View style={styles.headerRow}>
+            <Text style={[layout.description, styles.headerText]}>
+              {day.DayName} · Your scheduled exercises
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="View this workout's history"
+              onPress={() => setActivity("history")}
+              style={({ pressed }) => [
+                styles.historyLink,
+                pressed && layout.pressed,
+              ]}
+            >
+              <Text style={layout.link}>History</Text>
+            </Pressable>
+          </View>
         )
       }
     >
@@ -131,15 +152,6 @@ export default function WorkoutDetails({
         <ExerciseGuide exercise={selected} prescription={selected} />
       ) : (
         <>
-          <ActionButton
-            title="Log completed workout"
-            onPress={() => setActivity("record")}
-          />
-          <ActionButton
-            title="View this workout's history"
-            onPress={() => setActivity("history")}
-            secondary
-          />
           {!exercises && !error ? (
             <ActivityIndicator
               accessibilityLabel="Loading exercises"
@@ -165,6 +177,11 @@ export default function WorkoutDetails({
               No exercises have been assigned to this workout yet.
             </Text>
           ) : null}
+          {exercises?.length ? (
+            <Text style={styles.sectionLabel}>
+              {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}
+            </Text>
+          ) : null}
           {exercises?.map((exercise, index) => (
             <Pressable
               key={exercise.ID}
@@ -176,24 +193,22 @@ export default function WorkoutDetails({
                 pressed && layout.pressed,
               ]}
             >
-              <View style={styles.exerciseHeader}>
-                <View style={styles.exerciseCopy}>
-                  <Text style={layout.value}>
-                    {index + 1}. {exercise.Name}
-                  </Text>
-                  <Text style={layout.description}>
-                    {exercisePrescription(exercise)}
-                  </Text>
-                </View>
-                <Text
-                  style={styles.arrow}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                >
-                  ›
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{index + 1}</Text>
+              </View>
+              <View style={styles.exerciseCopy}>
+                <Text style={styles.exerciseName}>{exercise.Name}</Text>
+                <Text style={styles.exerciseMeta}>
+                  {exercisePrescription(exercise)}
                 </Text>
               </View>
-              <Text style={styles.hint}>Instructions & video</Text>
+              <Text
+                style={styles.arrow}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              >
+                ›
+              </Text>
             </Pressable>
           ))}
         </>

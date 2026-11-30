@@ -5,4 +5,5 @@ import { createContext } from "react";
 export const HintContext = createContext<{
   openId: string | null;
   setOpenId: (id: string | null) => void;
+  setFieldFocused?: (focused: boolean) => void;
 } | null>(null);

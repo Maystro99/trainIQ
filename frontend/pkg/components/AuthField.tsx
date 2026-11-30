@@ -89,11 +89,13 @@ export default function AuthField({
             onFocus={(event) => {
               setFocused(true);
               setShowHint(false);
+              hints?.setFieldFocused?.(true);
               input.onFocus?.(event);
             }}
             onBlur={(event) => {
               setFocused(false);
               setTouched(true);
+              hints?.setFieldFocused?.(false);
               onBlur?.(event);
             }}
             style={styles.inputText}

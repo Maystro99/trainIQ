@@ -5,8 +5,6 @@ export default StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   hero: {
     backgroundColor: colors.primary,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
     paddingHorizontal: 20,
     paddingBottom: 28,
     alignItems: "center",
@@ -15,7 +13,12 @@ export default StyleSheet.create({
   tagline: { color: "#dbeafe", fontSize: 15, lineHeight: 22 },
   title: { color: colors.text, fontSize: 28, fontWeight: "700" },
   subtitle: { color: colors.secondary, fontSize: 15, lineHeight: 22 },
-  content: { padding: 20, flexGrow: 1, alignItems: "center" },
+  content: {
+    padding: 20,
+    flexGrow: 1,
+    alignItems: "center",
+    backgroundColor: colors.background,
+  },
   form: { width: "100%", maxWidth: 480, gap: 20 },
   heading: { gap: 6 },
   card: { gap: 16 },

@@ -1,4 +1,4 @@
-import { TextInput, View } from "react-native";
+import { TextInput } from "react-native";
 import { navigatePage, replacePage } from "../global/navigation";
 import { useRef, useState, type ComponentRef } from "react";
 import { API } from "../api/general";
@@ -12,6 +12,7 @@ import {
 } from "../validators/auth";
 import AuthScreen from "../components/AuthScreen";
 import PasswordRules from "../components/PasswordRules";
+import PasswordMeter from "../components/PasswordMeter";
 import AuthField from "../components/AuthField";
 import PasswordField from "../components/PasswordField";
 import AuthSwitch from "../components/AuthSwitch";
@@ -116,24 +117,23 @@ const Register = () => {
           setFormError("");
         }}
       />
-      <View style={styles.field}>
-        <PasswordField
-          inputRef={passwordInput}
-          error="Password doesn't meet all requirements yet."
-          valid={IsValidPassword(password)}
-          autoComplete="new-password"
-          editable={!saving}
-          returnKeyType="go"
-          onSubmitEditing={sendData}
-          placeholder="Create a password"
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-            setFormError("");
-          }}
-        />
-        <PasswordRules password={password} />
-      </View>
+      <PasswordField
+        inputRef={passwordInput}
+        error="Password doesn't meet all requirements yet."
+        valid={IsValidPassword(password)}
+        autoComplete="new-password"
+        editable={!saving}
+        returnKeyType="go"
+        onSubmitEditing={sendData}
+        placeholder="Create a password"
+        hint={<PasswordRules password={password} />}
+        below={<PasswordMeter password={password} />}
+        value={password}
+        onChangeText={(value) => {
+          setPassword(value);
+          setFormError("");
+        }}
+      />
       <FormNotice message={formError} />
       <ActionButton
         title={saving ? "Creating account…" : "Create account"}

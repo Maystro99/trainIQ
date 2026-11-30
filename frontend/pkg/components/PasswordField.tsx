@@ -1,4 +1,4 @@
-import { useState, type ComponentRef, type Ref } from "react";
+import { useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { Pressable, TextInput } from "react-native";
 import styles from "../css/Auth";
 import AuthField from "./AuthField";
@@ -16,6 +16,8 @@ export default function PasswordField({
   error,
   valid,
   placeholder = "Password",
+  hint,
+  below,
 }: {
   value: string;
   onChangeText: (value: string) => void;
@@ -27,11 +29,15 @@ export default function PasswordField({
   error?: string;
   valid?: boolean;
   placeholder?: string;
+  hint?: ReactNode;
+  below?: ReactNode;
 }) {
   const [visible, setVisible] = useState(false);
   return (
     <AuthField
       label="Password"
+      hint={hint}
+      below={below}
       inputRef={inputRef}
       error={error}
       valid={valid}

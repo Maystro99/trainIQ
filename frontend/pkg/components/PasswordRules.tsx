@@ -11,8 +11,8 @@ const bytes = (value: string) => {
   return length;
 };
 
-export default function PasswordRules({ password }: { password: string }) {
-  const rules = [
+export function passwordRules(password: string) {
+  return [
     {
       label: "8–72 characters",
       met: bytes(password) >= 8 && bytes(password) <= 72,
@@ -22,6 +22,10 @@ export default function PasswordRules({ password }: { password: string }) {
     { label: "A digit", met: /\p{Nd}/u.test(password) },
     { label: "A symbol or punctuation", met: /[\p{P}\p{S}]/u.test(password) },
   ];
+}
+
+export default function PasswordRules({ password }: { password: string }) {
+  const rules = passwordRules(password);
   return (
     <View
       accessibilityLabel={`Password requirements: ${rules.filter((r) => r.met).length} of ${rules.length} met`}

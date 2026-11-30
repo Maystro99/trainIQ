@@ -92,7 +92,7 @@ export default function AuthScreen({
   });
   const sheetShift = motion.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, -28],
+    outputRange: [0, -64],
   });
   return (
     <KeyboardAvoidingView

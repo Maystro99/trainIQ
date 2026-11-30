@@ -146,6 +146,7 @@ CREATE TABLE
         set_number INTEGER,
         reps INTEGER,
         weight_kg REAL,
+        duration_minutes INTEGER NOT NULL DEFAULT 0,
         created_at DATETIME,
         updated_at DATETIME,
         sync_status INTEGER DEFAULT 1,

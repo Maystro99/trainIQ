@@ -163,6 +163,7 @@ CREATE TABLE
         set_number INT,
         reps INT,
         weight_kg DECIMAL(6, 2),
+        duration_minutes INT NOT NULL DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         sync_version BIGINT DEFAULT 1,

@@ -34,6 +34,33 @@ func InitSQLite() {
 
 	runSQLFile(SQLite, schemaPath("sql/init_sqlite.sql"))
 	ensureSQLiteExerciseTypeColumn()
+	ensureSQLiteDurationColumn()
+}
+
+func ensureSQLiteDurationColumn() {
+	rows, err := SQLite.Query("PRAGMA table_info(exercise_logs)")
+	if err != nil {
+		log.Fatal("Failed to inspect SQLite exercise_logs table:", err)
+	}
+	found := false
+	for rows.Next() {
+		var cid, notNull, primaryKey int
+		var name, columnType string
+		var defaultValue any
+		if err := rows.Scan(&cid, &name, &columnType, &notNull, &defaultValue, &primaryKey); err != nil {
+			rows.Close()
+			log.Fatal("Failed to read SQLite exercise_logs schema:", err)
+		}
+		if name == "duration_minutes" {
+			found = true
+		}
+	}
+	rows.Close()
+	if !found {
+		if _, err := SQLite.Exec("ALTER TABLE exercise_logs ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 0"); err != nil {
+			log.Fatal("Failed to add duration_minutes to SQLite:", err)
+		}
+	}
 }
 
 func ensureSQLiteExerciseTypeColumn() {

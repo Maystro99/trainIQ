@@ -10,7 +10,7 @@ import {
   type ExerciseSet,
 } from "../global/activity";
 import { weightLabel, type WeightLog, type WorkoutLog } from "../global/home";
-import { activityDate, activityTime } from "../global/activity";
+import { activityDate, activityTime, setSummary } from "../global/activity";
 import { replacePage } from "../global/navigation";
 import ActionButton from "./ActionButton";
 import styles from "../css/WorkoutDetails";
@@ -173,7 +173,7 @@ function HistoryRecords({ kind, dayId, onSelect }: ActivityHistoryListProps) {
             } else {
               const log = row as ExerciseSet;
               title = names[log.ExerciseID] ?? `Exercise ${log.ExerciseID}`;
-              detail = `Set ${log.SetNumber} · ${log.Reps} reps · ${log.Weight === 0 ? "Bodyweight" : `${weightLabel(log.Weight)} kg`}`;
+              detail = setSummary(log, weightLabel);
             }
             const first = index === 0;
             const last = index === group.items.length - 1;

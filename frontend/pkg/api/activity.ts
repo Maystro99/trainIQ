@@ -133,6 +133,7 @@ export function saveExerciseSet(
   set: number,
   reps: number,
   weight: number,
+  minutes = 0,
 ) {
   return request("/logs/exercise", "POST", {
     workout_log_id: workoutId,
@@ -140,5 +141,6 @@ export function saveExerciseSet(
     set_number: set,
     reps,
     weight,
+    duration_minutes: minutes,
   });
 }

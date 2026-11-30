@@ -85,7 +85,7 @@ var fitnessContextQueries = []struct{ name, query string }{
 	{
 		name: "exercise_logs",
 		query: `
-			SELECT l.workout_log_id, e.name, l.set_number, l.reps, l.weight_kg, w.completed_date
+			SELECT l.workout_log_id, e.name, l.set_number, l.reps, l.weight_kg, l.duration_minutes, w.completed_date
 			FROM exercise_logs l
 			JOIN workout_logs w ON w.id=l.workout_log_id
 			JOIN exercises e ON e.id=l.exercise_id

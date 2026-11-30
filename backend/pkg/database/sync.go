@@ -16,7 +16,7 @@ var tables = map[string][]string{
 	"workout_day_exercises": {"id", "workout_day_id", "exercise_id", "sets_count", "reps_text", "rest_seconds", "exercise_order", "minutes", "sync_version", "is_deleted"},
 	"weight_logs":           {"id", "user_id", "weight_kg", "log_date", "note", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"workout_logs":          {"id", "user_id", "workout_day_id", "completed_date", "duration_minutes", "note", "created_at", "updated_at", "sync_version", "is_deleted"},
-	"exercise_logs":         {"id", "workout_log_id", "exercise_id", "set_number", "reps", "weight_kg", "created_at", "updated_at", "sync_version", "is_deleted"},
+	"exercise_logs":         {"id", "workout_log_id", "exercise_id", "set_number", "reps", "weight_kg", "duration_minutes", "created_at", "updated_at", "sync_version", "is_deleted"},
 	"chat_messages":         {"id", "user_id", "sender", "message", "created_at", "sync_version", "is_deleted"},
 	"sync_queue":            {"id", "table_name", "record_id", "operation", "created_at", "processed"},
 }

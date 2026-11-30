@@ -9,7 +9,7 @@ import {
   type CatalogExercise,
   type WeightLog,
 } from "../global/home";
-import { activityDate, activityTime } from "../global/activity";
+import { activityDate, activityTime, setSummary } from "../global/activity";
 import { replacePage } from "../global/navigation";
 import ActionButton from "./ActionButton";
 import ActivityHistoryList from "./ActivityHistoryList";
@@ -109,8 +109,7 @@ function RecordDetails({
         {exercise?.Name ?? `Exercise ${set.ExerciseID}`}
       </Text>
       <Text style={layout.description}>
-        Set {set.SetNumber} · {set.Reps} reps ·{" "}
-        {set.Weight === 0 ? "Bodyweight" : `${weightLabel(set.Weight)} kg`}
+        {setSummary(set, weightLabel)}
       </Text>
       {set.TimeStamp ? (
         <Text style={layout.label}>{activityDate(set.TimeStamp)}</Text>

@@ -51,6 +51,15 @@ func migrate(db *sql.DB) error {
 			return err
 		}
 	}
+	var durationColumn int
+	if err := conn.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='exercise_logs' AND column_name='duration_minutes'").Scan(&durationColumn); err != nil {
+		return err
+	}
+	if durationColumn == 0 {
+		if _, err := conn.ExecContext(ctx, "ALTER TABLE exercise_logs ADD COLUMN duration_minutes INT NOT NULL DEFAULT 0 AFTER weight_kg"); err != nil {
+			return err
+		}
+	}
 	var tokenType string
 	if err := conn.QueryRowContext(ctx, "SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='sessions' AND column_name='token'").Scan(&tokenType); err != nil {
 		return err

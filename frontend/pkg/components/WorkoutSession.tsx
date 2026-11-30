@@ -26,7 +26,12 @@ import {
   type CatalogExercise,
   type WorkoutLog,
 } from "../global/home";
-import { activityDate, activityTime } from "../global/activity";
+import {
+  activityDate,
+  activityTime,
+  isCardio,
+  setSummary,
+} from "../global/activity";
 import { replacePage } from "../global/navigation";
 import ActionButton from "./ActionButton";
 import ExerciseBrowser from "./ExerciseBrowser";
@@ -55,6 +60,7 @@ export default function WorkoutSession({
   const [setNumber, setSetNumber] = useState("1");
   const [reps, setReps] = useState("");
   const [weight, setWeight] = useState("0");
+  const [minutes, setMinutes] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -119,6 +125,7 @@ export default function WorkoutSession({
     if (selected?.ID !== exercise.ID) {
       setReps("");
       setWeight("0");
+      setMinutes("");
     }
     setSelected(exercise);
     setSetNumber(String(nextSetNumber(sets, exercise.ID)));
@@ -134,7 +141,13 @@ export default function WorkoutSession({
 
   async function save() {
     if (pending.current || !selected) return;
-    if (
+    const cardio = isCardio(selected);
+    if (cardio) {
+      if (!positiveInteger(setNumber) || !positiveInteger(minutes)) {
+        setError("Enter positive whole numbers for set and minutes.");
+        return;
+      }
+    } else if (
       !positiveInteger(setNumber) ||
       !positiveInteger(reps) ||
       !validSetWeight(weight)
@@ -155,8 +168,9 @@ export default function WorkoutSession({
         id,
         selected.ID,
         Number(setNumber),
-        Number(reps),
-        Number(weight),
+        cardio ? 0 : Number(reps),
+        cardio ? 0 : Number(weight),
+        cardio ? Number(minutes) : 0,
       );
       accepted = true;
       setMessage("Exercise set saved.");
@@ -164,6 +178,7 @@ export default function WorkoutSession({
       setSets(saved);
       setSetNumber(String(nextSetNumber(saved, selected.ID)));
       setReps("");
+      setMinutes("");
     } catch (reason) {
       if (reason instanceof APIError && reason.status === 401)
         replacePage("Login");
@@ -273,14 +288,18 @@ export default function WorkoutSession({
                           <Text style={ws.setNumText}>{set.SetNumber}</Text>
                         </View>
                         <Text style={ws.setText}>
-                          Set {set.SetNumber} · {set.Reps} reps
+                          {set.DurationMinutes
+                            ? `Set ${set.SetNumber} · ${set.DurationMinutes} min`
+                            : `Set ${set.SetNumber} · ${set.Reps} reps`}
                         </Text>
                       </View>
-                      <Text style={ws.weightPill}>
-                        {set.Weight === 0
-                          ? "Bodyweight"
-                          : `${weightLabel(set.Weight)} kg`}
-                      </Text>
+                      {set.DurationMinutes ? null : (
+                        <Text style={ws.weightPill}>
+                          {set.Weight === 0
+                            ? "Bodyweight"
+                            : `${weightLabel(set.Weight)} kg`}
+                        </Text>
+                      )}
                     </View>
                   ))}
               </View>
@@ -292,8 +311,8 @@ export default function WorkoutSession({
               Add an exercise set
             </Text>
             <Text style={ws.hint}>
-              Pick an exercise and log what you did. Use 0 kg for bodyweight.
-              Saved sets can't be edited.
+              Pick an exercise and log what you did. Use 0 kg for bodyweight;
+              cardio is logged in minutes. Saved sets can't be edited.
             </Text>
             <ScrollView
               horizontal
@@ -349,18 +368,29 @@ export default function WorkoutSession({
                       set: setSetNumber,
                       decimal: false,
                     },
-                    {
-                      label: "Reps",
-                      value: reps,
-                      set: setReps,
-                      decimal: false,
-                    },
-                    {
-                      label: "Weight (kg)",
-                      value: weight,
-                      set: setWeight,
-                      decimal: true,
-                    },
+                    ...(isCardio(selected)
+                      ? [
+                          {
+                            label: "Minutes",
+                            value: minutes,
+                            set: setMinutes,
+                            decimal: false,
+                          },
+                        ]
+                      : [
+                          {
+                            label: "Reps",
+                            value: reps,
+                            set: setReps,
+                            decimal: false,
+                          },
+                          {
+                            label: "Weight (kg)",
+                            value: weight,
+                            set: setWeight,
+                            decimal: true,
+                          },
+                        ]),
                   ].map((field) => (
                     <View key={field.label} style={styles.field}>
                       <Text style={layout.label}>{field.label}</Text>

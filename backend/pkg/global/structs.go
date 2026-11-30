@@ -136,14 +136,15 @@ type WorkoutLog struct {
 }
 
 type ExerciseLog struct {
-	ID           int
-	WorkoutLogID int
-	ExerciseID   int
-	SetNumber    int
-	Reps         int
-	Weight       float64
-	TimeStamp    string
-	Updated      string
+	ID              int
+	WorkoutLogID    int
+	ExerciseID      int
+	SetNumber       int
+	Reps            int
+	Weight          float64
+	DurationMinutes int
+	TimeStamp       string
+	Updated         string
 }
 
 type ChatMessage struct {

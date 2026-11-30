@@ -7,6 +7,7 @@ export type ExerciseSet = {
   SetNumber: number;
   Reps: number;
   Weight: number;
+  DurationMinutes?: number;
   TimeStamp: string;
 };
 export type ActivityKind = "weights" | "workouts" | "sets";
@@ -55,4 +56,22 @@ export function activityDate(value: string) {
 export function activityTime(value?: string) {
   if (!value || !Number.isFinite(Date.parse(value))) return "";
   return ` · ${new Date(value).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
+}
+
+export function isCardio(exercise?: { MuscleGroup?: string } | null) {
+  return exercise?.MuscleGroup?.trim().toLowerCase() === "cardio";
+}
+
+export function setSummary(
+  set: {
+    SetNumber: number;
+    Reps: number;
+    Weight: number;
+    DurationMinutes?: number;
+  },
+  weightText: (value: number) => string,
+) {
+  if (set.DurationMinutes)
+    return `Set ${set.SetNumber} · ${set.DurationMinutes} min`;
+  return `Set ${set.SetNumber} · ${set.Reps} reps · ${set.Weight === 0 ? "Bodyweight" : `${weightText(set.Weight)} kg`}`;
 }

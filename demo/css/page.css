@@ -145,13 +145,17 @@ html::-webkit-scrollbar {
 
 .feature-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 64px;
+  /* The phone keeps its width and the text takes the rest of the row. */
+  grid-template-columns: 375px minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 88px);
   align-items: center;
-  max-width: 1080px;
-  min-height: calc(100vh - 64px);
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 48px 24px;
+  padding: 28px clamp(24px, 5vw, 72px);
+}
+
+.feature:nth-child(even) .feature-inner {
+  grid-template-columns: minmax(0, 1fr) 375px;
 }
 
 .feature:nth-child(even) .stage {
@@ -176,27 +180,29 @@ html::-webkit-scrollbar {
 }
 
 .about h2 {
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(30px, 4.2vw, 60px);
   line-height: 1.15;
   color: var(--text);
 }
 
 .about > p {
-  font-size: 18px;
+  font-size: clamp(18px, 1.6vw, 23px);
   color: var(--secondary);
 }
 
 .try {
   padding: 12px 16px;
   border-left: 4px solid var(--primary);
+  align-self: stretch;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: clamp(14px, 1.2vw, 17px);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
 }
 
 .how {
-  padding: 22px;
+  align-self: stretch;
+  padding: 26px;
   border-radius: 20px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -213,7 +219,7 @@ html::-webkit-scrollbar {
   display: grid;
   gap: 10px;
   padding-left: 18px;
-  font-size: 14px;
+  font-size: clamp(14px, 1.2vw, 17px);
   color: var(--secondary);
 }
 
@@ -288,7 +294,8 @@ footer p {
     display: none !important;
   }
 
-  .feature-inner {
+  .feature-inner,
+  .feature:nth-child(even) .feature-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }

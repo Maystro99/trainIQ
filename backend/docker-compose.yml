@@ -14,6 +14,16 @@ services:
       - "${MYSQL_PORT}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      # TCP, so it does not pass during the first-run initialisation server.
+      test:
+        [
+          "CMD-SHELL",
+          'MYSQL_PWD="$$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER"',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   adminer:
     image: adminer
@@ -21,6 +31,35 @@ services:
     restart: always
     ports:
       - "${ADMINER_PORT}:8080"
+
+  # backend and frontend only start with: docker compose --profile app up -d --build
+  backend:
+    build: .
+    profiles: [app]
+    restart: always
+    env_file:
+      - .env
+    environment:
+      # Inside the compose network MySQL is reached by service name.
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      SERVER_PORT: 9090
+    ports:
+      # The frontend expects the API on port 9090.
+      - "9090:9090"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build: ../frontend
+    profiles: [app]
+    restart: always
+    ports:
+      # 8081 is allowed by the backend's default CORS origins.
+      - "8081:80"
+    depends_on:
+      - backend
 
 volumes:
   mysql_data:

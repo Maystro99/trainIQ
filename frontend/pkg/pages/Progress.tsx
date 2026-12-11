@@ -18,7 +18,7 @@ import type { ActivityKind } from "../global/activity";
 import { goalProgress, readable, weightLabel, weekDates } from "../global/home";
 import { replacePage } from "../global/navigation";
 import {
-  dailyWeights,
+  chartWeights,
   latestWeight,
   periodWeights,
   periodWorkouts,
@@ -257,7 +257,7 @@ export default function Progress() {
               {current.weights !== null ? (
                 <WeightTrend
                   key={range}
-                  points={dailyWeights(current.weights, range, now)}
+                  points={chartWeights(current.weights, range, now)}
                   target={current.profile.target_weight}
                 />
               ) : (

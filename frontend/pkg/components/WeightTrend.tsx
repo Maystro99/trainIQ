@@ -42,15 +42,22 @@ export default function WeightTrend({
   );
   const min = Math.max(0, Math.min(...values) - padding);
   const max = Math.max(...values) + padding;
-  const firstTime = Date.parse(points[0].LogDate.slice(0, 10));
-  const lastTime = Date.parse(points[points.length - 1].LogDate.slice(0, 10));
-  const positions = points.map((point) => ({
+  // LogDate has no time of day, so same-day check-ins share that day's slot
+  // evenly, in the order they were logged.
+  const days = points.map((point) => point.LogDate.slice(0, 10));
+  const times = days.map((day, index) => {
+    const first = days.indexOf(day);
+    const count = days.lastIndexOf(day) - first + 1;
+    return Date.parse(day) + ((index - first) / count) * 86_400_000;
+  });
+  const firstTime = times[0];
+  const lastTime = times[times.length - 1];
+  const positions = points.map((point, index) => ({
     x:
       firstTime === lastTime
         ? width / 2
         : 8 +
-          ((Date.parse(point.LogDate.slice(0, 10)) - firstTime) /
-            (lastTime - firstTime)) *
+          ((times[index] - firstTime) / (lastTime - firstTime)) *
             Math.max(1, width - 16),
     y: 8 + ((max - point.Weight) / (max - min)) * 144,
   }));
@@ -171,7 +178,7 @@ export default function WeightTrend({
       </View>
       <View style={styles.chartDates}>
         <Text style={styles.caption}>{progressDate(points[0].LogDate)}</Text>
-        {points.length > 1 ? (
+        {days[0] !== days[days.length - 1] ? (
           <Text style={styles.caption}>
             {progressDate(points[points.length - 1].LogDate)}
           </Text>
@@ -182,7 +189,7 @@ export default function WeightTrend({
         {points.length === 1
           ? "Only one check-in in this period, so no trend line is drawn. "
           : ""}
-        Tap the chart to inspect a check-in. The latest entry each day is shown.
+        Tap the chart to inspect a check-in.
       </Text>
     </>
   );

@@ -74,7 +74,7 @@ test("progress ranges include today and follow UTC across month and year boundar
   );
 });
 
-test("weight history preserves check-ins while the chart uses the last entry each day", () => {
+test("weight history preserves check-ins while the chart plots each one oldest first", () => {
   const logs = [
     weight(1, "2026-10-19", 80),
     weight(3, "2026-10-22", 78),
@@ -85,8 +85,8 @@ test("weight history preserves check-ins while the chart uses the last entry eac
     [3, 2, 1],
   );
   assert.deepEqual(
-    helpers.dailyWeights(logs, 7, now).map((row) => row.Weight),
-    [80, 78],
+    helpers.chartWeights(logs, 7, now).map((row) => row.Weight),
+    [80, 79, 78],
   );
   assert.equal(logs[0].ID, 1, "helpers must not mutate saved history");
 });
@@ -94,7 +94,7 @@ test("weight history preserves check-ins while the chart uses the last entry eac
 test("current weight can come from before the selected period without inventing chart points", () => {
   const logs = [weight(10, "2026-10-23", 75), weight(9, "2026-09-01", 79)];
   assert.equal(helpers.latestWeight(logs, now).ID, 9);
-  assert.deepEqual(helpers.dailyWeights(logs, 7, now), []);
+  assert.deepEqual(helpers.chartWeights(logs, 7, now), []);
   assert.equal(helpers.latestWeight([], now), null);
 });
 

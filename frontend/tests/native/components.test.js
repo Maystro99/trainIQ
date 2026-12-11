@@ -124,3 +124,28 @@ test("Weight trend supports tapping points and clamps accessible adjustments at 
     screen.getByLabelText("Weight trend in kilograms"),
   ).toHaveAccessibilityValue({ now: 2 });
 });
+
+test("Weight trend spreads same-day check-ins across the chart", () => {
+  render(
+    <WeightTrend
+      points={[
+        { ID: 1, Weight: 80, LogDate: "2026-10-22" },
+        { ID: 2, Weight: 79, LogDate: "2026-10-22" },
+      ]}
+      target={70}
+    />,
+  );
+  const chart = screen.getByLabelText("Weight trend in kilograms");
+  fireEvent(chart, "layout", {
+    nativeEvent: { layout: { width: 300, height: 160 } },
+  });
+  // Tapping each edge selects a different check-in.
+  fireEvent.press(chart, { nativeEvent: { locationX: 8 } });
+  expect(
+    screen.getByLabelText("Weight trend in kilograms"),
+  ).toHaveAccessibilityValue({ now: 1 });
+  fireEvent.press(chart, { nativeEvent: { locationX: 292 } });
+  expect(
+    screen.getByLabelText("Weight trend in kilograms"),
+  ).toHaveAccessibilityValue({ now: 2 });
+});

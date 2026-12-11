@@ -67,17 +67,13 @@ export function latestWeight(logs: WeightLog[], now = new Date()) {
   );
 }
 
-export function dailyWeights(
+// Every check-in, oldest first, so each new log adds its own point.
+export function chartWeights(
   logs: WeightLog[],
   range: ProgressRange,
   now = new Date(),
 ) {
-  const daily = new Map<string, WeightLog>();
-  for (const log of periodWeights(logs, range, now)) {
-    const day = log.LogDate.slice(0, 10);
-    if (!daily.has(day)) daily.set(day, log);
-  }
-  return Array.from(daily.values()).reverse();
+  return periodWeights(logs, range, now).reverse();
 }
 
 // Match Home: count a workout day once per UTC date, using its latest saved log.
